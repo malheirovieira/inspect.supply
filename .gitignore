@@ -1,0 +1,21 @@
+node_modules
+.next
+out
+.env
+.env.local
+# Ambiente de desenvolvimento isolado (docs/ambiente-dev/README.md): outros
+# arquivos que o Next lê e o log local do bootstrap do banco.
+.env.development
+.env.*.local
+.dev-bootstrap/
+*.log
+.DS_Store
+
+# Claude Code — preferências pessoais (não versionar)
+.claude/settings.local.json
+
+# Supabase CLI — cache local de `supabase link` (dados de conexão da máquina)
+supabase/.temp/
+
+# Cache do TypeScript
+*.tsbuildinfo

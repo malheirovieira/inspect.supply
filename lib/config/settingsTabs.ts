@@ -1,0 +1,22 @@
+// Abas da Parametrização (/configuracoes?aba=…). Fase 0: só Dados da empresa;
+// usuários e alçadas entram como telas próprias (ver soonFeatures.ts).
+export const PARAM_TABS = [
+  { key: "empresa", label: "Dados da empresa", description: "Atualize os dados cadastrais, contatos e endereço da empresa." },
+] as const;
+
+export type SettingsTabKey = (typeof PARAM_TABS)[number]["key"];
+
+// Só o administrador mexe na Parametrização.
+export function paramTabsFor(role: string): SettingsTabKey[] {
+  return role === "ADMIN" ? PARAM_TABS.map((t) => t.key) : [];
+}
+
+export function parseSettingsTab(value: string | string[] | undefined, allowed: readonly SettingsTabKey[] = PARAM_TABS.map((t) => t.key)): SettingsTabKey {
+  const v = Array.isArray(value) ? value[0] : value;
+  if (allowed.includes(v as SettingsTabKey)) return v as SettingsTabKey;
+  return allowed[0] ?? "empresa";
+}
+
+export function settingsHref(tab: SettingsTabKey, section?: string): string {
+  return `/configuracoes?aba=${tab}${section ? `#${section}` : ""}`;
+}

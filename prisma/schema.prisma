@@ -1,0 +1,125 @@
+// Espelha supabase/migrations/*.sql (SQL manual — nunca `prisma migrate`).
+// `users.id` é o mesmo UUID de `auth.users` (Supabase Auth), que o Prisma
+// não gerencia.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  schemas  = ["public", "auth"]
+}
+
+// Stub só para a FK entre schemas (public.users → auth.users).
+model AuthUser {
+  id String @id @db.Uuid
+
+  @@map("users")
+  @@ignore
+  @@schema("auth")
+}
+
+// Multiempresa desde o início (vira produto depois): toda tabela de negócio
+// leva company_id e toda consulta filtra por session.companyId.
+model Company {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name          String
+  slug          String   @unique
+  active        Boolean  @default(true)
+  legalName     String?  @map("legal_name")
+  cnpj          String?
+  contactEmail  String?  @map("contact_email")
+  contactPhone  String?  @map("contact_phone")
+  addressZip    String?  @map("address_zip")
+  addressStreet String?  @map("address_street")
+  addressNumber String?  @map("address_number")
+  addressCity   String?  @map("address_city")
+  addressState  String?  @map("address_state")
+  logoUrl       String?  @map("logo_url")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  users         User[]
+  notifications Notification[]
+
+  @@map("companies")
+  @@schema("public")
+}
+
+// role: ADMIN | BUYER | REQUESTER (lib/config/supplyModules.ts).
+model User {
+  id                 String    @id @db.Uuid
+  companyId          String    @map("company_id") @db.Uuid
+  name               String
+  displayName        String?   @map("display_name")
+  email              String
+  role               String
+  avatarUrl          String?   @map("avatar_url")
+  active             Boolean   @default(true)
+  mustChangePassword Boolean   @default(false) @map("must_change_password")
+  lastAccessAt       DateTime? @map("last_access_at") @db.Timestamptz(6)
+  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  company              Company               @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  notifications        Notification[]        @relation("NotificationTarget")
+  notificationReceipts NotificationReceipt[] @relation("NotificationReceiptUser")
+
+  @@unique([companyId, email])
+  @@index([companyId, active])
+  @@map("users")
+  @@schema("public")
+}
+
+// Avisos do sino. userId nulo = para toda a empresa.
+model Notification {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId String   @map("company_id") @db.Uuid
+  userId    String?  @map("user_id") @db.Uuid
+  type      String
+  title     String
+  message   String
+  link      String?
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  company  Company               @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  user     User?                 @relation("NotificationTarget", fields: [userId], references: [id], onDelete: Cascade)
+  receipts NotificationReceipt[]
+
+  @@index([companyId, userId, createdAt(sort: Desc)], map: "idx_notifications_company_user")
+  @@map("notifications")
+  @@schema("public")
+}
+
+model NotificationReceipt {
+  notificationId String    @map("notification_id") @db.Uuid
+  userId         String    @map("user_id") @db.Uuid
+  readAt         DateTime? @map("read_at") @db.Timestamptz(6)
+  dismissedAt    DateTime? @map("dismissed_at") @db.Timestamptz(6)
+
+  notification Notification @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+  user         User         @relation("NotificationReceiptUser", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([notificationId, userId])
+  @@index([userId], map: "idx_notification_receipts_user")
+  @@map("notification_receipts")
+  @@schema("public")
+}
+
+// Filtros de lista salvos com nome, por usuário e tela (lib/list/savedFilters.ts).
+model SavedListFilter {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId String   @map("company_id") @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  screen    String
+  name      String
+  params    String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  @@unique([userId, screen, name])
+  @@index([companyId, userId, screen], map: "saved_list_filters_user_screen_idx")
+  @@map("saved_list_filters")
+  @@schema("public")
+}

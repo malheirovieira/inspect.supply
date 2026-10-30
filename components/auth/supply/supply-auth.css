@@ -1,0 +1,154 @@
+/* Estilos locais; cores, fontes, raios e sombras vêm do tema existente. */
+html:has(.ta-page) { scrollbar-gutter: auto; }
+.ta-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--auth-bg-page);
+  color: var(--auth-text-primary);
+  font-family: var(--font-auth-body), var(--auth-font-body);
+  font-size: 16px;
+  line-height: normal;
+  -webkit-font-smoothing: antialiased;
+  color-scheme: light;
+}
+.ta-page a { color: var(--auth-link); text-decoration: none; font-weight: 500; }
+.ta-page a:hover { text-decoration: underline; }
+.ta-page :is(a, button, input[type="checkbox"]):focus-visible {
+  outline: 2px solid var(--auth-link);
+  outline-offset: 2px;
+}
+.ta-header { padding: 20px 32px 0; display: flex; align-items: center; }
+.ta-page .ta-logo {
+  font-family: var(--font-auth-logo), var(--auth-font-logo);
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  color: var(--auth-text-primary);
+  text-decoration: none;
+}
+.ta-main { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 48px 16px; }
+.ta-main--signup { padding-top: 24px; }
+.ta-card {
+  width: 100%;
+  max-width: var(--auth-card-width);
+  padding: 36px 32px;
+  border-radius: var(--auth-radius-card);
+  background: var(--auth-bg-card);
+  box-shadow: var(--auth-shadow-card);
+}
+.ta-card--signup { max-width: var(--auth-signup-width); padding: 28px 28px 24px; }
+.ta-title { margin: 0 0 8px; font-size: 32px; font-weight: 400; letter-spacing: -0.02em; line-height: 1.2; }
+.ta-title--page { margin-bottom: 24px; max-width: 640px; text-align: center; line-height: 1.25; }
+.ta-subtitle { margin: 0 0 28px; font-size: 14px; color: var(--auth-text-secondary); }
+.ta-social-list { display: flex; flex-direction: column; gap: 10px; }
+.ta-social {
+  height: var(--auth-social-height);
+  border: 1px solid var(--auth-border);
+  border-radius: var(--auth-radius-control);
+  background: var(--auth-bg-card);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--auth-text-primary);
+  cursor: pointer;
+}
+.ta-social > svg { width: 18px; height: 18px; flex-shrink: 0; }
+.ta-social:hover { background: var(--auth-social-hover); }
+.ta-legal { margin: 14px 0 0; font-size: 12px; line-height: 1.4; color: var(--auth-text-secondary); }
+.ta-legal--center { text-align: center; margin-top: 18px; line-height: 1.5; }
+.ta-divider { display: flex; align-items: center; gap: 16px; margin: 20px 0; }
+.ta-divider::before, .ta-divider::after { content: ""; flex: 1; height: 1px; background: var(--auth-divider); }
+.ta-divider span { font-size: 13px; color: var(--auth-text-secondary); }
+.ta-field { display: flex; flex-direction: column; gap: 8px; }
+.ta-field + .ta-field { margin-top: 18px; }
+.ta-label { font-size: 13px; font-weight: 500; color: var(--auth-text-primary); }
+.ta-input {
+  height: var(--auth-control-height);
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--auth-border);
+  border-radius: var(--auth-radius-control);
+  padding: 0 14px;
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--auth-text-primary);
+  background: var(--auth-bg-input);
+  transition: border-color .15s, background .15s, box-shadow .15s;
+}
+.ta-input:focus { outline: none; border-color: var(--auth-link); background: var(--auth-bg-card); box-shadow: 0 0 0 3px var(--auth-focus-ring); }
+.ta-input[aria-invalid="true"] { border-color: var(--auth-error); }
+.ta-password-wrap { position: relative; display: flex; align-items: center; }
+.ta-input--with-action { padding-right: 52px; }
+.ta-eye {
+  position: absolute;
+  right: 3px;
+  width: 44px;
+  height: 40px;
+  border: 0;
+  border-radius: calc(var(--auth-radius-control) - 2px);
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--auth-text-secondary);
+}
+.ta-forgot { margin: 16px 0 0; font-size: 14px; }
+.ta-check { display: flex; align-items: center; gap: 10px; margin-top: 24px; }
+.ta-check--tight { margin-top: 18px; }
+.ta-check input { width: 20px; height: 20px; margin: 0; accent-color: var(--auth-primary-bg); cursor: pointer; }
+.ta-check label { font-size: 14px; cursor: pointer; }
+.ta-primary {
+  margin-top: 24px;
+  width: 100%;
+  height: var(--auth-control-height);
+  border: 0;
+  border-radius: var(--auth-radius-control);
+  background: var(--auth-primary-bg);
+  color: var(--auth-primary-text);
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.ta-primary:hover { background: var(--auth-primary-hover); }
+.ta-primary--tight { margin-top: 16px; }
+.ta-page button:disabled { cursor: wait; opacity: .7; }
+.ta-spinner { animation: ta-spin 1s linear infinite; }
+@keyframes ta-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .ta-spinner { animation: none; } .ta-input { transition: none; } }
+.ta-switch { margin: 22px 0 0; text-align: center; font-size: 14px; }
+.ta-error, .ta-hint { margin: 0; font-size: 13px; line-height: 1.4; }
+.ta-error { color: var(--auth-error); }
+.ta-hint { color: var(--auth-text-secondary); }
+.ta-form > .ta-error { margin-top: 16px; }
+.ta-step-title { margin: 0 0 8px; font-size: 20px; font-weight: 500; }
+.ta-back { margin-top: 18px; padding: 0; background: none; border: 0; color: var(--auth-link); font-size: 14px; cursor: pointer; }
+.ta-back:hover { text-decoration: underline; }
+.ta-footer {
+  padding: 0 16px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 4px 14px;
+  font-size: 12px;
+  color: var(--auth-text-secondary);
+}
+.ta-footer a { color: var(--auth-text-secondary); font-weight: 400; }
+.ta-language { display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; font: inherit; color: inherit; cursor: pointer; padding: 0; }
+@media (max-width: 480px) {
+  .ta-header { padding: 16px 16px 0; }
+  .ta-main { padding: 24px 16px; }
+  .ta-card { padding: 28px 20px; }
+  .ta-title { font-size: 28px; }
+}
