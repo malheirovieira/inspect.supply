@@ -212,7 +212,7 @@ Agenda (descrição "Carregamentos, descargas e compromissos.") e Início abrem 
   - o "×" não tem fundo no hover; só o ícone escurece;
   - dica: o caminho "Módulo › Tela" (a Agenda é só "Agenda").
 - Abas que não cabem rolam na horizontal (roda do mouse), e a ativa sempre fica à vista.
-- **Sem botões à direita** (decisão de 01/12/2026): a lista de abas e o "fechar todas" foram removidos a pedido da usuária.
+- **À direita, só um × "Fechar todas as abas"** (28×28, só ícone, sem fundo no hover). A lista de abas foi removida a pedido da usuária (01/12/2026). Abas com alterações não salvas fazem uma única confirmação.
 
 ### 3.2 Barra de caminho e conteúdo
 

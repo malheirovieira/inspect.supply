@@ -207,6 +207,9 @@ public sealed partial class ShellViewModel : ObservableObject
     }
 
 
+    // × no fim da linha de abas: fecha todas (uma confirmação só para as alteradas).
+    [RelayCommand]
+    private async Task FecharTodasAbasAsync() => await Abas.FecharTodasAsync();
     [RelayCommand]
     private void ProximaAba() => Abas.Proxima();
 

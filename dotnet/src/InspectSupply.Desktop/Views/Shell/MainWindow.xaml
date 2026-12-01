@@ -323,6 +323,11 @@
                 <Border Height="{StaticResource Altura.LinhaAbas}" Background="{StaticResource Pincel.Segmentado}"
                         BorderBrush="{StaticResource Pincel.Borda}" BorderThickness="0,0,0,1" Padding="{StaticResource Padding.LinhaAbas}">
                     <DockPanel>
+                        <!-- × no fim da linha: fecha todas as abas (pedido de 01/12/2026). -->
+                        <Button DockPanel.Dock="Right" Style="{StaticResource Botao.IconeLinha}" VerticalAlignment="Center"
+                                ToolTip="Fechar todas as abas" Command="{Binding FecharTodasAbasCommand}">
+                            <c:Icone Geometria="{StaticResource Icone.Fechar}" Tamanho="{StaticResource Tamanho.IconeAba}" />
+                        </Button>
                         <!-- Chips das abas (rolam na horizontal se não couberem) -->
                         <ScrollViewer x:Name="RolagemAbas" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled"
                                       PreviewMouseWheel="OnRodaAbas" Margin="{StaticResource Margem.RolagemAbas}">
