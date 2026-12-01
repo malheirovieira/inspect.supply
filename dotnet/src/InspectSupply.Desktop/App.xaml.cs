@@ -3,7 +3,9 @@ using System.Text.Json;
 using System.Windows;
 using System.Windows.Threading;
 using InspectSupply.Desktop.Services;
+using InspectSupply.Desktop.ViewModels;
 using InspectSupply.Desktop.Views;
+using InspectSupply.Desktop.Views.Shell;
 
 namespace InspectSupply.Desktop;
 
@@ -11,7 +13,7 @@ namespace InspectSupply.Desktop;
 // obrigatória (primeiro acesso), pede a nova senha antes de abrir o sistema.
 public partial class App : Application
 {
-    private ShellWindow? _shell;
+    private MainWindow? _shell;
 
     protected override async void OnStartup(StartupEventArgs e)
     {
@@ -59,8 +61,8 @@ public partial class App : Application
             var change = new ChangePasswordWindow(mandatory: true);
             if (change.ShowDialog() != true) { _ = ApiClient.Current.LogoutAsync(); Shutdown(); return; }
         }
-        _shell = new ShellWindow();
-        _shell.SignedOut += ShowLogin;
+        _shell = new MainWindow(new ShellViewModel(ApiClient.Current));
+        _shell.SaiuDaConta += ShowLogin;
         _shell.Closed += (_, _) => { if (_shell is not null) Shutdown(); };
         _shell.Show();
     }
@@ -68,7 +70,7 @@ public partial class App : Application
     private void OnUnhandled(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
         var message = e.Exception is ApiException api ? api.Message : "Algo deu errado. Tente novamente.";
-        MessageBox.Show(message, "Inspect Supply", MessageBoxButton.OK, MessageBoxImage.Warning);
+        MessageBox.Show(message, "SUPPLY", MessageBoxButton.OK, MessageBoxImage.Warning);
         e.Handled = true;
     }
 }

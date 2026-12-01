@@ -29,12 +29,26 @@ public sealed class RequisitionRowView(RequisitionRow row)
 // a mesma tela com a lista e os filtros de cada fila (a API decide o que cada um vê).
 public partial class ListPage : UserControl
 {
-    private readonly ListMode _mode;
+    private ListMode _mode;
     private bool _loading;
+
+    // Na janela principal, a lista vem de um DataTemplate: o modo chega pelo DataContext
+    // (TelaRequisicoesViewModel) e a lista carrega ao aparecer.
+    public ListPage()
+    {
+        InitializeComponent();
+        DataContextChanged += (_, _) => { if (DataContext is ViewModels.TelaRequisicoesViewModel tela) Configure(tela.Modo); };
+        Loaded += (_, _) => _ = ReloadAsync();
+    }
 
     public ListPage(ListMode mode)
     {
         InitializeComponent();
+        Configure(mode);
+    }
+
+    private void Configure(ListMode mode)
+    {
         _mode = mode;
         var (title, description, statuses) = mode switch
         {
@@ -116,14 +130,21 @@ public partial class ListPage : UserControl
 
     private void OpenSelected()
     {
-        if (Table.SelectedItem is RequisitionRowView row) (Window.GetWindow(this) as ShellWindow)?.OpenRequisition(row.Row.Id);
+        if (Table.SelectedItem is RequisitionRowView row) OpenRequisition(row.Row.Id);
     }
 
     private async void OnNew(object sender, RoutedEventArgs e)
     {
         var dialog = new NewRequisitionDialog { Owner = Window.GetWindow(this) };
         if (!await dialog.LoadAsync()) return;
-        if (dialog.ShowDialog() == true && dialog.CreatedId is { } id)
-            (Window.GetWindow(this) as ShellWindow)?.OpenRequisition(id);
+        if (dialog.ShowDialog() == true && dialog.CreatedId is { } id) OpenRequisition(id);
+    }
+
+    // Abre a ficha (janela modal) e atualiza a lista ao fechar.
+    private void OpenRequisition(Guid id)
+    {
+        if (Window.GetWindow(this) is not Shell.IAbreRequisicao host) return;
+        host.AbrirRequisicao(id);
+        _ = ReloadAsync();
     }
 }

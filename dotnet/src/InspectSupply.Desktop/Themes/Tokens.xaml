@@ -247,4 +247,28 @@
   <sys:Double x:Key="Espaco.TituloColunas">16</sys:Double>
   <Color x:Key="Cor.PerigoEscura">#912018</Color>
   <SolidColorBrush x:Key="Pincel.PerigoEscura" Color="{StaticResource Cor.PerigoEscura}" />
+
+  <!-- ============ Janela principal (Fase 3) ============ -->
+  <Thickness x:Key="Margem.Maximizada">7</Thickness>              <!-- compensa a borda invisível do Windows com a janela maximizada -->
+  <sys:Double x:Key="Altura.CartaoPendente">360</sys:Double>
+  <sys:Double x:Key="Largura.ConteudoMaximo">1240</sys:Double>
+  <sys:Double x:Key="Largura.Avisos">380</sys:Double>
+  <sys:Double x:Key="Altura.MaxAvisos">460</sys:Double>
+  <sys:Double x:Key="Janela.LarguraMinimaPrincipal">1280</sys:Double>
+  <sys:Double x:Key="Janela.AlturaMinimaPrincipal">720</sys:Double>
+  <Thickness x:Key="Borda.Redimensionar">6</Thickness>
+  <Thickness x:Key="Padding.CartaoPendente">32</Thickness>
+  <Thickness x:Key="Padding.Avisos">16,10</Thickness>
+  <Thickness x:Key="Padding.CabecalhoAvisos">16,14,16,8</Thickness>
+  <Thickness x:Key="Margem.Titulo">0,0,0,4</Thickness>
+  <Thickness x:Key="Margem.Secao">0,16,0,0</Thickness>
+  <Thickness x:Key="Margem.Pequena">0,2,0,0</Thickness>
+  <Thickness x:Key="Margem.Selo">8,0,0,0</Thickness>
+  <sys:Double x:Key="Tamanho.Bolinha">8</sys:Double>
+  <sys:Double x:Key="Tamanho.Seta">10</sys:Double>
+  <sys:Double x:Key="Tamanho.IconeBarra">12</sys:Double>
+  <sys:Double x:Key="Tamanho.IconeSino">17</sys:Double>
+  <sys:Double x:Key="Tamanho.IconePesquisa">15</sys:Double>
+  <DoubleCollection x:Key="Traco.Tracejado">4 3</DoubleCollection>
+  <sys:Double x:Key="Deslocamento.PainelVertical">-4</sys:Double>    <!-- 8 abaixo do botão, menos a margem de 12 da sombra -->
 </ResourceDictionary>
