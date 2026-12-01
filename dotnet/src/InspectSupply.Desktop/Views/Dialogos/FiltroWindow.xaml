@@ -63,9 +63,6 @@
                     <StackPanel Margin="{StaticResource Padding.CorpoFiltro}">
                         <!-- Filtros salvos -->
                         <DockPanel Margin="{StaticResource Margem.TituloLista}">
-                            <Button DockPanel.Dock="Right" Style="{StaticResource Botao.Ferramenta}" Margin="0" ToolTip="Novo filtro" Command="{Binding NovoFiltroCommand}">
-                                <TextBlock Text="+" FontSize="{StaticResource Fonte.Tamanho.Padrao}" />
-                            </Button>
                             <c:TextoEspacado Texto="Filtros salvos" Style="{StaticResource Texto.SecaoPerfil}" VerticalAlignment="Center" />
                         </DockPanel>
                         <Border Style="{StaticResource Caixa.Salvos}">

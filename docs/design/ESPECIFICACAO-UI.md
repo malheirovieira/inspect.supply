@@ -283,7 +283,7 @@ Some depois de 5 segundos, ao trocar de aba ou pelo "×".
 
 - **Janela própria do Windows** (decisão de 01/12/2026: fora da janela principal, não um diálogo sobre ela): **vertical**, 520×760 (mínimo 460×520), redimensionável, centralizada na principal, com botão na barra de tarefas; contorno de 1 px `Cor.BordaForte`; barra de título de 48 px com "SUPPLY | ícone de filtro **Filtros** · ‹tela›" (arrasta a janela) e **Minimizar** e **Fechar** (hover só no ícone). Esc fecha. O sistema continua usável com ela aberta; pedir o filtro de novo para a mesma tela só traz a janela para a frente. Aplicar e Limpar fecham a janela.
 - **Conteúdo:**
-  - **tudo numa coluna**, com rolagem: "FILTROS SALVOS" e "+" (novo filtro), com a lista numa caixa (cada filtro com nome e "por ‹autor›"; o selecionado em `Cor.PrimariaClara`); "Nome do filtro" com **Salvar filtro**/"Salvar alterações" e "Salvar como novo" logo abaixo; "Condições", **um cartão por condição** (Campo e Operador na primeira linha com o × à direita; o valor, ou os dois valores do "entre", na segunda); "+ Adicionar condição" (até 10);
+  - **tudo numa coluna**, com rolagem: "FILTROS SALVOS" (sem botão "+", decisão de 01/12/2026), com a lista numa caixa (cada filtro com nome e "por ‹autor›"; o selecionado em `Cor.PrimariaClara`); "Nome do filtro" com **Salvar filtro**/"Salvar alterações" e "Salvar como novo" logo abaixo; "Condições", **um cartão por condição** (Campo e Operador na primeira linha com o × à direita; o valor, ou os dois valores do "entre", na segunda); "+ Adicionar condição" (até 10);
   - **rodapé**: "Excluir" (só para quem pode) e "Limpar filtro" à esquerda; **Aplicar** (primário) à direita.- **Campos das listas de Requisições:** Status (igual/diferente), Empresa, Setor e Solicitante (contém/igual), Enviada em e Previsão (entre/igual/a partir de/até), Total estimado (entre/a partir de/até).
 - **Filtro aplicado** (decisão de 01/12/2026): o **botão de filtro fica todo laranja** (fundo `Cor.Primaria`, ícone branco; hover `Cor.PrimariaEscura`), sem selo ao lado; a dica do botão mostra o filtro e as condições. "Limpar" (×) tira a busca e o filtro.
 - **Filtros salvos** (tabela `saved_filters`, migração 0006): ficam disponíveis para **todos os usuários da empresa** naquela tela; só quem criou e os administradores alteram ou excluem; o nome é único por tela. A API valida as condições e as aplica no banco com parâmetros.
@@ -412,6 +412,7 @@ Conteúdo com padding 24 28 28 e espaço 20.
 
 ## 8. Implementação em WPF (MVVM com CommunityToolkit.Mvvm)
 
+- **Barra de rolagem simples (decisão de 01/12/2026), igual em todo o app:** área de 10 px, trilho `Cor.Fundo` arredondado e polegar de 6 px `Cor.Inativo` (hover `Cor.TextoTerciario`, arrastando `Cor.TextoSecundario`), sem setas.
 - **Temas:** `Themes/Tokens.xaml`, `Themes/Icons.xaml` e `Themes/Controls.xaml`, que traz os botões primário, secundário, de perigo e de ícone, TextBox, PasswordBox, ComboBox, ScrollBar fina, ToolTip e o selo pílula.
 - **Code-behind:** só o que for puramente visual, como minimizar a janela, rolar a linha de abas e o foco. Todo o resto fica nos ViewModels, com `[ObservableProperty]` e `[RelayCommand]`.
 - **ViewModels e serviços:**
