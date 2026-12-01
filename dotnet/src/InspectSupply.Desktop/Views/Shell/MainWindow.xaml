@@ -177,7 +177,7 @@
 
                             <Popup x:Name="MenuEmpresa" PlacementTarget="{Binding ElementName=BotaoEmpresa}" Placement="Bottom" StaysOpen="False"
                                    AllowsTransparency="True" PopupAnimation="Fade" IsOpen="{Binding Aberto, Mode=TwoWay}"
-                                   HorizontalOffset="-12" VerticalOffset="-4">
+                                   HorizontalOffset="-12" VerticalOffset="{StaticResource Deslocamento.MenuEmpresa}">
                                 <Border Style="{StaticResource Cartao.MenuEmpresa}">
                                     <StackPanel>
                                         <!-- Cabeçalho: a empresa selecionada -->

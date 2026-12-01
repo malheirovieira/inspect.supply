@@ -476,6 +476,7 @@
 
   <!-- ============ Botão da empresa e cadastro (pedido de 01/12/2026) ============ -->
   <sys:Double x:Key="Largura.MenuEmpresa">400</sys:Double>
+  <sys:Double x:Key="Deslocamento.MenuEmpresa">4</sys:Double>   <!-- cartão 16 px abaixo do botão (4 + 12 da margem da sombra), logo abaixo da barra -->
   <sys:Double x:Key="Largura.CodigoEmpresa">28</sys:Double>
   <sys:Double x:Key="Largura.JanelaCadastro">680</sys:Double>
   <sys:Double x:Key="Altura.JanelaCadastro">820</sys:Double>
