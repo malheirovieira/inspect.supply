@@ -37,7 +37,13 @@ public partial class ListPage : UserControl
     public ListPage()
     {
         InitializeComponent();
-        DataContextChanged += (_, _) => { if (DataContext is ViewModels.TelaRequisicoesViewModel tela) Configure(tela.Modo); };
+        DataContextChanged += (_, e) =>
+        {
+            if (e.OldValue is ViewModels.TelaRequisicoesViewModel antiga) antiga.PediuAtualizacao -= OnPediuAtualizacao;
+            if (DataContext is not ViewModels.TelaRequisicoesViewModel tela) return;
+            Configure(tela.Modo);
+            tela.PediuAtualizacao += OnPediuAtualizacao;
+        };
         Loaded += (_, _) => _ = ReloadAsync();
     }
 
@@ -52,10 +58,10 @@ public partial class ListPage : UserControl
         _mode = mode;
         var (title, description, statuses) = mode switch
         {
-            ListMode.Approvals => ("Aprovações", "Requisições que aguardam a sua aprovação como gestor ou diretor do setor.", (IReadOnlyList<string>)[]),
-            ListMode.PurchaseQueue => ("Fila de compras", "Compre as requisições aprovadas e acompanhe a previsão de chegada.", Purchase.QueueStatuses),
-            ListMode.ReceiptQueue => ("Recebimento", "Registre a entrada dos materiais e confira com o pedido.", Receipt.QueueStatuses),
-            _ => ("Requisições", "Peça os itens que sua área precisa e acompanhe o andamento.", Status.All),
+            ListMode.Approvals => ("Aprovação de compras", "Requisições que aguardam a sua aprovação como gestor ou diretor do setor.", (IReadOnlyList<string>)[]),
+            ListMode.PurchaseQueue => ("Pedido de compra", "Compre as requisições aprovadas e acompanhe a previsão de chegada.", Purchase.QueueStatuses),
+            ListMode.ReceiptQueue => ("Conferência física", "Registre a entrada dos materiais e confira com o pedido.", Receipt.QueueStatuses),
+            _ => ("Solicitação de compra", "Peça os itens que sua área precisa e acompanhe o andamento.", Status.All),
         };
         Title.Text = title;
         Description.Text = description;
@@ -64,8 +70,8 @@ public partial class ListPage : UserControl
         options.AddRange(statuses.Select(s => new StatusOption(s, Status.Label(s))));
         StatusFilter.ItemsSource = options;
         StatusFilter.SelectedIndex = 0;
-        StatusFilter.Visibility = statuses.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-        Search.Visibility = mode == ListMode.Approvals ? Visibility.Collapsed : Visibility.Visible;
+        StatusBox.Visibility = statuses.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        SearchBox.Visibility = mode == ListMode.Approvals ? Visibility.Collapsed : Visibility.Visible;
         NewButton.Visibility = mode == ListMode.Requisitions && ApiClient.Current.Me?.CanRequest == true ? Visibility.Visible : Visibility.Collapsed;
     }
 
@@ -116,6 +122,15 @@ public partial class ListPage : UserControl
     }
 
     private void OnRefresh(object sender, RoutedEventArgs e) => _ = ReloadAsync();
+    private void OnPediuAtualizacao() => _ = ReloadAsync();
+
+    // Limpar filtros: busca vazia, primeiro status e recarrega.
+    private void OnClear(object sender, RoutedEventArgs e)
+    {
+        Search.Text = "";
+        if (StatusFilter.SelectedIndex != 0) StatusFilter.SelectedIndex = 0; // o SelectionChanged recarrega
+        else _ = ReloadAsync();
+    }
     private void OnFilterChanged(object sender, SelectionChangedEventArgs e) { if (IsLoaded) _ = ReloadAsync(); }
     private void OnSearchKey(object sender, KeyEventArgs e) { if (e.Key == Key.Enter) _ = ReloadAsync(); }
 

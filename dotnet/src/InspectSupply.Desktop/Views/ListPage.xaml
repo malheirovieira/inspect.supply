@@ -1,37 +1,57 @@
 <UserControl x:Class="InspectSupply.Desktop.Views.ListPage"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:InspectSupply.Desktop.Controles">
+    <!-- Lista de Requisições no estilo das telas do Inspect: cabeçalho com título, resumo e o
+         botão principal; cartão com a barra de filtros (campos preenchidos) e a tabela. -->
     <DockPanel>
-        <Grid DockPanel.Dock="Top" Margin="0,0,0,18">
+        <Grid DockPanel.Dock="Top" Margin="{StaticResource Margem.CabecalhoTela}">
             <StackPanel>
-                <TextBlock x:Name="Title" Style="{StaticResource H1}" />
-                <TextBlock x:Name="Description" Style="{StaticResource Muted}" Margin="0,4,0,0" />
+                <TextBlock x:Name="Title" Style="{StaticResource Texto.TituloTela}" />
+                <TextBlock x:Name="Description" Style="{StaticResource Texto.Apoio}" Margin="{StaticResource Margem.Pequena}" />
             </StackPanel>
-            <Button x:Name="NewButton" Content="+  Nova requisição" Style="{StaticResource Primary}" HorizontalAlignment="Right" VerticalAlignment="Center"
-                    Click="OnNew" Visibility="Collapsed" />
+            <Button x:Name="NewButton" Style="{StaticResource Botao.Primario}" HorizontalAlignment="Right" VerticalAlignment="Center"
+                    Click="OnNew" Visibility="Collapsed">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="+" FontSize="{StaticResource Fonte.Tamanho.Marca}" Margin="{StaticResource Margem.IconeTexto}" VerticalAlignment="Center" />
+                    <TextBlock Text="Nova requisição" VerticalAlignment="Center" />
+                </StackPanel>
+            </Button>
         </Grid>
 
-        <Border Style="{StaticResource CardBorder}" Padding="0">
+        <Border Style="{StaticResource Cartao}">
             <DockPanel>
-                <Grid DockPanel.Dock="Top" Margin="16,14">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" MaxWidth="420" />
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <TextBox x:Name="Search" Grid.Column="0" ToolTip="Número, produto, solicitante ou observação" KeyDown="OnSearchKey" />
-                    <TextBlock Grid.Column="0" Text="Buscar por número, produto ou solicitante" Foreground="{StaticResource TextMuted}" Margin="12,0,0,0"
-                               VerticalAlignment="Center" IsHitTestVisible="False"
-                               Visibility="{Binding Text, ElementName=Search, Converter={StaticResource Visible}, ConverterParameter=invert}" />
-                    <ComboBox x:Name="StatusFilter" Grid.Column="1" Width="220" Margin="10,0,0,0" DisplayMemberPath="Label" SelectionChanged="OnFilterChanged" />
-                    <Button Grid.Column="3" Content="Atualizar" Click="OnRefresh" />
-                </Grid>
+                <!-- Barra de filtros -->
+                <Border DockPanel.Dock="Top" Padding="{StaticResource Padding.BarraFiltros}" BorderBrush="{StaticResource Pincel.Borda}" BorderThickness="0,0,0,1">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                            <Button Style="{StaticResource Botao.IconeContorno}" ToolTip="Limpar filtros" Click="OnClear">
+                                <c:Icone Geometria="{StaticResource Icone.Fechar}" Tamanho="{StaticResource Tamanho.IconeBarra}" />
+                            </Button>
+                            <Button Style="{StaticResource Botao.IconePrimario}" ToolTip="Pesquisar" Click="OnRefresh">
+                                <c:Icone Geometria="{StaticResource Icone.Pesquisa}" Tamanho="{StaticResource Tamanho.IconePesquisa}" />
+                            </Button>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <Grid x:Name="SearchBox" Width="{StaticResource Largura.CampoBusca}">
+                                <TextBox x:Name="Search" Style="{StaticResource Campo.Busca}" KeyDown="OnSearchKey"
+                                         c:Ui.Placeholder="Número, produto ou solicitante" />
+                                <c:Icone Geometria="{StaticResource Icone.Pesquisa}" Tamanho="{StaticResource Tamanho.IconePesquisa}"
+                                         Foreground="{StaticResource Pincel.TextoTerciario}" HorizontalAlignment="Left" Margin="{StaticResource Margem.IconeBusca}" />
+                            </Grid>
+                            <StackPanel x:Name="StatusBox" Orientation="Horizontal">
+                                <TextBlock Text="Exibir" Style="{StaticResource Texto.RotuloFiltro}" />
+                                <ComboBox x:Name="StatusFilter" Style="{StaticResource ComboBox.Preenchido}" Width="{StaticResource Largura.ListaFiltro}"
+                                          DisplayMemberPath="Label" SelectionChanged="OnFilterChanged" />
+                            </StackPanel>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
 
-                <TextBlock x:Name="Info" DockPanel.Dock="Bottom" Style="{StaticResource Muted}" FontSize="12.5" Margin="16,10" />
+                <TextBlock x:Name="Info" DockPanel.Dock="Bottom" Style="{StaticResource Texto.Rodape}" Margin="{StaticResource Padding.Avisos}" />
 
                 <Grid>
-                    <DataGrid x:Name="Table" MouseDoubleClick="OnOpen" KeyDown="OnGridKey" BorderThickness="0,1,0,0" BorderBrush="{StaticResource Border}">
+                    <DataGrid x:Name="Table" MouseDoubleClick="OnOpen" KeyDown="OnGridKey" BorderThickness="0">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="Número" Binding="{Binding NumberText}" Width="130" FontWeight="SemiBold" />
                             <DataGridTemplateColumn Header="Status" Width="210">
@@ -52,9 +72,16 @@
                             <DataGridTextColumn Header="Previsão" Binding="{Binding ForecastText}" Width="110" />
                         </DataGrid.Columns>
                     </DataGrid>
-                    <StackPanel x:Name="Empty" VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="Collapsed">
-                        <TextBlock x:Name="EmptyTitle" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center" />
-                        <TextBlock x:Name="EmptyText" Style="{StaticResource Muted}" HorizontalAlignment="Center" TextAlignment="Center" Margin="0,6,0,0" MaxWidth="420" />
+
+                    <!-- Estado vazio: ícone num quadrado, título e texto -->
+                    <StackPanel x:Name="Empty" VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="Collapsed" Background="{StaticResource Pincel.Superficie}">
+                        <Border Style="{StaticResource Vazio.Icone}">
+                            <c:Icone Geometria="{StaticResource Icone.Filtro}" HorizontalAlignment="Center" />
+                        </Border>
+                        <TextBlock x:Name="EmptyTitle" FontSize="{StaticResource Fonte.Tamanho.Padrao}" FontWeight="SemiBold" HorizontalAlignment="Center"
+                                   Margin="{StaticResource Margem.TituloVazio}" />
+                        <TextBlock x:Name="EmptyText" Style="{StaticResource Texto.Apoio}" HorizontalAlignment="Center" TextAlignment="Center"
+                                   MaxWidth="{StaticResource Largura.TextoVazio}" />
                     </StackPanel>
                 </Grid>
             </DockPanel>

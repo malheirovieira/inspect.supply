@@ -187,6 +187,17 @@ public sealed partial class ShellViewModel : ObservableObject
     [RelayCommand]
     private void ProximaAba() => Abas.Proxima();
 
+    // Barra de caminho: Voltar (aba anterior) e Atualizar (recarrega a tela, também no F5).
+    [RelayCommand]
+    private void Voltar() => Abas.Voltar();
+
+    [RelayCommand]
+    private void Atualizar()
+    {
+        if (Abas.Ativa?.Conteudo is ITelaAtualizavel tela) tela.Atualizar();
+    }
+
+
     [RelayCommand]
     private void AbaAnterior() => Abas.Anterior();
 

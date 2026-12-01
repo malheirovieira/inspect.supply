@@ -4,6 +4,12 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace InspectSupply.Desktop.ViewModels;
 
+// Conteúdo de aba que sabe recarregar os dados (botão Atualizar da barra de caminho e F5).
+public interface ITelaAtualizavel
+{
+    void Atualizar();
+}
+
 // Conteúdo de aba que pode ter alterações não salvas (bolinha laranja; pede confirmação ao fechar).
 public interface ITelaComAlteracoes : INotifyPropertyChanged
 {
@@ -36,7 +42,8 @@ public sealed partial class AbaViewModel : ObservableObject
     public object Conteudo { get; }
 
     // Dica do chip: "Compras › Pedido de compra" (a Agenda é só "Agenda").
-    public string Caminho => ModuloNome == Titulo ? Titulo : $"{ModuloNome} › {Titulo}";
+    public string Caminho => TemModulo ? $"{ModuloNome} › {Titulo}" : Titulo;
+    public bool TemModulo => ModuloNome != Titulo;
 
     [ObservableProperty]
     private bool _ativa;
@@ -55,14 +62,19 @@ public sealed partial class GerenciadorAbas : ObservableObject
 {
     public const int LimitePadrao = 12;
 
+    private const int TamanhoHistorico = 20;
+
     private readonly Func<IReadOnlyList<AbaViewModel>, bool, Task<bool>> _confirmar;
+    // Abas ativadas antes (null = Início), para o Voltar da barra de caminho.
+    private readonly List<AbaViewModel?> _historico = [];
+    private bool _voltando;
 
     // confirmar(abasAlteradas, variasAbas) -> true para fechar mesmo assim.
     public GerenciadorAbas(Func<IReadOnlyList<AbaViewModel>, bool, Task<bool>> confirmar, int limite = LimitePadrao)
     {
         _confirmar = confirmar;
         Limite = limite;
-        Abas.CollectionChanged += (_, _) => { OnPropertyChanged(nameof(TemAbas)); OnPropertyChanged(nameof(Resumo)); };
+        Abas.CollectionChanged += (_, _) => { OnPropertyChanged(nameof(TemAbas)); OnPropertyChanged(nameof(Resumo)); OnPropertyChanged(nameof(PodeVoltar)); };
     }
 
     public int Limite { get; }
@@ -82,6 +94,32 @@ public sealed partial class GerenciadorAbas : ObservableObject
     {
         if (oldValue is not null) oldValue.Ativa = false;
         if (newValue is not null) newValue.Ativa = true;
+        if (!_voltando && !ReferenceEquals(oldValue, newValue))
+        {
+            _historico.Add(oldValue);
+            if (_historico.Count > TamanhoHistorico) _historico.RemoveAt(0);
+        }
+        OnPropertyChanged(nameof(PodeVoltar));
+    }
+
+    private bool Valida(AbaViewModel? h) => !ReferenceEquals(h, Ativa) && (h is null || Abas.Contains(h));
+
+    public bool PodeVoltar => _historico.Any(Valida);
+
+    // Volta para a aba ativada antes (ou para o Início), pulando abas já fechadas.
+    public void Voltar()
+    {
+        while (_historico.Count > 0)
+        {
+            var anterior = _historico[^1];
+            _historico.RemoveAt(_historico.Count - 1);
+            if (!Valida(anterior)) continue;
+            _voltando = true;
+            try { Ativa = anterior; }
+            finally { _voltando = false; }
+            break;
+        }
+        OnPropertyChanged(nameof(PodeVoltar));
     }
 
     public AbaViewModel? Encontrar(string id) => Abas.FirstOrDefault(a => a.Id == id);

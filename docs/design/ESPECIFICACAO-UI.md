@@ -200,25 +200,35 @@ Agenda (descrição "Carregamentos, descargas e compromissos.") e Início abrem 
 
 **Decisão de 01/12/2026:** no lugar das janelas internas do protótipo (`Abas.dc.html`), cada tela aberta vira uma **aba** numa linha logo abaixo da barra de módulos. Exemplo: abrir a Agenda cria uma aba, abrir um cadastro cria outra e abrir o Pedido de compra cria mais uma.
 
-### 3.1 Linha de abas (44 px, fundo branco, borda inferior `Cor.Borda`, padding 0 12)
+### 3.1 Linha de abas (36 px, fundo `Cor.Segmentado`, borda inferior `Cor.Borda`, padding 0 6 0 8)
+
+**Decisão de 01/12/2026:** visual igual ao das telas do Inspect (imagem de referência enviada pela usuária).
 
 - Só aparece quando há pelo menos uma aba aberta.
-- **Chip da aba** (36 px de altura, padding 0 6 0 12, cantos de cima 6, 2 px entre chips):
-  - ícone do módulo (14 px), título (13 px, cortado com "…" a partir de 180 px), **bolinha laranja** de 7 px quando há alterações não salvas e o "×" de fechar (20×20, ícone de 10 px);
-  - **inativa:** sem fundo nem borda, texto `Cor.TextoSecundario`, ícone `Cor.TextoTerciario`; hover `Cor.Hover`;
-  - **ativa:** fundo `Cor.Fundo` (igual ao conteúdo), borda `Cor.Borda` em cima e dos lados, texto `Cor.Texto` SemiBold e ícone `Cor.Primaria`. Ela cobre a linha de baixo e "encosta" no conteúdo;
+- **Chip da aba** (180×30, padding 0 6 0 10, cantos de cima 6, 4 px entre chips):
+  - ícone do módulo (14 px) e título (13 px, cortado com "…"); à direita, a **bolinha laranja** de 7 px quando há alterações não salvas e o "×" (20×20, ícone de 10 px);
+  - **inativa:** fundo `Cor.Divisoria`, texto `Cor.TextoSecundario`, ícone `Cor.TextoTerciario`; hover `Cor.Fundo`;
+  - **ativa:** fundo branco, borda `Cor.Borda` em cima e dos lados, texto `Cor.Texto` SemiBold e ícone `Cor.Primaria`. Ela cobre a linha de baixo e se liga à barra de caminho;
   - o "×" não tem fundo no hover; só o ícone escurece;
   - dica: o caminho "Módulo › Tela" (a Agenda é só "Agenda").
 - Abas que não cabem rolam na horizontal (roda do mouse), e a ativa sempre fica à vista.
-- **À direita:** o botão "N abas abertas ▾" (12 px) abre uma lista de 300 px:
-  - cada aba com ícone, caminho, bolinha de alteração e ✓ na ativa (clicar ativa a aba);
-  - "Fechar as outras abas" e "Fechar todas as abas" (texto `Cor.Perigo`).
+- **À direita**, dois botões só de ícone (28×28):
+  - **lista das abas** (ícone de janelas): abre uma lista de 300 px com "N abas abertas", cada aba (ícone, caminho, bolinha e ✓ na ativa), "Fechar as outras abas" e "Fechar todas as abas" (texto `Cor.Perigo`);
+  - **fechar todas** (×).
 
-### 3.2 Conteúdo da aba
+### 3.2 Barra de caminho e conteúdo
 
-- Fundo `Cor.Fundo`. Sem aba ativa, aparece o "SUPPLY" do Início.
+- **Barra de caminho** (40 px, fundo branco, borda inferior `Cor.Borda`, padding 0 10 0 8), visível quando há aba ativa:
+  - **Voltar** (←, 30×30): volta para a aba ativada antes, ou para o Início, pulando abas já fechadas. Fica cinza (`Cor.Desabilitado`) quando não há para onde voltar;
+  - **Atualizar** (⟳, 30×30, também **F5**): recarrega os dados da tela;
+  - campo cinza (`Cor.Fundo`, 28 px, `Raio.Controle`, 13 px) com "Módulo › **Tela**": o módulo em `Cor.TextoSecundario` e a tela em `Cor.Texto` SemiBold.
+- **Conteúdo** com fundo branco e padding 24. Sem aba ativa, aparece o "SUPPLY" do Início.
+- **Telas de lista** (modelo do Inspect):
+  - cabeçalho com o título (26 px), um resumo (14 px) e o botão primário à direita ("+ Nova requisição");
+  - cartão (borda `Cor.Borda`, `Raio.Cartao`) com a **barra de filtros** (padding 24 28, linha embaixo): busca com lupa (380 px), "Exibir" + lista (200 px), ambos **preenchidos** (fundo `Cor.Hover`, sem contorno, 36 px); à direita, "limpar" (× com contorno, 36×36) e **pesquisar** (lupa, laranja, 36×36);
+  - **estado vazio:** ícone num quadrado cinza de 46 px (`Raio.Cartao`), título de 15 px SemiBold e texto de 14 px centralizados.
+  - O título da tela é o mesmo nome da aba e do menu.
 - Cada aba mantém a sua tela viva: filtros, rolagem e seleção continuam como estavam ao trocar de aba.
-
 ### 3.3 Comportamento
 
 1. **Abrir:** pelo menu, pela pesquisa ou pelo botão Agenda. Se a tela **já estiver aberta**, só ativa a aba dela. Nunca abre uma cópia.
@@ -227,7 +237,7 @@ Agenda (descrição "Carregamentos, descargas e compromissos.") e Início abrem 
 4. **Fechar:** pelo "×", pelo **botão do meio do mouse** ou com **Ctrl+W**. Ao fechar a ativa, ativa a vizinha da esquerda; sem ela, a da direita; sem nenhuma, volta ao Início.
 5. **Alterações não salvas** (`Alterada`): antes de fechar, aparece a confirmação (5.2). "Fechar as outras" e "Fechar todas" fazem uma única pergunta listando as abas com alterações.
 6. **Início** desativa a aba atual e mostra o "SUPPLY"; as abas continuam abertas.
-7. **Atalhos:** Ctrl+W fecha a aba, Ctrl+Tab vai para a próxima, Ctrl+Shift+Tab para a anterior e Ctrl+K abre a pesquisa.
+7. **Atalhos:** Ctrl+W fecha a aba, Ctrl+Tab vai para a próxima, Ctrl+Shift+Tab para a anterior, F5 atualiza e Ctrl+K abre a pesquisa.
 
 ### 3.4 Aviso escuro
 

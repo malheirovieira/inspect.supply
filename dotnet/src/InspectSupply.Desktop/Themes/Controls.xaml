@@ -390,9 +390,11 @@
     </Style>
 
     <!-- ===================== Abas ===================== -->
-    <!-- Chip da aba. A ativa ganha o fundo do conteúdo e borda em cima e dos lados, e "encosta"
-         no conteúdo (Margem.Aba cobre a linha de baixo). O DataContext é um AbaViewModel. -->
+    <!-- Chip da aba (estilo do Inspect): largura fixa, inativa em cinza-claro sobre a linha
+         cinza; a ativa é branca, com contorno, e "encosta" na barra de caminho (Margem.Aba
+         cobre a linha de baixo). O DataContext é um AbaViewModel. -->
     <Style x:Key="Aba.Chip" TargetType="Border">
+        <Setter Property="Width" Value="{StaticResource Largura.Aba}" />
         <Setter Property="Height" Value="{StaticResource Altura.Aba}" />
         <Setter Property="Padding" Value="{StaticResource Padding.Aba}" />
         <Setter Property="Margin" Value="{StaticResource Margem.Aba}" />
@@ -400,23 +402,22 @@
         <Setter Property="CornerRadius" Value="{StaticResource Raio.Aba}" />
         <Setter Property="BorderThickness" Value="{StaticResource Borda.Aba}" />
         <Setter Property="BorderBrush" Value="Transparent" />
-        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Background" Value="{StaticResource Pincel.Divisoria}" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="TextElement.FontSize" Value="{StaticResource Fonte.Tamanho.Pequeno}" />
         <Setter Property="TextElement.Foreground" Value="{StaticResource Pincel.TextoSecundario}" />
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-                <Setter Property="Background" Value="{StaticResource Pincel.Hover}" />
+                <Setter Property="Background" Value="{StaticResource Pincel.Fundo}" />
             </Trigger>
             <DataTrigger Binding="{Binding Ativa}" Value="True">
-                <Setter Property="Background" Value="{StaticResource Pincel.Fundo}" />
+                <Setter Property="Background" Value="{StaticResource Pincel.Superficie}" />
                 <Setter Property="BorderBrush" Value="{StaticResource Pincel.Borda}" />
                 <Setter Property="TextElement.Foreground" Value="{StaticResource Pincel.Texto}" />
                 <Setter Property="TextElement.FontWeight" Value="SemiBold" />
             </DataTrigger>
         </Style.Triggers>
-    </Style>
-    <Style x:Key="Aba.Icone" TargetType="c:Icone" BasedOn="{StaticResource {x:Type c:Icone}}">
+    </Style>    <Style x:Key="Aba.Icone" TargetType="c:Icone" BasedOn="{StaticResource {x:Type c:Icone}}">
         <Setter Property="Tamanho" Value="{StaticResource Tamanho.IconeAba}" />
         <Setter Property="Foreground" Value="{StaticResource Pincel.TextoTerciario}" />
         <Setter Property="Margin" Value="{StaticResource Margem.IconeTexto}" />
@@ -469,6 +470,92 @@
         </Style.Triggers>
     </Style>
 
+    <!-- Botões só de ícone da linha de abas (lista e fechar todas) e da barra de caminho. -->
+    <Style x:Key="Botao.IconeLinha" TargetType="ButtonBase" BasedOn="{StaticResource Botao.Base}">
+        <Setter Property="Width" Value="{StaticResource Tamanho.BotaoLinhaAbas}" />
+        <Setter Property="Height" Value="{StaticResource Tamanho.BotaoLinhaAbas}" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Foreground" Value="{StaticResource Pincel.TextoSecundario}" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Foreground" Value="{StaticResource Pincel.Texto}" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="1" />
+                <Setter Property="Foreground" Value="{StaticResource Pincel.Desabilitado}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="Botao.IconeCaminho" TargetType="Button" BasedOn="{StaticResource Botao.IconeLinha}">
+        <Setter Property="Width" Value="{StaticResource Tamanho.BotaoCaminho}" />
+        <Setter Property="Height" Value="{StaticResource Tamanho.BotaoCaminho}" />
+    </Style>
+    <!-- Campo cinza com o caminho "Módulo › Tela". -->
+    <Style x:Key="Campo.Caminho" TargetType="Border">
+        <Setter Property="Height" Value="{StaticResource Altura.CampoCaminho}" />
+        <Setter Property="Padding" Value="{StaticResource Padding.CampoCaminho}" />
+        <Setter Property="Margin" Value="{StaticResource Margem.CampoCaminho}" />
+        <Setter Property="Background" Value="{StaticResource Pincel.Fundo}" />
+        <Setter Property="CornerRadius" Value="{StaticResource Raio.Controle}" />
+        <Setter Property="TextElement.FontSize" Value="{StaticResource Fonte.Tamanho.Pequeno}" />
+        <Setter Property="TextElement.Foreground" Value="{StaticResource Pincel.TextoSecundario}" />
+    </Style>
+
+    <!-- ===================== Telas (estilo do Inspect) ===================== -->
+    <Style x:Key="Texto.TituloTela" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{StaticResource Fonte.Tamanho.TituloJanela}" />
+        <Setter Property="Foreground" Value="{StaticResource Pincel.Texto}" />
+    </Style>
+    <Style x:Key="Cartao" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource Pincel.Superficie}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Pincel.Borda}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{StaticResource Raio.Cartao}" />
+    </Style>
+    <!-- Campo preenchido (cinza, sem contorno) da barra de filtros. -->
+    <Style x:Key="Campo.Preenchido" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+        <Setter Property="Background" Value="{StaticResource Pincel.Hover}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Pincel.Hover}" />
+        <Setter Property="MinHeight" Value="{StaticResource Altura.CampoFiltro}" />
+        <Setter Property="FontSize" Value="{StaticResource Fonte.Tamanho.Apoio}" />
+    </Style>
+    <Style x:Key="Campo.Busca" TargetType="TextBox" BasedOn="{StaticResource Campo.Preenchido}">
+        <Setter Property="Padding" Value="{StaticResource Padding.CampoBusca}" />
+    </Style>
+    <Style x:Key="ComboBox.Preenchido" TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
+        <Setter Property="Background" Value="{StaticResource Pincel.Hover}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Pincel.Hover}" />
+        <Setter Property="MinHeight" Value="{StaticResource Altura.CampoFiltro}" />
+    </Style>
+    <Style x:Key="Texto.RotuloFiltro" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{StaticResource Fonte.Tamanho.Apoio}" />
+        <Setter Property="Foreground" Value="{StaticResource Pincel.TextoSecundario}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Margin" Value="{StaticResource Margem.RotuloFiltro}" />
+    </Style>
+    <!-- Botões quadrados de 36 da barra de filtros: contorno (filtro, limpar) e primário (pesquisar). -->
+    <Style x:Key="Botao.IconeContorno" TargetType="Button" BasedOn="{StaticResource Botao.Secundario}">
+        <Setter Property="Width" Value="{StaticResource Altura.CampoFiltro}" />
+        <Setter Property="Height" Value="{StaticResource Altura.CampoFiltro}" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Margin" Value="{StaticResource Margem.BotaoFiltro}" />
+        <Setter Property="Foreground" Value="{StaticResource Pincel.TextoSecundario}" />
+    </Style>
+    <Style x:Key="Botao.IconePrimario" TargetType="Button" BasedOn="{StaticResource Botao.Primario}">
+        <Setter Property="Width" Value="{StaticResource Altura.CampoFiltro}" />
+        <Setter Property="Height" Value="{StaticResource Altura.CampoFiltro}" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Margin" Value="{StaticResource Margem.BotaoFiltro}" />
+    </Style>
+    <!-- Ícone do estado vazio: quadrado cinza com cantos arredondados. -->
+    <Style x:Key="Vazio.Icone" TargetType="Border">
+        <Setter Property="Width" Value="{StaticResource Tamanho.IconeVazio}" />
+        <Setter Property="Height" Value="{StaticResource Tamanho.IconeVazio}" />
+        <Setter Property="CornerRadius" Value="{StaticResource Raio.Cartao}" />
+        <Setter Property="Background" Value="{StaticResource Pincel.Hover}" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="TextElement.Foreground" Value="{StaticResource Pincel.TextoSecundario}" />
+    </Style>
     <!-- Aviso escuro no canto inferior direito. -->
     <Style x:Key="Aviso.Escuro" TargetType="Border">
         <Setter Property="Background" Value="{StaticResource Pincel.Notificacao}" />

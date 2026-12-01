@@ -238,8 +238,8 @@
   <Thickness x:Key="Espessura.ContornoJanela">1</Thickness>        <!-- contorno da janela principal e do login quando não maximizadas -->
 
   <!-- ============ Abas (decisão de 01/12/2026: abas no lugar das janelas internas) ============ -->
-  <sys:Double x:Key="Altura.LinhaAbas">44</sys:Double>
-  <sys:Double x:Key="Altura.Aba">36</sys:Double>
+  <sys:Double x:Key="Altura.LinhaAbas">36</sys:Double>
+  <sys:Double x:Key="Altura.Aba">30</sys:Double>
   <sys:Double x:Key="Largura.MaxTituloAba">180</sys:Double>
   <sys:Double x:Key="Largura.ListaAbas">300</sys:Double>
   <sys:Double x:Key="Tamanho.IconeAba">14</sys:Double>
@@ -247,11 +247,11 @@
   <sys:Double x:Key="Tamanho.IconeFecharAba">10</sys:Double>
   <sys:Double x:Key="Tamanho.BolinhaAba">7</sys:Double>
   <CornerRadius x:Key="Raio.Aba">6,6,0,0</CornerRadius>
-  <Thickness x:Key="Padding.LinhaAbas">12,0</Thickness>
-  <Thickness x:Key="Padding.Aba">12,0,6,0</Thickness>
+  <Thickness x:Key="Padding.LinhaAbas">8,0,6,0</Thickness>
+  <Thickness x:Key="Padding.Aba">10,0,6,0</Thickness>
   <Thickness x:Key="Padding.BotaoResumoAbas">10,0</Thickness>
   <Thickness x:Key="Borda.Aba">1,1,1,0</Thickness>
-  <Thickness x:Key="Margem.Aba">0,0,2,-1</Thickness>                  <!-- -1 cobre a linha de baixo: a aba ativa "encosta" no conteúdo -->
+  <Thickness x:Key="Margem.Aba">0,0,4,-1</Thickness>                  <!-- -1 cobre a linha de baixo: a aba ativa "encosta" no conteúdo -->
   <Thickness x:Key="Margem.BolinhaAba">6,0,0,0</Thickness>
   <Thickness x:Key="Margem.FecharAba">6,0,0,0</Thickness>
   <Thickness x:Key="Margem.Caminho">0,0,0,6</Thickness>
@@ -273,4 +273,28 @@
   <Thickness x:Key="Padding.AlertaPendente">12,8</Thickness>
   <sys:Double x:Key="Largura.AlertaPendente">460</sys:Double>
   <Thickness x:Key="Margem.RolagemAbas">0,0,0,-1</Thickness>
+
+  <!-- ============ Abas e telas no estilo do Inspect (pedido de 01/12/2026) ============ -->
+  <sys:Double x:Key="Largura.Aba">180</sys:Double>
+  <sys:Double x:Key="Tamanho.BotaoLinhaAbas">28</sys:Double>
+  <sys:Double x:Key="Altura.BarraCaminho">40</sys:Double>
+  <sys:Double x:Key="Altura.CampoCaminho">28</sys:Double>
+  <sys:Double x:Key="Tamanho.BotaoCaminho">30</sys:Double>
+  <Thickness x:Key="Padding.BarraCaminho">8,0,10,0</Thickness>
+  <Thickness x:Key="Padding.CampoCaminho">12,0</Thickness>
+  <Thickness x:Key="Margem.CampoCaminho">8,0,0,0</Thickness>
+  <Thickness x:Key="Margem.SetaCaminho">6,0</Thickness>
+  <Thickness x:Key="Padding.Tela">24,24,24,24</Thickness>
+  <Thickness x:Key="Margem.CabecalhoTela">0,0,0,24</Thickness>
+  <Thickness x:Key="Padding.BarraFiltros">28,24</Thickness>
+  <Thickness x:Key="Padding.CampoBusca">38,0,12,0</Thickness>
+  <Thickness x:Key="Margem.IconeBusca">14,0,0,0</Thickness>
+  <Thickness x:Key="Margem.RotuloFiltro">10,0,8,0</Thickness>
+  <Thickness x:Key="Margem.BotaoFiltro">8,0,0,0</Thickness>
+  <sys:Double x:Key="Largura.CampoBusca">380</sys:Double>
+  <sys:Double x:Key="Largura.ListaFiltro">200</sys:Double>
+  <sys:Double x:Key="Altura.CampoFiltro">36</sys:Double>
+  <sys:Double x:Key="Tamanho.IconeVazio">46</sys:Double>
+  <Thickness x:Key="Margem.TituloVazio">0,16,0,8</Thickness>
+  <sys:Double x:Key="Largura.TextoVazio">400</sys:Double>
 </ResourceDictionary>

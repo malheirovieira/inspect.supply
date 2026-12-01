@@ -153,6 +153,24 @@ public class AbasTests
     }
 
     [Fact]
+    public async Task Voltar_retorna_pela_ordem_de_ativacao_e_pula_abas_fechadas()
+    {
+        var (g, _) = Criar();
+        Assert.False(g.PodeVoltar);
+        var a = g.Abrir("a", () => Aba("a"))!;   // histórico: Início
+        var b = g.Abrir("b", () => Aba("b"))!;   // histórico: Início, a
+        var c = g.Abrir("c", () => Aba("c"))!;   // histórico: Início, a, b
+        Assert.True(g.PodeVoltar);
+        await g.FecharAsync(c);                  // ativa b (vizinha); c entra no histórico, mas está fechada
+        Assert.Same(b, g.Ativa);
+        g.Voltar();                              // pula c (fechada) e b (atual): volta para a
+        Assert.Same(a, g.Ativa);
+        g.Voltar();                              // Início
+        Assert.Null(g.Ativa);
+        Assert.False(g.PodeVoltar);
+    }
+
+    [Fact]
     public void Inicio_desativa_e_setas_circulam()
     {
         var (g, _) = Criar();

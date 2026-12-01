@@ -7,7 +7,13 @@ namespace InspectSupply.Desktop.ViewModels;
 // Conteúdo das abas. Cada tipo tem um DataTemplate na janela principal.
 
 // Lista de Requisições já pronta (Solicitação de compra, Aprovação, Pedido, Conferência).
-public sealed record TelaRequisicoesViewModel(ListMode Modo);
+// A lista (ListPage) escuta PediuAtualizacao para recarregar pelo botão Atualizar / F5.
+public sealed class TelaRequisicoesViewModel(ListMode modo) : ITelaAtualizavel
+{
+    public ListMode Modo { get; } = modo;
+    public event Action? PediuAtualizacao;
+    public void Atualizar() => PediuAtualizacao?.Invoke();
+}
 
 // Tela ainda não desenhada ("Em breve"): caminho, título, descrição e o cartão tracejado.
 public sealed partial class TelaPendenteViewModel(string titulo, string modulo, string descricao) : ObservableObject, ITelaComAlteracoes
