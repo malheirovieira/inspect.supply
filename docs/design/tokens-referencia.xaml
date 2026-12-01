@@ -300,4 +300,6 @@
   <CornerRadius x:Key="Raio.Tela">2</CornerRadius>              <!-- cantos quase retos no conteúdo das abas: cartão, campos e botões (pedido de 01/12/2026) -->
   <sys:Double x:Key="Raio.TelaValor">2</sys:Double>
   <Thickness x:Key="Padding.BotaoInclusao">14,0</Thickness>
+  <CornerRadius x:Key="Raio.CartaoTela">6</CornerRadius>         <!-- arredondamento leve dos cartões grandes das telas (pedido de 01/12/2026) -->
+  <sys:Double x:Key="Raio.CartaoTelaValor">6</sys:Double>
 </ResourceDictionary>

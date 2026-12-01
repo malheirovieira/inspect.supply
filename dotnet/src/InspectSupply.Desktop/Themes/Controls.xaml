@@ -510,7 +510,8 @@
         <Setter Property="Background" Value="{StaticResource Pincel.Superficie}" />
         <Setter Property="BorderBrush" Value="{StaticResource Pincel.Borda}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="{StaticResource Raio.Tela}" />
+        <Setter Property="CornerRadius" Value="{StaticResource Raio.CartaoTela}" />
+
     </Style>
     <!-- Campo preenchido (cinza, sem contorno) da barra de filtros. -->
     <Style x:Key="Campo.Preenchido" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">

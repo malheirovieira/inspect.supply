@@ -40,7 +40,7 @@
             <Grid Margin="{StaticResource Padding.Tela}">
                 <Rectangle Fill="{StaticResource Pincel.Superficie}" Stroke="{StaticResource Pincel.BordaCampo}"
                            StrokeDashArray="{StaticResource Traco.Tracejado}" StrokeThickness="1"
-                           RadiusX="{StaticResource Raio.TelaValor}" RadiusY="{StaticResource Raio.TelaValor}" />
+                           RadiusX="{StaticResource Raio.CartaoTelaValor}" RadiusY="{StaticResource Raio.CartaoTelaValor}" />
                 <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{StaticResource Padding.CartaoPendente}">
                     <TextBlock Text="Esta tela ainda não foi desenhada. O conteúdo do processo aparece aqui."
                                Foreground="{StaticResource Pincel.TextoSecundario}" TextWrapping="Wrap" TextAlignment="Center" />
