@@ -68,12 +68,18 @@
                 <StackPanel>
                     <!-- Cabeçalho -->
                     <DockPanel Margin="{StaticResource Padding.CabecalhoPerfil}">
-                        <Border DockPanel.Dock="Left" Width="{StaticResource Tamanho.IconePerfil}" Height="{StaticResource Tamanho.IconePerfil}"
-                                CornerRadius="{StaticResource Raio.Pilula}" Background="{StaticResource Pincel.PrimariaClara}" VerticalAlignment="Top"
-                                Margin="{StaticResource Margem.IconePerfil}">
+                        <!-- Círculo do cabeçalho: a foto (salva ou recém-escolhida) ou o ícone de usuário. -->
+                        <Grid DockPanel.Dock="Left" Width="{StaticResource Tamanho.IconePerfil}" Height="{StaticResource Tamanho.IconePerfil}"
+                              VerticalAlignment="Top" Margin="{StaticResource Margem.IconePerfil}">
+                            <Ellipse Fill="{StaticResource Pincel.PrimariaClara}" />
                             <c:Icone Geometria="{StaticResource Icone.Usuario}" Tamanho="{StaticResource Tamanho.IconePerfilDesenho}" Foreground="{StaticResource Pincel.Primaria}"
-                                     HorizontalAlignment="Center" />
-                        </Border>
+                                     HorizontalAlignment="Center" Visibility="{Binding TemFoto, Converter={StaticResource Visible}, ConverterParameter=invert}" />
+                            <Ellipse Visibility="{Binding TemFoto, Converter={StaticResource Visible}}">
+                                <Ellipse.Fill>
+                                    <ImageBrush ImageSource="{Binding Foto, Converter={StaticResource Imagem}}" Stretch="UniformToFill" />
+                                </Ellipse.Fill>
+                            </Ellipse>
+                        </Grid>
                         <StackPanel>
                             <TextBlock Text="Meu perfil" FontSize="{StaticResource Fonte.Tamanho.TituloSecao}" FontWeight="SemiBold" />
                             <TextBlock Text="{Binding Subtitulo}" Style="{StaticResource Texto.Apoio}" Margin="{StaticResource Margem.Pequena}" />
