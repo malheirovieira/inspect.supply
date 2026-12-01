@@ -3,3 +3,6 @@ obj/
 *.user
 .vs/
 TestResults/
+
+# Versões geradas por publicar.ps1
+publicacao/
