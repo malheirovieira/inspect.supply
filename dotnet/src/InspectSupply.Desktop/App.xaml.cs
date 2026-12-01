@@ -31,14 +31,27 @@ public partial class App : Application
     {
         var fromEnv = Environment.GetEnvironmentVariable("SUPPLY_API_URL");
         if (Uri.TryCreate(fromEnv, UriKind.Absolute, out var envUri)) return envUri;
+        return Uri.TryCreate(ReadSetting("ApiUrl"), UriKind.Absolute, out var uri) ? uri : new Uri("http://localhost:5180");
+    }
+
+    // Link do "Suporte" do login: appsettings.json, "Suporte": { "Url": "..." }. Só http(s).
+    private static string? ReadSupportUrl() =>
+        Uri.TryCreate(ReadSetting("Suporte", "Url"), UriKind.Absolute, out var uri) && (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp)
+            ? uri.ToString() : null;
+
+    // Lê um texto do appsettings.json ao lado do .exe (caminho de chaves aninhadas).
+    private static string? ReadSetting(params string[] keys)
+    {
         try
         {
             var path = Path.Combine(AppContext.BaseDirectory, "appsettings.json");
             using var doc = JsonDocument.Parse(File.ReadAllText(path));
-            if (doc.RootElement.TryGetProperty("ApiUrl", out var url) && Uri.TryCreate(url.GetString(), UriKind.Absolute, out var uri)) return uri;
+            var node = doc.RootElement;
+            foreach (var key in keys)
+                if (node.ValueKind != JsonValueKind.Object || !node.TryGetProperty(key, out node)) return null;
+            return node.ValueKind == JsonValueKind.String ? node.GetString() : null;
         }
-        catch (Exception ex) when (ex is IOException or JsonException) { }
-        return new Uri("http://localhost:5180");
+        catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException) { return null; }
     }
 
     private void ShowLogin()
@@ -48,7 +61,7 @@ public partial class App : Application
         _shell = null;
         shell?.Close();
         if (Windows.OfType<LoginWindow>().Any()) return;
-        var login = new LoginWindow();
+        var login = new LoginWindow(ReadSupportUrl());
         login.SignedIn += () => { login.Hide(); OpenShell(); login.Close(); };
         login.Closed += (_, _) => { if (_shell is null && !Windows.OfType<ChangePasswordWindow>().Any()) Shutdown(); };
         login.Show();

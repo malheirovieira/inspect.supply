@@ -1,58 +1,55 @@
+using System.Diagnostics;
 using System.Windows;
+using System.Windows.Input;
 using InspectSupply.Desktop.Services;
+using InspectSupply.Desktop.ViewModels;
 
 namespace InspectSupply.Desktop.Views;
 
+// Janela de login. A lógica está no LoginViewModel; aqui fica só o que é da janela:
+// foco nos campos, arrastar, fechar e abrir o link de suporte no navegador.
 public partial class LoginWindow : Window
 {
     public event Action? SignedIn;
 
-    public LoginWindow()
+    private readonly LoginViewModel _vm;
+
+    public LoginWindow(string? urlSuporte)
     {
         InitializeComponent();
+        DataContext = _vm = new LoginViewModel(
+            (email, senha, lembrar) => ApiClient.Current.LoginAsync(email, senha, lembrar),
+            email => ApiClient.Current.RecoverAsync(email),
+            urlSuporte);
+        _vm.Entrou += () => SignedIn?.Invoke();
+        _vm.PediuFechar += Close;
+        _vm.PediuFocoSenha += FocarSenha;
+        _vm.PediuAbrirLink += AbrirLink;
         Loaded += (_, _) => Email.Focus();
     }
 
-    private async void OnSignIn(object sender, RoutedEventArgs e)
+    private void FocarSenha()
     {
-        Error.Text = "";
-        var email = Email.Text.Trim();
-        if (email.Length == 0 || Password.Password.Length == 0) { Error.Text = "Informe e-mail e senha."; return; }
-        SignIn.IsEnabled = false;
-        SignIn.Content = "Entrando...";
-        var error = await ApiClient.Current.LoginAsync(email, Password.Password, Remember.IsChecked == true);
-        SignIn.IsEnabled = true;
-        SignIn.Content = "Entrar";
-        if (error is not null) { Error.Text = error; Password.Clear(); Password.Focus(); return; }
-        SignedIn?.Invoke();
+        if (_vm.SenhaVisivel) SenhaAberta.Focus();
+        else Senha.Focus();
     }
 
-    private void OnForgot(object sender, RoutedEventArgs e)
+    // Depois de mostrar/ocultar a senha, o cursor continua no campo, no fim do texto.
+    private void OnOlho(object sender, RoutedEventArgs e) =>
+        Dispatcher.BeginInvoke(() =>
+        {
+            FocarSenha();
+            SenhaAberta.CaretIndex = SenhaAberta.Text.Length;
+        }, System.Windows.Threading.DispatcherPriority.Input);
+
+    private static void AbrirLink(string url)
     {
-        Heading.Text = "Recuperar senha";
-        Subheading.Text = "Enviaremos um link para você criar uma nova senha.";
-        RecoverEmail.Text = Email.Text;
-        LoginPanel.Visibility = Visibility.Collapsed;
-        RecoverPanel.Visibility = Visibility.Visible;
-        RecoverInfo.Visibility = Visibility.Collapsed;
-        RecoverEmail.Focus();
+        try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException) { }
     }
 
-    private void OnBack(object sender, RoutedEventArgs e)
+    private void OnArrastar(object sender, MouseButtonEventArgs e)
     {
-        Heading.Text = "Entrar";
-        Subheading.Text = "Use o e-mail e a senha da sua conta Inspect.";
-        RecoverPanel.Visibility = Visibility.Collapsed;
-        LoginPanel.Visibility = Visibility.Visible;
-    }
-
-    private async void OnSendLink(object sender, RoutedEventArgs e)
-    {
-        var email = RecoverEmail.Text.Trim();
-        if (!email.Contains('@')) { RecoverInfo.Text = "Informe um e-mail válido."; RecoverInfo.Visibility = Visibility.Visible; return; }
-        SendLink.IsEnabled = false;
-        RecoverInfo.Text = await ApiClient.Current.RecoverAsync(email) ?? "";
-        RecoverInfo.Visibility = Visibility.Visible;
-        SendLink.IsEnabled = true;
+        if (e.ButtonState == MouseButtonState.Pressed) DragMove();
     }
 }

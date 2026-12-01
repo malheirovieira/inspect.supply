@@ -353,4 +353,37 @@
   <Thickness x:Key="Padding.CartaoCondicao">10</Thickness>
   <Thickness x:Key="Margem.CaixaSalvos">0,0,0,4</Thickness>
   <Thickness x:Key="Margem.PolegarRolagem">2</Thickness>           <!-- barra de rolagem simples: polegar de 6 px afastado da borda -->
+
+  <!-- ============ Login no estilo do TOTVS (pedido de 01/12/2026) ============ -->
+  <!-- Janela sem barra nem botões; coluna central com campos quadrados, ícones laranja,
+       Entrar cheio, Cancelar com contorno, "Esqueceu sua senha?" e Suporte no rodapé. -->
+  <Color x:Key="Cor.BordaLogin">#8A919E</Color>
+  <SolidColorBrush x:Key="Pincel.BordaLogin" Color="{StaticResource Cor.BordaLogin}" />
+  <sys:Double x:Key="Janela.LarguraLogin">1100</sys:Double>
+  <sys:Double x:Key="Janela.AlturaLogin">720</sys:Double>
+  <sys:Double x:Key="Largura.ColunaLogin">428</sys:Double>
+  <sys:Double x:Key="Altura.CampoLoginQuadrado">44</sys:Double>
+  <sys:Double x:Key="Altura.BotaoLogin">42</sys:Double>
+  <sys:Double x:Key="Largura.OlhoSenha">42</sys:Double>
+  <sys:Double x:Key="Fonte.Tamanho.LinhaLogin">30</sys:Double>       <!-- "Sistema de compras" -->
+  <sys:Double x:Key="Fonte.Tamanho.BoasVindas">22</sys:Double>
+  <sys:Double x:Key="Fonte.Tamanho.MarcaRodapeLogin">20</sys:Double>
+  <sys:Double x:Key="Tamanho.IconeLogin">19</sys:Double>
+  <sys:Double x:Key="Tamanho.IconeSuporte">18</sys:Double>
+  <sys:Double x:Key="Tamanho.CaixaMarcar">16</sys:Double>
+  <sys:Double x:Key="Tamanho.IconeMarcar">12</sys:Double>
+  <CornerRadius x:Key="Raio.Login">0</CornerRadius>
+  <Thickness x:Key="Padding.CampoLoginIcone">38,0,12,0</Thickness>
+  <Thickness x:Key="Padding.SenhaLoginIcone">38,0,46,0</Thickness>
+  <Thickness x:Key="Margem.IconeCampoLogin">10,0,0,0</Thickness>
+  <Thickness x:Key="Margem.TopoLogin">0,28,0,0</Thickness>
+  <Thickness x:Key="Margem.LinhaLogin">0,14,0,0</Thickness>
+  <Thickness x:Key="Margem.BoasVindas">0,8,0,24</Thickness>
+  <Thickness x:Key="Margem.RotuloLogin">0,0,0,5</Thickness>
+  <Thickness x:Key="Margem.CampoLoginQuadrado">0,0,0,18</Thickness>
+  <Thickness x:Key="Margem.MensagemLogin">0,0,0,10</Thickness>
+  <Thickness x:Key="Margem.BotaoEntrar">0,6,0,14</Thickness>
+  <Thickness x:Key="Margem.LinkLogin">0,22,0,0</Thickness>
+  <Thickness x:Key="Margem.RodapeLogin">0,0,0,18</Thickness>
+  <Thickness x:Key="Margem.TextoMarcar">8,0,0,0</Thickness>
 </ResourceDictionary>

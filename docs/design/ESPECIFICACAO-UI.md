@@ -339,27 +339,38 @@ O diálogo tem 520 px, margem superior de 72, `Raio.Cartao`, borda `Cor.Borda` e
 
 ---
 
-## 6. Login (janela de 1080×820, sem borda, fundo `Cor.FundoLogin`)
+## 6. Login no estilo do TOTVS (decisão de 01/12/2026)
 
-- **Topo** (padding 14 20 0 24): "SUPPLY" (30 px, Bold, espaçamento -20, `Cor.Primaria`) à esquerda; Minimizar e Fechar (44×44) à direita. O topo arrasta a janela.
-- **Cartão central** (466 px, branco, `Raio.Cartao`, padding 28 28 24):
-  - **"Entrar"** (34 px, Normal);
-  - um texto de 15 px `#4B5260`: "Novo cadastro no SUPPLY? Solicite seu acesso via **ticket** ou via **WhatsApp**.":
-    - as palavras em destaque são links laranja (SemiBold) que abrem o navegador;
-    - as URLs vêm de `appsettings.json` (`Suporte:UrlTicket`, `Suporte:UrlWhatsApp`), nunca escritas no código;
-    - sem URL configurada, a palavra aparece como texto comum.
-  - **Login** (o e-mail do usuário) e **Senha**:
-    - rótulo de 14 px; campo de 46 px, fundo `#F3F4F6`, borda `#DDE1E6`, `Raio.Controle` e 15 px;
-    - no foco, a borda fica em `Cor.Primaria`;
-    - a senha tem um botão de olho (44×40) que alterna entre "Mostrar senha" e "Ocultar senha".
-  - **"Esqueceu a senha?"** (link de 15 px, SemiBold): envia o link de redefinição para o e-mail digitado (`/auth/recover`);
-  - **botão Entrar** (largura total, 46 px, `Cor.Primaria`, 16 px, SemiBold): fica desabilitado enquanto entra. Enter também entra;
-  - uma mensagem de erro aparece acima do botão quando o login falha;
-  - **termos** (13 px, `#4B5260`): "Ao continuar, você aceita o Contrato do Usuário, a Política de Privacidade e a Política de Cookies do SUPPLY.".
-- **Rodapé** (padding 16 24 18, 13 px, `#4B5260`, centralizado):
-  - "SUPPLY © 2026" seguido de Contrato do Usuário · Política de Privacidade do SUPPLY · Diretrizes da Comunidade · Política de Cookies · Política de Direitos Autorais · Enviar feedback;
-  - abaixo, "Idioma ▾".
-  - Os links abrem as URLs de `appsettings.json` (`Links:*`). Sem URL configurada, aparecem como texto comum. "Idioma" só tem pt-BR por enquanto.
+Substitui o login do protótipo (`Main.dc.html`), a pedido da usuária: a tela segue o login do TOTVS RM, com o laranja do SUPPLY no lugar do azul.
+
+- **Janela:** 1100×720 (`Janela.LarguraLogin` × `Janela.AlturaLogin`), centralizada, **sem barra de título e sem Minimizar, Maximizar ou Fechar**.
+  - Fundo `Cor.SuperficieSuave`, com contorno de 1 px `Cor.BordaForte`.
+  - Arrastar em qualquer área vazia move a janela.
+  - O SUPPLY fecha pelo **Cancelar** ou pelo Esc.
+- **Coluna central** de 428 px (`Largura.ColunaLogin`), de cima para baixo:
+  - **"SUPPLY"** (34 px, Bold, `Cor.TextoSecundario`), sem logo;
+  - **"Sistema de compras"** (30 px, Light, `Cor.TextoTerciario`);
+  - **"Boas-vindas"** (22 px, `Cor.Primaria`). Na recuperação, vira "Recuperar senha".
+- **Campos** quadrados (`Raio.Login` = 0):
+  - 44 px de altura, fundo branco e contorno `Cor.BordaLogin`. O contorno escurece no hover e fica `Cor.Primaria` no foco;
+  - rótulo de 13 px acima de cada campo;
+  - ícone laranja de 19 px à esquerda: usuário e cadeado;
+  - **"Insira seu Usuário ou E-mail"**: na recuperação, o rótulo vira "Insira seu E-mail";
+  - **"Insira sua senha"**: o olho cinza à direita alterna entre "Mostrar senha" e "Ocultar senha".
+- **"Manter conectado neste computador":** caixa de marcar quadrada, laranja com ✓ quando marcada. Fica no lugar do "Alias" do TOTVS.
+- **Mensagens:** acima do botão Entrar.
+  - O erro aparece em `Cor.Perigo`; a senha é limpa e o cursor volta para ela.
+  - O aviso (link enviado ou suporte) aparece em `Cor.TextoApoio`.
+- **Botões:**
+  - **Entrar**: largura total, 42 px, laranja cheio, 16 px SemiBold. Mostra "Entrando..." e fica desabilitado enquanto entra; Enter também entra;
+  - **Cancelar**: 44 px, fundo branco, contorno e texto laranja, hover `Cor.PrimariaSuave`. Fecha o SUPPLY; na recuperação vira **Voltar**.
+- **"Esqueceu sua senha?"** (link laranja, 14 px SemiBold, centralizado):
+  - troca para a recuperação, com o e-mail, **Enviar link** e **Voltar**;
+  - o link de redefinição vai para o e-mail digitado (`/auth/recover`).
+- **Rodapé** (margem inferior de 18):
+  - à esquerda, **Suporte**: ícone de ajuda e link laranja de 13 px. Abre a URL `Suporte:Url` do `appsettings.json` (só http/https). Sem URL configurada, mostra o aviso "Para suporte, fale com o administrador do SUPPLY.";
+  - à direita, "SUPPLY" em `Cor.Desabilitado` (20 px, Bold), no lugar do logo do rodapé.
+- **Lógica:** fica no `LoginViewModel`, testado em `LoginViewModelTests`. O code-behind só cuida do foco, de arrastar, de fechar e de abrir o navegador.
 - **Sessão:** o login usa o Supabase Auth pela API. O refresh token é guardado com DPAPI, como hoje. Se a API exigir a troca de senha no primeiro acesso, a troca abre antes da janela principal.
 
 ---
