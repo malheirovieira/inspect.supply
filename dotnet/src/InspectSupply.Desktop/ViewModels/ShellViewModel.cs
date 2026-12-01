@@ -27,7 +27,7 @@ public sealed partial class ShellViewModel : ObservableObject
         var me = api.Me ?? throw new InvalidOperationException("Sem sessão.");
         _nomeUsuario = me.DisplayName;
         _foto = me.AvatarUrl;
-        Empresa = me.CompanyName;
+        EmpresaMenu = CriarMenuEmpresa(me.CompanyName);
         Versao = $"Versão {VersaoDoApp()}";
 
         // O menu mostra o que a pessoa pode abrir; a API confere tudo de novo em cada ação.
@@ -131,8 +131,54 @@ public sealed partial class ShellViewModel : ObservableObject
         return new PesquisaViewModel(telas, sugestoes, BuscarRequisicoes);
     }
 
-    // Barra de título: empresa (só mostra; a troca fica para depois) e o usuário.
-    public string Empresa { get; }
+    // ---- Botão da empresa (razão social no topo, menu com dados, troca e grupo) ----
+
+    public EmpresaMenuViewModel EmpresaMenu { get; }
+
+    // Janela "Dados da empresa" / "Grupo empresarial": janela própria do Windows (a View abre).
+    public event Action<CadastroEmpresaViewModel>? PediuJanelaCadastro;
+
+    private EmpresaMenuViewModel CriarMenuEmpresa(string grupo)
+    {
+        var menu = new EmpresaMenuViewModel(new EmpresaMenuViewModel.Api(
+            async () => { try { return await _api.GetAsync<EmpresasResponse>("/empresas"); } catch (ApiException) { return null; } },
+            async id => { try { return await _api.PutAsync("/me/empresa", new SelecionarEmpresaRequest(id)); } catch (ApiException ex) { return ActionResult.Fail(ex.Message); } }),
+            grupo);
+        // Outra empresa: as listas abertas recarregam já filtradas por ela.
+        menu.Trocou += AtualizarTelasAbertas;
+        menu.PediuDadosEmpresa += id => AbrirCadastro(new CadastroEmpresaViewModel(false, new CadastroEmpresaViewModel.Api(
+            () => Ler(() => _api.GetAsync<EmpresaDados>($"/empresas/{id}")),
+            dados => Gravar(() => _api.PutAsync($"/empresas/{id}", dados)))));
+        menu.PediuDadosGrupo += () => AbrirCadastro(new CadastroEmpresaViewModel(true, new CadastroEmpresaViewModel.Api(
+            () => Ler(() => _api.GetAsync<GrupoDados>("/grupo")),
+            dados => Gravar(() => _api.PutAsync("/grupo", dados)))));
+        return menu;
+    }
+
+    // Falha da API: a janela mostra a mensagem em vez de quebrar.
+    private static async Task<object?> Ler<T>(Func<Task<T?>> ler) where T : class
+    {
+        try { return await ler(); } catch (ApiException) { return null; }
+    }
+
+    private static async Task<ActionResult> Gravar(Func<Task<ActionResult>> gravar)
+    {
+        try { return await gravar(); } catch (ApiException ex) { return ActionResult.Fail(ex.Message); }
+    }
+
+    private void AbrirCadastro(CadastroEmpresaViewModel cadastro)
+    {
+        FecharMenus();
+        // Salvou: o nome do topo e as listas (nome/sigla da empresa) se atualizam.
+        cadastro.Salvou += () => { _ = EmpresaMenu.CarregarAsync(); AtualizarTelasAbertas(); };
+        PediuJanelaCadastro?.Invoke(cadastro);
+    }
+
+    private void AtualizarTelasAbertas()
+    {
+        foreach (var aba in Abas.Abas)
+            if (aba.Conteudo is ITelaAtualizavel tela) tela.Atualizar();
+    }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Iniciais))]
@@ -188,7 +234,11 @@ public sealed partial class ShellViewModel : ObservableObject
     public bool SemAvisos => Avisos.Count == 0;
 
     // Ao escolher uma tela (ou abrir a pesquisa/perfil), a faixa flutuante se recolhe.
-    private void FecharMenus() => Faixa.Fechar();
+    private void FecharMenus()
+    {
+        Faixa.Fechar();
+        EmpresaMenu.Aberto = false;
+    }
 
     // ---- Navegação ----
 

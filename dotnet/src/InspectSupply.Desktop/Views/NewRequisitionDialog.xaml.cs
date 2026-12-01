@@ -28,8 +28,11 @@ public partial class NewRequisitionDialog : Window
                     "Nova requisição", MessageBoxButton.OK, MessageBoxImage.Information);
                 return false;
             }
-            Unit.ItemsSource = options.Select(o => new UnitChoice(o)).ToList();
-            Unit.SelectedIndex = 0;
+            var choices = options.Select(o => new UnitChoice(o)).ToList();
+            Unit.ItemsSource = choices;
+            // Já vem com a empresa selecionada no topo (botão da empresa), se a pessoa pede nela.
+            var selecionada = (await ApiClient.Current.GetAsync<EmpresasResponse>("/empresas"))?.SelecionadaId;
+            Unit.SelectedIndex = Math.Max(0, choices.FindIndex(c => c.Option.UnitId == selecionada));
             return true;
         }
         catch (ApiException ex)

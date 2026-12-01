@@ -419,4 +419,19 @@
   <Thickness x:Key="Padding.TeclaLateral">5,0</Thickness>
   <!-- Sombra bem leve embaixo da faixa de ícones aberta (pedido de 01/12/2026). -->
   <DropShadowEffect x:Key="Sombra.Faixa" Color="{StaticResource Cor.Sombra}" BlurRadius="6" ShadowDepth="1.5" Direction="270" Opacity="0.08" />
+
+  <!-- ============ Botão da empresa e cadastro (pedido de 01/12/2026) ============ -->
+  <sys:Double x:Key="Largura.MenuEmpresa">400</sys:Double>
+  <sys:Double x:Key="Largura.CodigoEmpresa">28</sys:Double>
+  <sys:Double x:Key="Largura.JanelaCadastro">680</sys:Double>
+  <sys:Double x:Key="Altura.JanelaCadastro">820</sys:Double>
+  <GridLength x:Key="Coluna.Codigo">100</GridLength>
+  <GridLength x:Key="Coluna.Sigla">110</GridLength>
+  <GridLength x:Key="Coluna.Cep">130</GridLength>
+  <GridLength x:Key="Coluna.Numero">110</GridLength>
+  <GridLength x:Key="Coluna.Uf">80</GridLength>
+  <Thickness x:Key="Padding.CabecalhoMenuEmpresa">16,14,16,12</Thickness>
+  <Thickness x:Key="Padding.ListaMenuEmpresa">8,6,8,8</Thickness>
+  <Thickness x:Key="Padding.EmpresaNaLista">28,0,12,0</Thickness>
+  <Thickness x:Key="Margem.CodigoTitulo">0,0,5,0</Thickness>
 </ResourceDictionary>

@@ -1,3 +1,4 @@
+using Npgsql;
 using InspectSupply.Domain.Filtros;
 using InspectSupply.Api.Infra;
 using InspectSupply.Api.Requisicoes;
@@ -18,7 +19,7 @@ public static class RequisitionEndpoints
         return (s, member, Access.ViewScopes(s.UserId, s.Role, member));
     }
 
-    private static async Task<IResult> ListAsync(HttpContext http, RequisitionQueries queries, ListKind kind, string? q, string? status, string? filtro)
+    private static async Task<IResult> ListAsync(HttpContext http, RequisitionQueries queries, NpgsqlDataSource db, ListKind kind, string? q, string? status, string? filtro)
     {
         // filtro: JSON com as condições da janela de filtros, validado antes de chegar ao SQL.
         IReadOnlyList<Condicao>? condicoes = null;
@@ -29,16 +30,19 @@ public static class RequisitionEndpoints
             if (Filtros.Validar(Filtros.CamposRequisicoes, condicoes) is { } erro) return Results.BadRequest(ActionResult.Fail(erro));
         }
         var (s, member, scopes) = await ViewerAsync(http, queries);
-        return Results.Ok(await queries.ListAsync(s.CompanyId, scopes, member, new ListQuery(kind, q, status, Filtro: condicoes)));
+        // As listas mostram só a empresa selecionada no topo (botão da empresa).
+        Guid? empresa;
+        await using (var conn = await db.OpenConnectionAsync(http.RequestAborted)) empresa = await EmpresasEndpoints.SelecionadaAsync(conn, s);
+        return Results.Ok(await queries.ListAsync(s.CompanyId, scopes, member, new ListQuery(kind, q, status, Filtro: condicoes, Empresa: empresa)));
     }
 
     public static void MapRequisitions(this WebApplication app)
     {
         // ---- Leitura ----
-        app.MapGet("/requisicoes", (HttpContext http, RequisitionQueries queries, string? q, string? status, string? filtro) => ListAsync(http, queries, ListKind.Visible, q, status, filtro)).RequireSupplySession();
-        app.MapGet("/aprovacoes", (HttpContext http, RequisitionQueries queries, string? filtro) => ListAsync(http, queries, ListKind.Approvals, null, null, filtro)).RequireSupplySession();
-        app.MapGet("/compras/fila", (HttpContext http, RequisitionQueries queries, string? q, string? status, string? filtro) => ListAsync(http, queries, ListKind.PurchaseQueue, q, status, filtro)).RequireSupplySession();
-        app.MapGet("/logistica/recebimento", (HttpContext http, RequisitionQueries queries, string? q, string? status, string? filtro) => ListAsync(http, queries, ListKind.ReceiptQueue, q, status, filtro)).RequireSupplySession();
+        app.MapGet("/requisicoes", (HttpContext http, RequisitionQueries queries, NpgsqlDataSource db, string? q, string? status, string? filtro) => ListAsync(http, queries, db, ListKind.Visible, q, status, filtro)).RequireSupplySession();
+        app.MapGet("/aprovacoes", (HttpContext http, RequisitionQueries queries, NpgsqlDataSource db, string? filtro) => ListAsync(http, queries, db, ListKind.Approvals, null, null, filtro)).RequireSupplySession();
+        app.MapGet("/compras/fila", (HttpContext http, RequisitionQueries queries, NpgsqlDataSource db, string? q, string? status, string? filtro) => ListAsync(http, queries, db, ListKind.PurchaseQueue, q, status, filtro)).RequireSupplySession();
+        app.MapGet("/logistica/recebimento", (HttpContext http, RequisitionQueries queries, NpgsqlDataSource db, string? q, string? status, string? filtro) => ListAsync(http, queries, db, ListKind.ReceiptQueue, q, status, filtro)).RequireSupplySession();
 
         app.MapGet("/requisicoes/opcoes", async (HttpContext http, RequisitionQueries queries) =>
         {

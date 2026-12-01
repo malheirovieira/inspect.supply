@@ -29,8 +29,13 @@ public partial class MainWindow : Window, IAbreRequisicao
         vm.EscolherFoto = EscolherFoto;
         vm.PediuJanelaFiltro += AbrirJanelaFiltro;
         vm.PediuJanelaPerfil += AbrirJanelaPerfil;
+        vm.PediuJanelaCadastro += AbrirJanelaCadastro;
         vm.SaiuDaConta += () => SaiuDaConta?.Invoke();
-        Loaded += (_, _) => _ = vm.VigiarAvisosAsync(_parar.Token);
+        Loaded += (_, _) =>
+        {
+            _ = vm.VigiarAvisosAsync(_parar.Token);
+            _ = vm.EmpresaMenu.CarregarAsync();
+        };
         // Visual: a aba ativa sempre fica à vista na linha de abas.
         vm.Abas.PropertyChanged += (_, e) =>
         {
@@ -45,6 +50,7 @@ public partial class MainWindow : Window, IAbreRequisicao
             vm.PediuRequisicao -= AbrirRequisicao;
             vm.PediuJanelaFiltro -= AbrirJanelaFiltro;
             vm.PediuJanelaPerfil -= AbrirJanelaPerfil;
+            vm.PediuJanelaCadastro -= AbrirJanelaCadastro;
         };
     }
 
@@ -85,6 +91,23 @@ public partial class MainWindow : Window, IAbreRequisicao
         _perfil = new Dialogos.PerfilWindow(perfil) { Owner = this };
         _perfil.Closed += (_, _) => _perfil = null;
         _perfil.Show();
+    }
+
+    // "Dados da empresa" e "Grupo empresarial": uma janela de cada (pedir de novo traz a aberta).
+    private readonly Dictionary<bool, Dialogos.CadastroEmpresaWindow> _cadastros = [];
+
+    private void AbrirJanelaCadastro(CadastroEmpresaViewModel cadastro)
+    {
+        if (_cadastros.TryGetValue(cadastro.EhGrupo, out var aberta))
+        {
+            if (aberta.WindowState == WindowState.Minimized) aberta.WindowState = WindowState.Normal;
+            aberta.Activate();
+            return;
+        }
+        var janela = new Dialogos.CadastroEmpresaWindow(cadastro) { Owner = this };
+        _cadastros[cadastro.EhGrupo] = janela;
+        janela.Closed += (_, _) => _cadastros.Remove(cadastro.EhGrupo);
+        janela.Show();
     }
 
     // Janela do Windows para escolher a foto do perfil (PNG, JPG ou WEBP).

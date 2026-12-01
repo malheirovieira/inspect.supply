@@ -148,14 +148,121 @@
                     <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
                         <c:TextoEspacado Texto="SUPPLY" Style="{StaticResource Texto.Marca}" />
                         <Border Style="{StaticResource Divisoria.Vertical}" Margin="{StaticResource Margem.Divisoria}" />
-                        <!-- Empresa da conta: por enquanto só mostra (decisão de 01/12/2026). -->
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" ToolTip="Empresa da sua conta. A troca de empresa chega numa próxima versão."
-                                    TextElement.FontSize="{StaticResource Fonte.Tamanho.Pequeno}">
-                            <c:Icone Geometria="{StaticResource Icone.Empresa}" Tamanho="{StaticResource Tamanho.IconeBarra}"
-                                     Foreground="{StaticResource Pincel.TextoSecundario}" Margin="{StaticResource Margem.IconeTexto}" />
-                            <TextBlock Text="{Binding Empresa}" VerticalAlignment="Center" Margin="{StaticResource Margem.EmpresaTitulo}" />
-                            <c:Icone Geometria="{StaticResource Icone.SetaBaixo}" Tamanho="{StaticResource Tamanho.Seta}" Foreground="{StaticResource Pincel.TextoSecundario}" />
-                        </StackPanel>
+                        <!-- Empresa selecionada: código e razão social. A setinha abre o menu da empresa
+                             (cartão no estilo da pesquisa; pedido de 01/12/2026). -->
+                        <Grid DataContext="{Binding EmpresaMenu}" VerticalAlignment="Center">
+                            <ToggleButton x:Name="BotaoEmpresa" Style="{StaticResource Botao.TextoTitulo}" WindowChrome.IsHitTestVisibleInChrome="True"
+                                          IsChecked="{Binding Aberto, Mode=TwoWay}" ToolTip="Empresa selecionada"
+                                          IsHitTestVisible="{Binding IsOpen, ElementName=MenuEmpresa, Converter={StaticResource Inverter}}">
+                                <StackPanel Orientation="Horizontal">
+                                    <c:Icone Geometria="{StaticResource Icone.Empresa}" Tamanho="{StaticResource Tamanho.IconeBarra}"
+                                             Foreground="{StaticResource Pincel.TextoSecundario}" Margin="{StaticResource Margem.IconeTexto}" />
+                                    <TextBlock Text="{Binding Codigo}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="{StaticResource Margem.CodigoTitulo}"
+                                               Visibility="{Binding TemCodigo, Converter={StaticResource Visible}}" />
+                                    <TextBlock Text="{Binding Nome}" VerticalAlignment="Center" Margin="{StaticResource Margem.EmpresaTitulo}" />
+                                    <c:Icone Tamanho="{StaticResource Tamanho.Seta}" Foreground="{StaticResource Pincel.TextoSecundario}">
+                                        <c:Icone.Style>
+                                            <Style TargetType="c:Icone" BasedOn="{StaticResource {x:Type c:Icone}}">
+                                                <Setter Property="Geometria" Value="{StaticResource Icone.SetaBaixo}" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Aberto}" Value="True">
+                                                        <Setter Property="Geometria" Value="{StaticResource Icone.SetaCima}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </c:Icone.Style>
+                                    </c:Icone>
+                                </StackPanel>
+                            </ToggleButton>
+
+                            <Popup x:Name="MenuEmpresa" PlacementTarget="{Binding ElementName=BotaoEmpresa}" Placement="Bottom" StaysOpen="False"
+                                   AllowsTransparency="True" PopupAnimation="Fade" IsOpen="{Binding Aberto, Mode=TwoWay}"
+                                   HorizontalOffset="-12" VerticalOffset="-4">
+                                <Border Style="{StaticResource Cartao.MenuEmpresa}">
+                                    <StackPanel>
+                                        <!-- Cabeçalho: a empresa selecionada -->
+                                        <Border Padding="{StaticResource Padding.CabecalhoMenuEmpresa}" BorderBrush="{StaticResource Pincel.Divisoria}" BorderThickness="0,0,0,1">
+                                            <StackPanel>
+                                                <c:TextoEspacado Texto="Empresa selecionada" Style="{StaticResource Texto.GrupoPesquisa}" Margin="0" />
+                                                <TextBlock FontWeight="SemiBold" TextWrapping="Wrap" Margin="{StaticResource Margem.Pequena}">
+                                                    <Run Text="{Binding Codigo, Mode=OneWay}" Foreground="{StaticResource Pincel.Primaria}" />
+                                                    <Run Text="{Binding Nome, Mode=OneWay}" />
+                                                </TextBlock>
+                                                <TextBlock Text="{Binding Cnpj}" Style="{StaticResource Texto.Rodape}" Margin="{StaticResource Margem.Pequena}" />
+                                            </StackPanel>
+                                        </Border>
+
+                                        <StackPanel Margin="{StaticResource Padding.ListaMenuEmpresa}">
+                                            <Button Style="{StaticResource Botao.ResultadoPesquisa}" Command="{Binding DadosEmpresaCommand}"
+                                                    ToolTip="{Binding DicaEditar}" ToolTipService.ShowOnDisabled="True" ToolTipService.IsEnabled="{Binding PodeEditar, Converter={StaticResource Inverter}}">
+                                                <DockPanel>
+                                                    <c:Icone DockPanel.Dock="Left" Geometria="{StaticResource Icone.Editar}" Margin="{StaticResource Margem.IconePesquisa}" />
+                                                    <TextBlock Text="Alterar dados da empresa" Foreground="{StaticResource Pincel.Texto}" VerticalAlignment="Center" />
+                                                </DockPanel>
+                                            </Button>
+
+                                            <Button Style="{StaticResource Botao.ResultadoPesquisa}" Command="{Binding AlternarListaCommand}" c:Ui.Ativo="{Binding ListaAberta}">
+                                                <DockPanel>
+                                                    <c:Icone DockPanel.Dock="Left" Geometria="{StaticResource Icone.Movimentacoes}" Margin="{StaticResource Margem.IconePesquisa}" />
+                                                    <c:Icone DockPanel.Dock="Right" Tamanho="{StaticResource Tamanho.Seta}">
+                                                        <c:Icone.Style>
+                                                            <Style TargetType="c:Icone" BasedOn="{StaticResource {x:Type c:Icone}}">
+                                                                <Setter Property="Geometria" Value="{StaticResource Icone.SetaDireita}" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding ListaAberta}" Value="True">
+                                                                        <Setter Property="Geometria" Value="{StaticResource Icone.SetaBaixo}" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </c:Icone.Style>
+                                                    </c:Icone>
+                                                    <TextBlock Text="Alterar empresa selecionada" Foreground="{StaticResource Pincel.Texto}" VerticalAlignment="Center" />
+                                                </DockPanel>
+                                            </Button>
+
+                                            <!-- Lista das empresas do grupo que a pessoa acessa -->
+                                            <ItemsControl ItemsSource="{Binding Empresas}" Focusable="False"
+                                                          Visibility="{Binding ListaAberta, Converter={StaticResource Visible}}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate DataType="{x:Type vm:EmpresaOpcao}">
+                                                        <Button Style="{StaticResource Botao.ResultadoPesquisa}" Padding="{StaticResource Padding.EmpresaNaLista}"
+                                                                c:Ui.Ativo="{Binding Selecionada}" ToolTip="{Binding Detalhe}"
+                                                                Command="{Binding DataContext.SelecionarCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                                CommandParameter="{Binding}">
+                                                            <DockPanel>
+                                                                <TextBlock DockPanel.Dock="Left" Text="{Binding Codigo}" FontWeight="SemiBold" Width="{StaticResource Largura.CodigoEmpresa}"
+                                                                           Foreground="{StaticResource Pincel.Primaria}" VerticalAlignment="Center" />
+                                                                <c:Icone DockPanel.Dock="Right" Geometria="{StaticResource Icone.Marcado}" Foreground="{StaticResource Pincel.Primaria}"
+                                                                         Visibility="{Binding Selecionada, Converter={StaticResource Visible}}" />
+                                                                <TextBlock Text="{Binding Nome}" Foreground="{StaticResource Pincel.Texto}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                                            </DockPanel>
+                                                        </Button>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+
+                                            <Button Style="{StaticResource Botao.ResultadoPesquisa}" Command="{Binding DadosGrupoCommand}"
+                                                    ToolTip="{Binding DicaEditar}" ToolTipService.ShowOnDisabled="True" ToolTipService.IsEnabled="{Binding PodeEditar, Converter={StaticResource Inverter}}">
+                                                <DockPanel>
+                                                    <c:Icone DockPanel.Dock="Left" Geometria="{StaticResource Icone.Empresa}" Margin="{StaticResource Margem.IconePesquisa}" />
+                                                    <TextBlock Text="Alterar grupo empresarial" Foreground="{StaticResource Pincel.Texto}" VerticalAlignment="Center" />
+                                                </DockPanel>
+                                            </Button>
+                                            <TextBlock Text="{Binding Erro}" Style="{StaticResource Texto.Erro}" Margin="{StaticResource Padding.ItemPesquisa}" />
+                                        </StackPanel>
+
+                                        <!-- Rodapé: o grupo -->
+                                        <Border Padding="{StaticResource Padding.RodapePesquisa}" Background="{StaticResource Pincel.SuperficieSuave}"
+                                                BorderBrush="{StaticResource Pincel.Divisoria}" BorderThickness="0,1,0,0" CornerRadius="{StaticResource Raio.ListaInferior}">
+                                            <TextBlock Style="{StaticResource Texto.Rodape}">
+                                                <Run Text="Grupo empresarial:" />
+                                                <Run Text="{Binding Grupo, Mode=OneWay}" FontWeight="SemiBold" />
+                                            </TextBlock>
+                                        </Border>
+                                    </StackPanel>
+                                </Border>
+                            </Popup>
+                        </Grid>
                     </StackPanel>
 
                     <Button Grid.Column="1" Style="{StaticResource Botao.Pesquisa}" Command="{Binding AbrirPesquisaCommand}"

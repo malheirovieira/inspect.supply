@@ -75,6 +75,7 @@ app.MapRequisitions();
 app.MapNotifications();
 app.MapProfile();
 app.MapFiltros();
+app.MapEmpresas();
 
 app.Run();
 

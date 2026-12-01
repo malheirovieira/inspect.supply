@@ -67,3 +67,14 @@ public sealed record ReceiptRequest(string ReceivedOn, Dictionary<Guid, string> 
 
 // ---- Avisos do sino ----
 public sealed record NotificationRow(Guid Id, string Type, string Title, string Message, string? Link, DateTimeOffset CreatedAt, bool Read);
+
+// ---- Empresas do grupo e grupo empresarial (botão da empresa na barra) ----
+public sealed record EmpresaResumo(Guid Id, int? Codigo, string RazaoSocial, string NomeFantasia, string Sigla, string? Cnpj);
+public sealed record EmpresasResponse(string Grupo, Guid? SelecionadaId, IReadOnlyList<EmpresaResumo> Empresas, bool PodeEditar);
+public sealed record SelecionarEmpresaRequest(Guid EmpresaId);
+public sealed record EnderecoDados(string? Cep, string? Rua, string? Numero, string? Bairro, string? Cidade, string? Uf);
+public sealed record EmpresaDados(
+    int? Codigo, string RazaoSocial, string NomeFantasia, string Sigla, string? Cnpj, string? InscricaoEstadual,
+    EnderecoDados Endereco, string? Telefone, string? Email);
+public sealed record GrupoDados(
+    string Nome, string? RazaoSocial, string? Cnpj, string? InscricaoEstadual, EnderecoDados Endereco, string? Telefone, string? Email);

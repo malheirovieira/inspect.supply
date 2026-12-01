@@ -112,7 +112,8 @@ public sealed class RequisitionQueries(NpgsqlDataSource db, SupabaseStorage stor
     public enum ListKind { Visible, Approvals, PurchaseQueue, ReceiptQueue }
 
     // Filtro: condições da janela de filtros (já validadas por Filtros.Validar no endpoint).
-    public sealed record ListQuery(ListKind Kind, string? Q = null, string? Status = null, int Take = 200, IReadOnlyList<Condicao>? Filtro = null);
+    // Empresa: a selecionada no topo; com ela, a lista mostra só essa empresa do grupo.
+    public sealed record ListQuery(ListKind Kind, string? Q = null, string? Status = null, int Take = 200, IReadOnlyList<Condicao>? Filtro = null, Guid? Empresa = null);
 
     public async Task<IReadOnlyList<RequisitionRow>> ListAsync(Guid companyId, Scopes scopes, Membership member, ListQuery query)
     {
@@ -120,6 +121,7 @@ public sealed class RequisitionQueries(NpgsqlDataSource db, SupabaseStorage stor
         p.Add("companyId", companyId);
         p.Add("take", Math.Clamp(query.Take, 1, 500));
         var where = new List<string> { "r.company_id = @companyId" };
+        if (query.Empresa is { } empresa) { where.Add("r.business_unit_id = @empresa"); p.Add("empresa", empresa); }
 
         switch (query.Kind)
         {

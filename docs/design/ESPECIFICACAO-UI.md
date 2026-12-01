@@ -88,7 +88,21 @@ As barras foram compactadas. O menu suspenso dos módulos deu lugar a uma **faix
 
 - **À esquerda:**
   - "SUPPLY" (`Texto.Marca`), seguido de uma divisória;
-  - a **empresa** da conta: ícone `Icone.Empresa`, o nome da empresa (13 px) e ▾. Por enquanto só mostra o nome; a dica diz que a troca de empresa chega numa próxima versão.
+  - o **botão da empresa** (decisões de 01/12/2026): ícone `Icone.Empresa`, o **código** (SemiBold) e a **razão social** da empresa selecionada (ou o nome fantasia, se faltar a razão social), seguidos de ▾ (vira ˄ com o menu aberto). Clicar abre o **menu da empresa**:
+    - **Cartão:** 400 px, no estilo da pesquisa: borda `Cor.BordaCampo`, `Raio.Lista` e sombra de menu.
+    - **Cabeçalho:** "EMPRESA SELECIONADA", o código em laranja com a razão social e o CNPJ formatado.
+    - **Opções** (linhas de 36 px como os resultados da pesquisa):
+      - **Alterar dados da empresa**: abre a janela "Dados da empresa";
+      - **Alterar empresa selecionada**: abre, no próprio menu, a lista das empresas do grupo que a pessoa acessa, com o código em laranja, a razão social e ✓ na atual. Escolher outra grava a escolha no usuário, fecha o menu e recarrega as listas abertas;
+      - **Alterar grupo empresarial**: abre a janela "Grupo empresarial".
+    - **Rodapé:** "Grupo empresarial: ‹nome›".
+    - **Permissão:** só ADMIN altera os dados. Para os outros, as duas opções de alterar ficam desabilitadas, com a dica "Só administradores alteram os dados.". Trocar a empresa selecionada vale para todos.
+    - **Efeito da empresa selecionada:** as listas de requisições (Requisições, Aprovação, Pedido de compra e Conferência) mostram só essa empresa, e a nova requisição já vem com ela. A escolha fica em `users.selected_business_unit_id`. Se a pessoa perder o acesso a ela, vale a primeira empresa acessível.
+    - **Janelas "Dados da empresa" e "Grupo empresarial":** janelas próprias do Windows, como o Meu perfil (680×820).
+      - Seções: IDENTIFICAÇÃO, ENDEREÇO e CONTATO.
+      - A empresa tem código, sigla, nome fantasia, razão social, CNPJ e inscrição estadual; o grupo tem nome, razão social, CNPJ e inscrição estadual.
+      - Endereço: CEP, rua, número, bairro, cidade e UF. Contato: telefone e e-mail.
+      - Cada campo mostra o seu erro embaixo. As regras ficam em `Domain/Empresas/Cadastro.cs`, e a API confere de novo, inclusive código e sigla únicos no grupo.
 - **No centro:** a barra de pesquisa (420×30), com "Pesquisar telas e requisições..." e a tecla "Ctrl K". Abre a pesquisa global.
 - **À direita:**
   - o sino (30×30, bolinha laranja quando há não lidos);

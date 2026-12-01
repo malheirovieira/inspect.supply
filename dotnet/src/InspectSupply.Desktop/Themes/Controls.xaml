@@ -1376,7 +1376,7 @@
         </Style.Triggers>
     </Style>
     <!-- Empresa e usuário na barra de título (texto de 13 px, hover cinza). -->
-    <Style x:Key="Botao.TextoTitulo" TargetType="Button" BasedOn="{StaticResource Botao.Base}">
+    <Style x:Key="Botao.TextoTitulo" TargetType="ButtonBase" BasedOn="{StaticResource Botao.Base}">
         <Setter Property="Height" Value="{StaticResource Tamanho.BotaoTitulo}" />
         <Setter Property="Padding" Value="{StaticResource Padding.Selo}" />
         <Setter Property="FontSize" Value="{StaticResource Fonte.Tamanho.Pequeno}" />
@@ -1458,5 +1458,15 @@
         <Setter Property="Background" Value="{StaticResource Pincel.SuperficieSuave}" />
         <Setter Property="BorderBrush" Value="{StaticResource Pincel.Borda}" />
         <Setter Property="BorderThickness" Value="0,0,0,1" />
+    </Style>
+    <!-- Menu da empresa: cartão no estilo da pesquisa (borda de campo, raio 8, sombra da pesquisa). -->
+    <Style x:Key="Cartao.MenuEmpresa" TargetType="Border">
+        <Setter Property="Width" Value="{StaticResource Largura.MenuEmpresa}" />
+        <Setter Property="Background" Value="{StaticResource Pincel.Superficie}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Pincel.BordaCampo}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{StaticResource Raio.Lista}" />
+        <Setter Property="Effect" Value="{StaticResource Sombra.Menu}" />
+        <Setter Property="Margin" Value="{StaticResource Margem.Sombra}" />
     </Style>
 </ResourceDictionary>

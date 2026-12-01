@@ -1,0 +1,223 @@
+<Window x:Class="InspectSupply.Desktop.Views.Dialogos.CadastroEmpresaWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="clr-namespace:InspectSupply.Desktop.Controles"
+        Style="{StaticResource Estilo.Janela}" Background="{StaticResource Pincel.Superficie}"
+        Width="{StaticResource Largura.JanelaCadastro}" Height="{StaticResource Altura.JanelaCadastro}"
+        MinWidth="{StaticResource Largura.JanelaCadastro}" MinHeight="{StaticResource Altura.JanelaPerfilMinima}"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="True" ResizeMode="CanResize"
+        Icon="pack://application:,,,/InspectSupply;component/Assets/logo-s.png">
+    <!-- "Dados da empresa" e "Grupo empresarial" (botão da empresa na barra, 01/12/2026):
+         janela própria do Windows, como o Meu perfil. O conteúdo é o CadastroEmpresaViewModel;
+         os campos só da empresa (código, sigla, nome fantasia) somem no grupo. -->
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="{StaticResource Altura.TituloJanelaFiltro}" ResizeBorderThickness="{StaticResource Borda.Redimensionar}"
+                      GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
+
+    <Window.Resources>
+        <c:InverterBoolConverter x:Key="Inverter" />
+    </Window.Resources>
+
+    <Window.InputBindings>
+        <KeyBinding Key="Escape" Command="{Binding FecharCommand}" />
+    </Window.InputBindings>
+
+    <Border BorderBrush="{StaticResource Pincel.BordaForte}" BorderThickness="{StaticResource Espessura.ContornoJanela}">
+        <DockPanel>
+            <!-- Barra de título: SUPPLY | Dados da empresa | Minimizar  Fechar -->
+            <Border DockPanel.Dock="Top" Height="{StaticResource Altura.TituloJanelaFiltro}" Background="{StaticResource Pincel.Superficie}"
+                    BorderBrush="{StaticResource Pincel.Borda}" BorderThickness="0,0,0,1" Padding="{StaticResource Padding.TituloJanelaFiltro}">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Style="{StaticResource Botao.Barra}" Click="OnMinimizar" ToolTip="Minimizar" WindowChrome.IsHitTestVisibleInChrome="True">
+                            <c:Icone Geometria="{StaticResource Icone.Minimizar}" Tamanho="{StaticResource Tamanho.IconeBarra}" />
+                        </Button>
+                        <Button Style="{StaticResource Botao.Barra}" Command="{Binding FecharCommand}" ToolTip="Fechar (Esc)" WindowChrome.IsHitTestVisibleInChrome="True">
+                            <c:Icone Geometria="{StaticResource Icone.Fechar}" Tamanho="{StaticResource Tamanho.IconeBarra}" />
+                        </Button>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <c:TextoEspacado Texto="SUPPLY" Style="{StaticResource Texto.Marca}" />
+                        <Border Style="{StaticResource Divisoria.Vertical}" />
+                        <c:Icone Geometria="{StaticResource Icone.Empresa}" Foreground="{StaticResource Pincel.Primaria}" Margin="{StaticResource Margem.IconeTexto}" />
+                        <TextBlock Text="{Binding Titulo}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <!-- Rodapé -->
+            <Border DockPanel.Dock="Bottom" Padding="{StaticResource Padding.RodapePerfil}" Background="{StaticResource Pincel.SuperficieSuave}"
+                    BorderBrush="{StaticResource Pincel.Borda}" BorderThickness="0,1,0,0">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <Button Content="Cancelar" Command="{Binding FecharCommand}" Height="{StaticResource Altura.CampoPerfil}"
+                                Margin="{StaticResource Margem.EntreBotoes}" />
+                        <Button Style="{StaticResource Botao.Primario}" Content="Salvar alterações" Command="{Binding SalvarCommand}"
+                                Height="{StaticResource Altura.CampoPerfil}" IsDefault="True" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding Erro}" Style="{StaticResource Texto.Erro}" VerticalAlignment="Center" Margin="0" />
+                </DockPanel>
+            </Border>
+
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel IsEnabled="{Binding Carregando, Converter={StaticResource Inverter}}">
+                    <!-- Cabeçalho -->
+                    <DockPanel Margin="{StaticResource Padding.CabecalhoPerfil}">
+                        <Grid DockPanel.Dock="Left" Width="{StaticResource Tamanho.IconePerfil}" Height="{StaticResource Tamanho.IconePerfil}"
+                              VerticalAlignment="Top" Margin="{StaticResource Margem.IconePerfil}">
+                            <Ellipse Fill="{StaticResource Pincel.PrimariaClara}" />
+                            <c:Icone Geometria="{StaticResource Icone.Empresa}" Tamanho="{StaticResource Tamanho.IconePerfilDesenho}" Foreground="{StaticResource Pincel.Primaria}"
+                                     HorizontalAlignment="Center" />
+                        </Grid>
+                        <StackPanel>
+                            <TextBlock Text="{Binding Titulo}" FontSize="{StaticResource Fonte.Tamanho.TituloSecao}" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding Subtitulo}" Style="{StaticResource Texto.Apoio}" Margin="{StaticResource Margem.Pequena}" />
+                        </StackPanel>
+                    </DockPanel>
+
+                    <Border BorderBrush="{StaticResource Pincel.Borda}" BorderThickness="0,1,0,0" Padding="{StaticResource Padding.CorpoPerfil}">
+                        <StackPanel>
+                            <!-- Identificação -->
+                            <c:TextoEspacado Texto="Identificação" Style="{StaticResource Texto.SecaoPerfil}" />
+
+                            <!-- Empresa: código, sigla e nome fantasia -->
+                            <Grid Visibility="{Binding EhEmpresa, Converter={StaticResource Visible}}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="{StaticResource Coluna.Codigo}" />
+                                    <ColumnDefinition Width="{StaticResource Coluna.Sigla}" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="Código" Style="{StaticResource Texto.Rotulo}" />
+                                    <TextBox Style="{StaticResource Campo.Perfil}" Text="{Binding Codigo, UpdateSourceTrigger=PropertyChanged}" MaxLength="4" />
+                                    <TextBlock Text="{Binding Erros[codigo]}" Style="{StaticResource Texto.Erro}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Margin="{StaticResource Margem.ColunaDireita}">
+                                    <TextBlock Text="Sigla" Style="{StaticResource Texto.Rotulo}" />
+                                    <TextBox Style="{StaticResource Campo.Perfil}" Text="{Binding Sigla, UpdateSourceTrigger=PropertyChanged}" MaxLength="6"
+                                             CharacterCasing="Upper" />
+                                    <TextBlock Text="{Binding Erros[sigla]}" Style="{StaticResource Texto.Erro}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Margin="{StaticResource Margem.ColunaDireita}">
+                                    <TextBlock Text="Nome fantasia" Style="{StaticResource Texto.Rotulo}" />
+                                    <TextBox Style="{StaticResource Campo.Perfil}" Text="{Binding Nome, UpdateSourceTrigger=PropertyChanged}" MaxLength="120" />
+                                    <TextBlock Text="{Binding Erros[nomeFantasia]}" Style="{StaticResource Texto.Erro}" />
+                                </StackPanel>
+                            </Grid>
+
+                            <!-- Grupo: nome do grupo -->
+                            <StackPanel Visibility="{Binding EhGrupo, Converter={StaticResource Visible}}">
+                                <TextBlock Text="Nome do grupo" Style="{StaticResource Texto.Rotulo}" />
+                                <TextBox Style="{StaticResource Campo.Perfil}" Text="{Binding Nome, UpdateSourceTrigger=PropertyChanged}" MaxLength="120" />
+                                <TextBlock Text="{Binding Erros[nome]}" Style="{StaticResource Texto.Erro}" />
+                            </StackPanel>
+
+                            <TextBlock Text="Razão social" Style="{StaticResource Texto.Rotulo}" />
+                            <TextBox Style="{StaticResource Campo.Perfil}" Text="{Binding RazaoSocial, UpdateSourceTrigger=PropertyChanged}" MaxLength="160" />
+                            <TextBlock Text="{Binding Erros[razaoSocial]}" Style="{StaticResource Texto.Erro}" />
+
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="CNPJ" Style="{StaticResource Texto.Rotulo}" />
+                                    <TextBox Style="{StaticResource Campo.Perfil}" Text="{Binding Cnpj, UpdateSourceTrigger=PropertyChanged}" MaxLength="18"
+                                             c:Ui.Placeholder="00.000.000/0000-00" />
+                                    <TextBlock Text="{Binding Erros[cnpj]}" Style="{StaticResource Texto.Erro}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Margin="{StaticResource Margem.ColunaDireita}">
+                                    <TextBlock Text="Inscrição estadual" Style="{StaticResource Texto.Rotulo}" />
+                                    <TextBox Style="{StaticResource Campo.Perfil}" Text="{Binding InscricaoEstadual, UpdateSourceTrigger=PropertyChanged}" MaxLength="20"
+                                             c:Ui.Placeholder="Números ou ISENTO" />
+                                    <TextBlock Text="{Binding Erros[inscricaoEstadual]}" Style="{StaticResource Texto.Erro}" />
+                                </StackPanel>
+                            </Grid>
+
+                            <!-- Endereço -->
+                            <Border BorderBrush="{StaticResource Pincel.Borda}" BorderThickness="0,1,0,0" Padding="{StaticResource Padding.SecaoPerfil}"
+                                    Margin="{StaticResource Margem.SecaoPerfil}">
+                                <StackPanel>
+                                    <c:TextoEspacado Texto="Endereço" Style="{StaticResource Texto.SecaoPerfil}" />
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="{StaticResource Coluna.Cep}" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="{StaticResource Coluna.Numero}" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="CEP" Style="{StaticResource Texto.Rotulo}" />
+                                            <TextBox Style="{StaticResource Campo.Perfil}" Text="{Binding Cep, UpdateSourceTrigger=PropertyChanged}" MaxLength="9"
+                                                     c:Ui.Placeholder="00000-000" />
+                                            <TextBlock Text="{Binding Erros[cep]}" Style="{StaticResource Texto.Erro}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Margin="{StaticResource Margem.ColunaDireita}">
+                                            <TextBlock Text="Rua" Style="{StaticResource Texto.Rotulo}" />
+                                            <TextBox Style="{StaticResource Campo.Perfil}" Text="{Binding Rua, UpdateSourceTrigger=PropertyChanged}" MaxLength="120" />
+                                            <TextBlock Text="{Binding Erros[rua]}" Style="{StaticResource Texto.Erro}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2" Margin="{StaticResource Margem.ColunaDireita}">
+                                            <TextBlock Text="Número" Style="{StaticResource Texto.Rotulo}" />
+                                            <TextBox Style="{StaticResource Campo.Perfil}" Text="{Binding Numero, UpdateSourceTrigger=PropertyChanged}" MaxLength="20" />
+                                            <TextBlock Text="{Binding Erros[numero]}" Style="{StaticResource Texto.Erro}" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="{StaticResource Coluna.Uf}" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="Bairro" Style="{StaticResource Texto.Rotulo}" />
+                                            <TextBox Style="{StaticResource Campo.Perfil}" Text="{Binding Bairro, UpdateSourceTrigger=PropertyChanged}" MaxLength="80" />
+                                            <TextBlock Text="{Binding Erros[bairro]}" Style="{StaticResource Texto.Erro}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Margin="{StaticResource Margem.ColunaDireita}">
+                                            <TextBlock Text="Cidade" Style="{StaticResource Texto.Rotulo}" />
+                                            <TextBox Style="{StaticResource Campo.Perfil}" Text="{Binding Cidade, UpdateSourceTrigger=PropertyChanged}" MaxLength="80" />
+                                            <TextBlock Text="{Binding Erros[cidade]}" Style="{StaticResource Texto.Erro}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2" Margin="{StaticResource Margem.ColunaDireita}">
+                                            <TextBlock Text="UF" Style="{StaticResource Texto.Rotulo}" />
+                                            <TextBox Style="{StaticResource Campo.Perfil}" Text="{Binding Uf, UpdateSourceTrigger=PropertyChanged}" MaxLength="2"
+                                                     CharacterCasing="Upper" />
+                                            <TextBlock Text="{Binding Erros[uf]}" Style="{StaticResource Texto.Erro}" />
+                                        </StackPanel>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Contato -->
+                            <Border BorderBrush="{StaticResource Pincel.Borda}" BorderThickness="0,1,0,0" Padding="{StaticResource Padding.SecaoPerfil}"
+                                    Margin="{StaticResource Margem.SecaoPerfil}">
+                                <StackPanel>
+                                    <c:TextoEspacado Texto="Contato" Style="{StaticResource Texto.SecaoPerfil}" />
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="Telefone" Style="{StaticResource Texto.Rotulo}" />
+                                            <TextBox Style="{StaticResource Campo.Perfil}" Text="{Binding Telefone, UpdateSourceTrigger=PropertyChanged}" MaxLength="15"
+                                                     c:Ui.Placeholder="(00) 00000-0000" />
+                                            <TextBlock Text="{Binding Erros[telefone]}" Style="{StaticResource Texto.Erro}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Margin="{StaticResource Margem.ColunaDireita}">
+                                            <TextBlock Text="E-mail" Style="{StaticResource Texto.Rotulo}" />
+                                            <TextBox Style="{StaticResource Campo.Perfil}" Text="{Binding Email, UpdateSourceTrigger=PropertyChanged}" MaxLength="160" />
+                                            <TextBlock Text="{Binding Erros[email]}" Style="{StaticResource Texto.Erro}" />
+                                        </StackPanel>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </DockPanel>
+    </Border>
+</Window>
