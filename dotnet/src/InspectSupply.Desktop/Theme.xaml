@@ -33,14 +33,7 @@
 
     <FontFamily x:Key="AppFont">Segoe UI</FontFamily>
 
-    <Style TargetType="{x:Type Window}" x:Key="AppWindow">
-        <Setter Property="FontFamily" Value="{StaticResource AppFont}" />
-        <Setter Property="FontSize" Value="14" />
-        <Setter Property="Foreground" Value="{StaticResource Text}" />
-        <Setter Property="Background" Value="{StaticResource Page}" />
-        <Setter Property="UseLayoutRounding" Value="True" />
-        <Setter Property="TextOptions.TextFormattingMode" Value="Display" />
-    </Style>
+    <!-- AppWindow (janelas antigas) mudou para Themes/Controls.xaml, com a barra escura do SUPPLY. -->
 
     <!-- Textos -->
     <Style x:Key="H1" TargetType="TextBlock">

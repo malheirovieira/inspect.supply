@@ -25,20 +25,20 @@
     <Border BorderBrush="{StaticResource Pincel.BordaForte}" BorderThickness="{StaticResource Espessura.ContornoJanela}">
         <DockPanel>
             <!-- Barra de título: SUPPLY | Meu perfil | Minimizar  Fechar -->
-            <Border DockPanel.Dock="Top" Height="{StaticResource Altura.TituloJanelaFiltro}" Background="{StaticResource Pincel.Superficie}"
-                    BorderBrush="{StaticResource Pincel.Borda}" BorderThickness="0,0,0,1" Padding="{StaticResource Padding.TituloJanelaFiltro}">
+            <Border DockPanel.Dock="Top" Height="{StaticResource Altura.TituloJanelaFiltro}" Background="{StaticResource Pincel.BarraTitulo}" TextElement.Foreground="{StaticResource Pincel.TextoBarra}"
+                    BorderBrush="{StaticResource Pincel.BarraTitulo}" BorderThickness="0,0,0,1" Padding="{StaticResource Padding.TituloJanelaFiltro}">
                 <DockPanel>
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Button Style="{StaticResource Botao.Barra}" Click="OnMinimizar" ToolTip="Minimizar" WindowChrome.IsHitTestVisibleInChrome="True">
+                        <Button Style="{StaticResource Botao.BarraEscura}" Click="OnMinimizar" ToolTip="Minimizar" WindowChrome.IsHitTestVisibleInChrome="True">
                             <c:Icone Geometria="{StaticResource Icone.Minimizar}" Tamanho="{StaticResource Tamanho.IconeBarra}" />
                         </Button>
-                        <Button Style="{StaticResource Botao.Barra}" Command="{Binding FecharCommand}" ToolTip="Fechar (Esc)" WindowChrome.IsHitTestVisibleInChrome="True">
+                        <Button Style="{StaticResource Botao.BarraEscura}" Command="{Binding FecharCommand}" ToolTip="Fechar (Esc)" WindowChrome.IsHitTestVisibleInChrome="True">
                             <c:Icone Geometria="{StaticResource Icone.Fechar}" Tamanho="{StaticResource Tamanho.IconeBarra}" />
                         </Button>
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <c:TextoEspacado Texto="SUPPLY" Style="{StaticResource Texto.Marca}" />
-                        <Border Style="{StaticResource Divisoria.Vertical}" />
+                        <Border Style="{StaticResource Divisoria.Barra}" />
                         <c:Icone Geometria="{StaticResource Icone.Usuario}" Foreground="{StaticResource Pincel.Primaria}" Margin="{StaticResource Margem.IconeTexto}" />
                         <TextBlock Text="Meu perfil" FontWeight="SemiBold" VerticalAlignment="Center" />
                     </StackPanel>

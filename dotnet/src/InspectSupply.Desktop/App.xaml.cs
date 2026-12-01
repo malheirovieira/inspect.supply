@@ -1,6 +1,7 @@
 using System.IO;
 using System.Text.Json;
 using System.Windows;
+using System.Windows.Input;
 using System.Windows.Threading;
 using InspectSupply.Desktop.Services;
 using InspectSupply.Desktop.ViewModels;
@@ -18,6 +19,9 @@ public partial class App : Application
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        // Minimizar e Fechar da barra escura das janelas (AppWindow e as demais com SystemCommands).
+        CommandManager.RegisterClassCommandBinding(typeof(Window), new CommandBinding(SystemCommands.CloseWindowCommand, (s, _) => SystemCommands.CloseWindow((Window)s)));
+        CommandManager.RegisterClassCommandBinding(typeof(Window), new CommandBinding(SystemCommands.MinimizeWindowCommand, (s, _) => SystemCommands.MinimizeWindow((Window)s)));
         DispatcherUnhandledException += OnUnhandled;
         ApiClient.Initialize(ReadApiUrl());
         ApiClient.Current.SessionExpired += () => Dispatcher.InvokeAsync(ShowLogin);

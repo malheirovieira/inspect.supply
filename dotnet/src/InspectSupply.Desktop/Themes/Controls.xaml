@@ -1538,4 +1538,64 @@
     <Style x:Key="Divisoria.Barra" TargetType="Border" BasedOn="{StaticResource Divisoria.Vertical}">
         <Setter Property="Background" Value="{StaticResource Pincel.BordaPesquisaBarra}" />
     </Style>
+
+    <!-- ===================== Janelas antigas (AppWindow) com a barra escura (01/12/2026) ===================== -->
+    <!-- Ficha da requisição, nova requisição, item, compra, recebimento, motivo e troca de senha:
+         a barra do Windows dá lugar à mesma barra cinza-chumbo das outras janelas (SUPPLY | título |
+         Minimizar Fechar). Os comandos de minimizar e fechar são ligados no App. Janela fora da barra
+         de tarefas (diálogo) não mostra o Minimizar. -->
+    <Style TargetType="{x:Type Window}" x:Key="AppWindow">
+        <Setter Property="FontFamily" Value="{StaticResource Fonte.Padrao}" />
+        <Setter Property="FontSize" Value="{StaticResource Fonte.Tamanho.Apoio}" />
+        <Setter Property="Foreground" Value="{StaticResource Pincel.Texto}" />
+        <Setter Property="Background" Value="{StaticResource Pincel.Fundo}" />
+        <Setter Property="UseLayoutRounding" Value="True" />
+        <Setter Property="TextOptions.TextFormattingMode" Value="Display" />
+        <Setter Property="WindowChrome.WindowChrome">
+            <Setter.Value>
+                <WindowChrome CaptionHeight="{StaticResource Altura.TituloJanelaFiltro}" ResizeBorderThickness="{StaticResource Borda.Redimensionar}"
+                              GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False" />
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Window}">
+                    <Border Background="{TemplateBinding Background}" BorderBrush="{StaticResource Pincel.BordaForte}"
+                            BorderThickness="{StaticResource Espessura.ContornoJanela}">
+                        <DockPanel>
+                            <Border DockPanel.Dock="Top" Height="{StaticResource Altura.TituloJanelaFiltro}" Background="{StaticResource Pincel.BarraTitulo}"
+                                    Padding="{StaticResource Padding.TituloJanelaFiltro}" TextElement.Foreground="{StaticResource Pincel.TextoBarra}">
+                                <DockPanel>
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Button x:Name="Minimizar" Style="{StaticResource Botao.BarraEscura}" ToolTip="Minimizar"
+                                                Command="{x:Static SystemCommands.MinimizeWindowCommand}" WindowChrome.IsHitTestVisibleInChrome="True">
+                                            <c:Icone Geometria="{StaticResource Icone.Minimizar}" Tamanho="{StaticResource Tamanho.IconeBarra}" />
+                                        </Button>
+                                        <Button Style="{StaticResource Botao.BarraEscura}" ToolTip="Fechar"
+                                                Command="{x:Static SystemCommands.CloseWindowCommand}" WindowChrome.IsHitTestVisibleInChrome="True">
+                                            <c:Icone Geometria="{StaticResource Icone.Fechar}" Tamanho="{StaticResource Tamanho.IconeBarra}" />
+                                        </Button>
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <c:TextoEspacado Texto="SUPPLY" Style="{StaticResource Texto.Marca}" />
+                                        <Border Style="{StaticResource Divisoria.Barra}" />
+                                        <TextBlock Text="{TemplateBinding Title}" FontWeight="SemiBold" FontSize="{StaticResource Fonte.Tamanho.Padrao}"
+                                                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+                            <AdornerDecorator>
+                                <ContentPresenter />
+                            </AdornerDecorator>
+                        </DockPanel>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="ShowInTaskbar" Value="False">
+                            <Setter TargetName="Minimizar" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
 </ResourceDictionary>
