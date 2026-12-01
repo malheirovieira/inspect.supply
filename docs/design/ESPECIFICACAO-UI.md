@@ -281,8 +281,8 @@ Some depois de 5 segundos, ao trocar de aba ou pelo "×".
 
 **Decisão de 01/12/2026.** Nas telas de lista, só a **busca** fica à vista. O ícone de **filtro** (botão de ferramenta) abre a janela de filtros.
 
-- **Janela** (940 px, 72 px do topo, `Raio.Cartao`, mesma camada escura dos diálogos):
-  - cabeçalho "Filtros" + nome da tela, com o botão fechar;
+- **Janela própria do Windows** (decisão de 01/12/2026: fora da janela principal, não um diálogo sobre ela): 940×620 (mínimo 780×460), redimensionável, centralizada na principal, com botão na barra de tarefas; contorno de 1 px `Cor.BordaForte`; barra de título de 48 px com "SUPPLY | ícone de filtro **Filtros** · ‹tela›" (arrasta a janela) e **Minimizar** e **Fechar** (hover só no ícone). Esc fecha. O sistema continua usável com ela aberta; pedir o filtro de novo para a mesma tela só traz a janela para a frente. Aplicar e Limpar fecham a janela.
+- **Conteúdo:**
   - **à esquerda** (240 px, fundo `Cor.SuperficieSuave`): "FILTROS SALVOS" e "+" (novo filtro); cada filtro com o nome e "por ‹autor›"; o selecionado em `Cor.PrimariaClara` com texto `Cor.PrimariaEscura`; "Nenhum filtro salvo nesta tela." quando vazio;
   - **à direita**: "Nome do filtro" e as **condições**, uma por linha: Campo, Operador e Valor (lista, texto, data dd/mm/aaaa ou valor em reais); o operador "entre" mostra um segundo valor; × remove a linha; "+ Adicionar condição" (até 10);
   - **rodapé**: "Excluir filtro" (só para quem pode) e "Limpar filtro" à esquerda; "Salvar como novo" (com um salvo escolhido), "Salvar filtro"/"Salvar alterações" e **Aplicar** (primário) à direita.

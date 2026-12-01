@@ -340,4 +340,8 @@
   <Thickness x:Key="Margem.Condicao">0,0,0,8</Thickness>
   <Thickness x:Key="Margem.CampoCondicao">0,0,8,0</Thickness>
   <Thickness x:Key="Margem.TituloLista">0,0,0,10</Thickness>
-</ResourceDictionary>
+  <sys:Double x:Key="Altura.JanelaFiltro">620</sys:Double>           <!-- janela de filtros: janela própria do Windows (pedido de 01/12/2026) -->
+  <sys:Double x:Key="Largura.JanelaFiltroMinima">780</sys:Double>
+  <sys:Double x:Key="Altura.JanelaFiltroMinima">460</sys:Double>
+  <sys:Double x:Key="Altura.TituloJanelaFiltro">48</sys:Double>
+  <Thickness x:Key="Padding.TituloJanelaFiltro">16,0,4,0</Thickness></ResourceDictionary>

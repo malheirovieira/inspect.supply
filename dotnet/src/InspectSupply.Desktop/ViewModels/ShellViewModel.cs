@@ -167,16 +167,17 @@ public sealed partial class ShellViewModel : ObservableObject
     private TelaRequisicoesViewModel NovaLista(ListMode modo, string titulo)
     {
         var tela = new TelaRequisicoesViewModel(modo);
-        tela.PediuFiltro += t => _ = AbrirFiltroAsync(t, titulo);
+        tela.PediuFiltro += t => AbrirFiltro(t, titulo);
         return tela;
     }
 
     // ---- Janela de filtros ----
 
-    [ObservableProperty]
-    private FiltroViewModel? _filtro;
+    // A janela de filtros é uma janela própria do Windows: a View a abre (e só traz para a
+    // frente se a da mesma tela já estiver aberta).
+    public event Action<FiltroViewModel>? PediuJanelaFiltro;
 
-    private async Task AbrirFiltroAsync(TelaRequisicoesViewModel tela, string titulo)
+    private void AbrirFiltro(TelaRequisicoesViewModel tela, string titulo)
     {
         var api = new FiltroViewModel.Api(
             async t => (IReadOnlyList<FiltroSalvoDto>?)await _api.GetAsync<List<FiltroSalvoDto>>($"/filtros?tela={Uri.EscapeDataString(t)}") ?? [],
@@ -185,9 +186,7 @@ public sealed partial class ShellViewModel : ObservableObject
             id => _api.DeleteAsync($"/filtros/{id}"));
         var janela = new FiltroViewModel(tela.Tela, titulo, tela.Filtro, tela.NomeFiltro, api);
         janela.Aplicou += tela.AplicarFiltro;
-        janela.Fechou += () => Filtro = null;
-        Filtro = janela;
-        await janela.CarregarAsync();
+        PediuJanelaFiltro?.Invoke(janela);
     }
 
     // ---- Abas ----
@@ -261,7 +260,7 @@ public sealed partial class ShellViewModel : ObservableObject
     {
         if (Confirmacao is { } dialogo) dialogo.CancelarCommand.Execute(null);
         else if (Perfil is not null) Perfil = null;
-        else if (Filtro is not null) Filtro = null;
+
         else Pesquisa.Fechar();
     }
 

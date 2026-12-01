@@ -27,6 +27,7 @@ public partial class MainWindow : Window, IAbreRequisicao
         DataContext = _vm = vm;
         vm.PediuRequisicao += AbrirRequisicao;
         vm.EscolherFoto = EscolherFoto;
+        vm.PediuJanelaFiltro += AbrirJanelaFiltro;
         vm.SaiuDaConta += () => SaiuDaConta?.Invoke();
         Loaded += (_, _) => _ = vm.VigiarAvisosAsync(_parar.Token);
         // Visual: a aba ativa sempre fica à vista na linha de abas.
@@ -36,13 +37,36 @@ public partial class MainWindow : Window, IAbreRequisicao
                 Dispatcher.BeginInvoke(() => (ChipsAbas.ItemContainerGenerator.ContainerFromItem(aba) as FrameworkElement)?.BringIntoView(),
                     System.Windows.Threading.DispatcherPriority.Loaded);
         };
-        Closed += (_, _) => _parar.Cancel();
+        Closed += (_, _) =>
+        {
+            _parar.Cancel();
+            // Janela fechada não atende mais os pedidos do ViewModel.
+            vm.PediuRequisicao -= AbrirRequisicao;
+            vm.PediuJanelaFiltro -= AbrirJanelaFiltro;
+        };
     }
 
     public void AbrirRequisicao(Guid id)
     {
         new RequisitionWindow(id) { Owner = this }.ShowDialog();
         _ = _vm.AtualizarAvisosAsync();
+    }
+
+    // Janelas de filtros abertas, uma por tela.
+    private readonly Dictionary<string, Dialogos.FiltroWindow> _filtros = [];
+
+    private void AbrirJanelaFiltro(FiltroViewModel filtro)
+    {
+        if (_filtros.TryGetValue(filtro.Tela, out var aberta))
+        {
+            if (aberta.WindowState == WindowState.Minimized) aberta.WindowState = WindowState.Normal;
+            aberta.Activate();
+            return;
+        }
+        var janela = new Dialogos.FiltroWindow(filtro) { Owner = this };
+        _filtros[filtro.Tela] = janela;
+        janela.Closed += (_, _) => _filtros.Remove(filtro.Tela);
+        janela.Show();
     }
 
     // Janela do Windows para escolher a foto do perfil (PNG, JPG ou WEBP).
