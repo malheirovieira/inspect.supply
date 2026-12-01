@@ -199,6 +199,7 @@ Decisão de 01/12/2026: a barra de cima é escura para separar o cabeçalho da �
   - **Voltar** (←, 20×20): volta para a aba ativada antes, ou para o Início, pulando abas já fechadas. Fica apagado quando não há para onde voltar;
   - **Atualizar** (⟳, 20×20, também **F5**): recarrega os dados da tela.
   - A aba ativa fica um pouco mais larga (`Largura.AbaAtiva` = 228) para caber os dois botões. O caminho "Módulo › Tela" aparece na dica da aba.
+  - O título da aba ativa fica em peso normal, sem negrito (pedido de 01/12/2026). A aba ativa se destaca pelo fundo branco, pelo contorno e pelo ícone laranja.
 - **Conteúdo** com fundo branco e **margem de 8 px**: a tela ocupa quase toda a área. Sem aba ativa, aparece o "SUPPLY" do Início.
 - **Decisão de 01/12/2026:** as telas **não têm título nem descrição** (o nome já está na aba). Abrem direto na filtragem. Cantos quase retos (`Raio.Tela` = 2) no cartão, nos campos e nos botões do conteúdo.
 - **Telas de lista:**

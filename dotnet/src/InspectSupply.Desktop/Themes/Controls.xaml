@@ -415,7 +415,6 @@
                 <Setter Property="Background" Value="{StaticResource Pincel.Superficie}" />
                 <Setter Property="BorderBrush" Value="{StaticResource Pincel.Borda}" />
                 <Setter Property="TextElement.Foreground" Value="{StaticResource Pincel.Texto}" />
-                <Setter Property="TextElement.FontWeight" Value="SemiBold" />
             </DataTrigger>
         </Style.Triggers>
     </Style>    <Style x:Key="Aba.Icone" TargetType="c:Icone" BasedOn="{StaticResource {x:Type c:Icone}}">
