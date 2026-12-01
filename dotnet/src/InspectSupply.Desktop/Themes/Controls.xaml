@@ -1,0 +1,717 @@
+<!--
+  SUPPLY · Estilos dos controles (docs/design/ESPECIFICACAO-UI.md, seção 1 e 8).
+  Só usa recursos de Tokens.xaml e Icons.xaml. As telas usam estes estilos e nunca
+  escrevem cor, raio ou tamanho direto.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:c="clr-namespace:InspectSupply.Desktop.Controles">
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="Tokens.xaml" />
+        <ResourceDictionary Source="Icons.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <!-- ===================== Janela e textos ===================== -->
+    <Style x:Key="Estilo.Janela" TargetType="Window">
+        <Setter Property="FontFamily" Value="{StaticResource Fonte.Padrao}" />
+        <Setter Property="FontSize" Value="{StaticResource Fonte.Tamanho.Padrao}" />
+        <Setter Property="Foreground" Value="{StaticResource Pincel.Texto}" />
+        <Setter Property="Background" Value="{StaticResource Pincel.Fundo}" />
+        <Setter Property="UseLayoutRounding" Value="True" />
+    </Style>
+
+    <Style x:Key="Texto.Marca" TargetType="c:TextoEspacado">
+        <Setter Property="FontSize" Value="{StaticResource Fonte.Tamanho.Marca}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Espacamento" Value="{StaticResource Espacamento.Marca}" />
+        <Setter Property="Foreground" Value="{StaticResource Pincel.Primaria}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style x:Key="Texto.MarcaDagua" TargetType="c:TextoEspacado">
+        <Setter Property="Texto" Value="SUPPLY" />
+        <Setter Property="FontSize" Value="{StaticResource Fonte.Tamanho.MarcaDagua}" />
+        <Setter Property="FontWeight" Value="Light" />
+        <Setter Property="Espacamento" Value="-30" />
+        <Setter Property="Foreground" Value="{StaticResource Pincel.MarcaDagua}" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+    </Style>
+    <Style x:Key="Texto.Rodape" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{StaticResource Fonte.Tamanho.Etiqueta}" />
+        <Setter Property="Foreground" Value="{StaticResource Pincel.TextoTerciario}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+    <Style x:Key="Texto.Placeholder" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{StaticResource Fonte.Tamanho.Padrao}" />
+        <Setter Property="Foreground" Value="{StaticResource Pincel.Placeholder}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style x:Key="Texto.TituloMenu" TargetType="c:TextoEspacado">
+        <Setter Property="FontSize" Value="{StaticResource Fonte.Tamanho.Etiqueta}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Espacamento" Value="{StaticResource Espacamento.Maiusculas}" />
+        <Setter Property="Maiusculas" Value="True" />
+        <Setter Property="Foreground" Value="{StaticResource Pincel.TextoApoio}" />
+    </Style>
+    <Style x:Key="Texto.DescricaoMenu" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{StaticResource Fonte.Tamanho.Apoio}" />
+        <Setter Property="Foreground" Value="{StaticResource Pincel.TextoSecundario}" />
+        <Setter Property="Margin" Value="{StaticResource Margem.DescricaoMenu}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style x:Key="Texto.ItemMenuDescricao" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{StaticResource Fonte.Tamanho.Pequeno}" />
+        <Setter Property="Foreground" Value="{StaticResource Pincel.TextoApoio}" />
+        <Setter Property="Margin" Value="{StaticResource Margem.DescricaoMenu}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="LineHeight" Value="19" />
+    </Style>
+    <Style x:Key="Texto.Apoio" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{StaticResource Fonte.Tamanho.Apoio}" />
+        <Setter Property="Foreground" Value="{StaticResource Pincel.TextoApoio}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <!-- ===================== Ícone ===================== -->
+    <Style TargetType="c:Icone">
+        <Setter Property="Traco" Value="{StaticResource Icone.Traco}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="c:Icone">
+                    <Viewbox Width="{TemplateBinding Tamanho}" Height="{TemplateBinding Tamanho}">
+                        <Canvas Width="{StaticResource Icone.Tamanho}" Height="{StaticResource Icone.Tamanho}">
+                            <Path Data="{TemplateBinding Geometria}" Stroke="{TemplateBinding Foreground}" StrokeThickness="{TemplateBinding Traco}"
+                                  StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                        </Canvas>
+                    </Viewbox>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ===================== Botões ===================== -->
+    <!-- Base: um Border com o canto de c:Ui.Raio. Hover e estados ficam nos estilos derivados. -->
+    <ControlTemplate x:Key="Template.Botao" TargetType="ButtonBase">
+        <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                BorderThickness="{TemplateBinding BorderThickness}" SnapsToDevicePixels="True"
+                CornerRadius="{Binding (c:Ui.Raio), RelativeSource={RelativeSource TemplatedParent}}">
+            <ContentPresenter Margin="{TemplateBinding Padding}" RecognizesAccessKey="True"
+                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+        </Border>
+    </ControlTemplate>
+
+    <Style x:Key="Botao.Base" TargetType="ButtonBase">
+        <Setter Property="Template" Value="{StaticResource Template.Botao}" />
+        <Setter Property="FontFamily" Value="{StaticResource Fonte.Padrao}" />
+        <Setter Property="FontSize" Value="{StaticResource Fonte.Tamanho.Apoio}" />
+        <Setter Property="Foreground" Value="{StaticResource Pincel.Texto}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="{StaticResource Padding.Botao}" />
+        <Setter Property="Height" Value="{StaticResource Altura.Botao}" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="c:Ui.Raio" Value="{StaticResource Raio.Controle}" />
+        <Style.Triggers>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="0.5" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="Botao.Secundario" TargetType="Button" BasedOn="{StaticResource Botao.Base}">
+        <Setter Property="Background" Value="{StaticResource Pincel.Superficie}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Pincel.BordaForte}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{StaticResource Pincel.HoverSuave}" />
+                <Setter Property="BorderBrush" Value="{StaticResource Pincel.BordaVoltarHover}" />
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter Property="BorderBrush" Value="{StaticResource Pincel.Primaria}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <Style TargetType="Button" BasedOn="{StaticResource Botao.Secundario}" />
+
+    <Style x:Key="Botao.Primario" TargetType="Button" BasedOn="{StaticResource Botao.Base}">
+        <Setter Property="Background" Value="{StaticResource Pincel.Primaria}" />
+        <Setter Property="Foreground" Value="{StaticResource Pincel.TextoInverso}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{StaticResource Pincel.PrimariaEscura}" />
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter Property="Background" Value="{StaticResource Pincel.PrimariaEscura}" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="1" />
+                <Setter Property="Background" Value="{StaticResource Pincel.PrimariaDesabilitada}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="Botao.Perigo" TargetType="Button" BasedOn="{StaticResource Botao.Base}">
+        <Setter Property="Background" Value="{StaticResource Pincel.Perigo}" />
+        <Setter Property="Foreground" Value="{StaticResource Pincel.TextoInverso}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{StaticResource Pincel.PerigoEscura}" />
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter Property="Background" Value="{StaticResource Pincel.PerigoEscura}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- Secundário com texto vermelho ("Remover"). -->
+    <Style x:Key="Botao.PerigoTexto" TargetType="Button" BasedOn="{StaticResource Botao.Secundario}">
+        <Setter Property="Foreground" Value="{StaticResource Pincel.Perigo}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Pincel.Borda}" />
+    </Style>
+
+    <!-- Só ícone: botões do topo da janela interna (40x36). -->
+    <Style x:Key="Botao.Icone" TargetType="Button" BasedOn="{StaticResource Botao.Base}">
+        <Setter Property="Width" Value="{StaticResource Largura.BotaoJanela}" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Foreground" Value="{StaticResource Pincel.TextoSecundario}" />
+        <Setter Property="c:Ui.Raio" Value="{StaticResource Raio.Lista}" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{StaticResource Pincel.HoverJanela}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="Botao.IconeFechar" TargetType="Button" BasedOn="{StaticResource Botao.Icone}">
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{StaticResource Pincel.FecharHover}" />
+                <Setter Property="Foreground" Value="{StaticResource Pincel.TextoInverso}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- Minimizar/Fechar da janela principal e do login (44x44). -->
+    <Style x:Key="Botao.Barra" TargetType="Button" BasedOn="{StaticResource Botao.Base}">
+        <Setter Property="Width" Value="{StaticResource Tamanho.BotaoBarra}" />
+        <Setter Property="Height" Value="{StaticResource Tamanho.BotaoBarra}" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Foreground" Value="{StaticResource Pincel.TextoTerciario}" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{StaticResource Pincel.Hover}" />
+                <Setter Property="Foreground" Value="{StaticResource Pincel.Texto}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="Botao.BarraFechar" TargetType="Button" BasedOn="{StaticResource Botao.Barra}">
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{StaticResource Pincel.FecharHover}" />
+                <Setter Property="Foreground" Value="{StaticResource Pincel.TextoInverso}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- Voltar da janela interna (36x36, com borda). -->
+    <Style x:Key="Botao.Voltar" TargetType="Button" BasedOn="{StaticResource Botao.Secundario}">
+        <Setter Property="Width" Value="{StaticResource Tamanho.Voltar}" />
+        <Setter Property="Height" Value="{StaticResource Tamanho.Voltar}" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="c:Ui.Raio" Value="{StaticResource Raio.Cartao}" />
+    </Style>
+
+    <!-- Botão de texto sem borda ("Bem-vindo de volta"). -->
+    <Style x:Key="Botao.Texto" TargetType="ButtonBase" BasedOn="{StaticResource Botao.Base}">
+        <Setter Property="Height" Value="{StaticResource Tamanho.Sino}" />
+        <Setter Property="Padding" Value="{StaticResource Padding.BotaoTexto}" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{StaticResource Pincel.Hover}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- Sino (40x40). -->
+    <Style x:Key="Botao.Sino" TargetType="ToggleButton" BasedOn="{StaticResource Botao.Base}">
+        <Setter Property="Width" Value="{StaticResource Tamanho.Sino}" />
+        <Setter Property="Height" Value="{StaticResource Tamanho.Sino}" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Foreground" Value="{StaticResource Pincel.TextoSecundario}" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{StaticResource Pincel.Hover}" />
+            </Trigger>
+            <Trigger Property="IsChecked" Value="True">
+                <Setter Property="Background" Value="{StaticResource Pincel.Segmentado}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- Link: texto laranja sem caixa. -->
+    <Style x:Key="Botao.Link" TargetType="Button" BasedOn="{StaticResource Botao.Base}">
+        <Setter Property="Height" Value="NaN" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{StaticResource Pincel.Primaria}" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Foreground" Value="{StaticResource Pincel.PrimariaEscura}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- Barra de módulos: Início e Agenda (Button) e os menus (ToggleButton). -->
+    <Style x:Key="Botao.Modulo" TargetType="ButtonBase" BasedOn="{StaticResource Botao.Base}">
+        <Setter Property="Height" Value="{StaticResource Altura.BotaoModulo}" />
+        <Setter Property="Padding" Value="{StaticResource Padding.BotaoModulo}" />
+        <Setter Property="Margin" Value="{StaticResource Margem.EntreModulos}" />
+        <Setter Property="FontSize" Value="{StaticResource Fonte.Tamanho.Padrao}" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{StaticResource Pincel.Hover}" />
+            </Trigger>
+            <Trigger Property="c:Ui.Ativo" Value="True">
+                <Setter Property="Foreground" Value="{StaticResource Pincel.Primaria}" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="Botao.ModuloMenu" TargetType="ToggleButton" BasedOn="{StaticResource Botao.Modulo}">
+        <Style.Triggers>
+            <Trigger Property="IsChecked" Value="True">
+                <Setter Property="Background" Value="{StaticResource Pincel.Segmentado}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- Item do painel do menu e das listas. -->
+    <Style x:Key="Botao.ItemMenu" TargetType="Button" BasedOn="{StaticResource Botao.Base}">
+        <Setter Property="Height" Value="NaN" />
+        <Setter Property="Padding" Value="{StaticResource Padding.ItemMenu}" />
+        <Setter Property="Margin" Value="{StaticResource Margem.ItemMenu}" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Top" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{StaticResource Pincel.Hover}" />
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter Property="Background" Value="{StaticResource Pincel.Hover}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- Barra de pesquisa fechada (480x40): fundo cinza, contorno claro, sem laranja. -->
+    <Style x:Key="Botao.Pesquisa" TargetType="Button" BasedOn="{StaticResource Botao.Base}">
+        <Setter Property="Width" Value="{StaticResource Largura.Pesquisa}" />
+        <Setter Property="Height" Value="{StaticResource Altura.Pesquisa}" />
+        <Setter Property="Padding" Value="{StaticResource Padding.Pesquisa}" />
+        <Setter Property="Background" Value="{StaticResource Pincel.Fundo}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Pincel.BordaPesquisa}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="Cursor" Value="IBeam" />
+        <Setter Property="c:Ui.Raio" Value="{StaticResource Raio.Lista}" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="BorderBrush" Value="{StaticResource Pincel.BordaPesquisaHover}" />
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter Property="BorderBrush" Value="{StaticResource Pincel.BordaForte}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- ===================== Selo, tecla e divisória ===================== -->
+    <Style x:Key="Selo" TargetType="Border">
+        <Setter Property="CornerRadius" Value="{StaticResource Raio.Pilula}" />
+        <Setter Property="Padding" Value="{StaticResource Padding.Selo}" />
+        <Setter Property="Background" Value="{StaticResource Pincel.Divisoria}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="TextElement.FontSize" Value="{StaticResource Fonte.Tamanho.Etiqueta}" />
+        <Setter Property="TextElement.Foreground" Value="{StaticResource Pincel.TextoSecundario}" />
+    </Style>
+    <Style x:Key="Selo.Destaque" TargetType="Border" BasedOn="{StaticResource Selo}">
+        <Setter Property="Background" Value="{StaticResource Pincel.PrimariaClara}" />
+        <Setter Property="TextElement.Foreground" Value="{StaticResource Pincel.PrimariaEscura}" />
+        <Setter Property="TextElement.FontWeight" Value="SemiBold" />
+    </Style>
+    <Style x:Key="Tecla" TargetType="Border">
+        <Setter Property="CornerRadius" Value="{StaticResource Raio.Lista}" />
+        <Setter Property="Padding" Value="{StaticResource Padding.Tecla}" />
+        <Setter Property="Background" Value="{StaticResource Pincel.Superficie}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Pincel.Borda}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="TextElement.FontSize" Value="{StaticResource Fonte.Tamanho.Etiqueta}" />
+        <Setter Property="TextElement.Foreground" Value="{StaticResource Pincel.TextoSecundario}" />
+    </Style>
+    <Style x:Key="Divisoria.Vertical" TargetType="Border">
+        <Setter Property="Width" Value="{StaticResource Largura.Divisoria}" />
+        <Setter Property="Height" Value="{StaticResource Altura.Divisoria}" />
+        <Setter Property="Background" Value="{StaticResource Pincel.Borda}" />
+        <Setter Property="Margin" Value="{StaticResource Margem.Divisoria}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style x:Key="Painel.Popup" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource Pincel.Superficie}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Pincel.Borda}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{StaticResource Raio.Cartao}" />
+        <Setter Property="Margin" Value="{StaticResource Margem.Sombra}" />
+        <Setter Property="Effect" Value="{StaticResource Sombra.Menu}" />
+    </Style>
+
+    <!-- ===================== Campos ===================== -->
+    <Style TargetType="TextBox">
+        <Setter Property="FontFamily" Value="{StaticResource Fonte.Padrao}" />
+        <Setter Property="FontSize" Value="{StaticResource Fonte.Tamanho.Padrao}" />
+        <Setter Property="Foreground" Value="{StaticResource Pincel.Texto}" />
+        <Setter Property="Background" Value="{StaticResource Pincel.Superficie}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Pincel.BordaCampo}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="{StaticResource Padding.Campo}" />
+        <Setter Property="MinHeight" Value="{StaticResource Altura.Campo}" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="CaretBrush" Value="{StaticResource Pincel.Texto}" />
+        <Setter Property="SelectionBrush" Value="{StaticResource Pincel.Primaria}" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="c:Ui.Raio" Value="{StaticResource Raio.Controle}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TextBox">
+                    <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}" SnapsToDevicePixels="True"
+                            CornerRadius="{Binding (c:Ui.Raio), RelativeSource={RelativeSource TemplatedParent}}">
+                        <Grid Margin="{TemplateBinding Padding}">
+                            <TextBlock x:Name="Placeholder" Text="{TemplateBinding c:Ui.Placeholder}" Style="{StaticResource Texto.Placeholder}"
+                                       FontSize="{TemplateBinding FontSize}" Visibility="Collapsed" IsHitTestVisible="False"
+                                       VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                            <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Text" Value="">
+                            <Setter TargetName="Placeholder" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource Pincel.Inativo}" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource Pincel.Primaria}" />
+                        </Trigger>
+                        <Trigger Property="IsReadOnly" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource Pincel.CabecalhoTabela}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource Pincel.CabecalhoTabela}" />
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource Pincel.Borda}" />
+                            <Setter Property="Foreground" Value="{StaticResource Pincel.TextoApoio}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="Campo.Login" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+        <Setter Property="MinHeight" Value="{StaticResource Altura.CampoLogin}" />
+        <Setter Property="Padding" Value="{StaticResource Padding.CampoLogin}" />
+        <Setter Property="Background" Value="{StaticResource Pincel.CampoLogin}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Pincel.BordaCampoLogin}" />
+    </Style>
+    <Style x:Key="Campo.MultiLinha" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+        <Setter Property="AcceptsReturn" Value="True" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="VerticalContentAlignment" Value="Top" />
+        <Setter Property="Padding" Value="{StaticResource Padding.CampoMultiLinha}" />
+        <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+    </Style>
+
+    <Style TargetType="PasswordBox">
+        <Setter Property="FontFamily" Value="{StaticResource Fonte.Padrao}" />
+        <Setter Property="FontSize" Value="{StaticResource Fonte.Tamanho.Padrao}" />
+        <Setter Property="Foreground" Value="{StaticResource Pincel.Texto}" />
+        <Setter Property="Background" Value="{StaticResource Pincel.Superficie}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Pincel.BordaCampo}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="{StaticResource Padding.Campo}" />
+        <Setter Property="MinHeight" Value="{StaticResource Altura.Campo}" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="CaretBrush" Value="{StaticResource Pincel.Texto}" />
+        <Setter Property="SelectionBrush" Value="{StaticResource Pincel.Primaria}" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="c:Ui.Raio" Value="{StaticResource Raio.Controle}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="PasswordBox">
+                    <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}" SnapsToDevicePixels="True"
+                            CornerRadius="{Binding (c:Ui.Raio), RelativeSource={RelativeSource TemplatedParent}}">
+                        <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource Pincel.Inativo}" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource Pincel.Primaria}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource Pincel.CabecalhoTabela}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="Senha.Login" TargetType="PasswordBox" BasedOn="{StaticResource {x:Type PasswordBox}}">
+        <Setter Property="MinHeight" Value="{StaticResource Altura.CampoLogin}" />
+        <Setter Property="Padding" Value="{StaticResource Padding.CampoLogin}" />
+        <Setter Property="Background" Value="{StaticResource Pincel.CampoLogin}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Pincel.BordaCampoLogin}" />
+    </Style>
+
+    <!-- ===================== ComboBox ===================== -->
+    <Style x:Key="ComboBox.Alternar" TargetType="ToggleButton">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="ClickMode" Value="Press" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToggleButton">
+                    <Border Background="Transparent">
+                        <c:Icone Geometria="{StaticResource Icone.SetaBaixo}" Tamanho="12" Foreground="{StaticResource Pincel.TextoSecundario}"
+                                 HorizontalAlignment="Right" Margin="{StaticResource Padding.Campo}" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="ComboBox">
+        <Setter Property="FontFamily" Value="{StaticResource Fonte.Padrao}" />
+        <Setter Property="FontSize" Value="{StaticResource Fonte.Tamanho.Apoio}" />
+        <Setter Property="Foreground" Value="{StaticResource Pincel.Texto}" />
+        <Setter Property="Background" Value="{StaticResource Pincel.Superficie}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Pincel.BordaCampo}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="{StaticResource Padding.Campo}" />
+        <Setter Property="MinHeight" Value="{StaticResource Altura.Campo}" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ComboBox">
+                    <Grid>
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{StaticResource Raio.Controle}" SnapsToDevicePixels="True" />
+                        <ContentPresenter Margin="{TemplateBinding Padding}" IsHitTestVisible="False" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                          Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                          ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}"
+                                          ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}" />
+                        <ToggleButton Style="{StaticResource ComboBox.Alternar}"
+                                      IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}" />
+                        <Popup x:Name="PART_Popup" IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True"
+                               Focusable="False" PopupAnimation="Fade" VerticalOffset="-8" HorizontalOffset="-12">
+                            <Border Style="{StaticResource Painel.Popup}" CornerRadius="{StaticResource Raio.Lista}" BorderBrush="{StaticResource Pincel.BordaForte}"
+                                    MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}" MaxHeight="{TemplateBinding MaxDropDownHeight}"
+                                    Padding="{StaticResource Padding.Popup}">
+                                <ScrollViewer>
+                                    <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained" />
+                                </ScrollViewer>
+                            </Border>
+                        </Popup>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource Pincel.Inativo}" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource Pincel.Primaria}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource Pincel.CabecalhoTabela}" />
+                            <Setter Property="Foreground" Value="{StaticResource Pincel.TextoApoio}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style TargetType="ComboBoxItem">
+        <Setter Property="Padding" Value="{StaticResource Padding.ItemLista}" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ComboBoxItem">
+                    <Border x:Name="Bd" Background="Transparent" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsHighlighted" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource Pincel.PrimariaSuave}" />
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource Pincel.PrimariaClara}" />
+                            <Setter Property="Foreground" Value="{StaticResource Pincel.PrimariaEscura}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ===================== ScrollBar fina ===================== -->
+    <Style x:Key="ScrollBar.Polegar" TargetType="Thumb">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Thumb">
+                    <Border x:Name="Bd" Background="{StaticResource Pincel.BordaCampo}" CornerRadius="{StaticResource Raio.Pilula}" />
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource Pincel.Inativo}" />
+                        </Trigger>
+                        <Trigger Property="IsDragging" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource Pincel.TextoTerciario}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="ScrollBar.Trilho" TargetType="RepeatButton">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RepeatButton">
+                    <Border Background="Transparent" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style TargetType="ScrollBar">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Width" Value="{StaticResource Largura.ScrollBar}" />
+        <Setter Property="MinWidth" Value="{StaticResource Largura.ScrollBar}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ScrollBar">
+                    <Track x:Name="PART_Track" IsDirectionReversed="True">
+                        <Track.DecreaseRepeatButton>
+                            <RepeatButton Style="{StaticResource ScrollBar.Trilho}" Command="ScrollBar.PageUpCommand" />
+                        </Track.DecreaseRepeatButton>
+                        <Track.IncreaseRepeatButton>
+                            <RepeatButton Style="{StaticResource ScrollBar.Trilho}" Command="ScrollBar.PageDownCommand" />
+                        </Track.IncreaseRepeatButton>
+                        <Track.Thumb>
+                            <Thumb Style="{StaticResource ScrollBar.Polegar}" />
+                        </Track.Thumb>
+                    </Track>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="Orientation" Value="Horizontal">
+                <Setter Property="Width" Value="NaN" />
+                <Setter Property="MinWidth" Value="0" />
+                <Setter Property="Height" Value="{StaticResource Largura.ScrollBar}" />
+                <Setter Property="MinHeight" Value="{StaticResource Largura.ScrollBar}" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ScrollBar">
+                            <Track x:Name="PART_Track" IsDirectionReversed="False">
+                                <Track.DecreaseRepeatButton>
+                                    <RepeatButton Style="{StaticResource ScrollBar.Trilho}" Command="ScrollBar.PageLeftCommand" />
+                                </Track.DecreaseRepeatButton>
+                                <Track.IncreaseRepeatButton>
+                                    <RepeatButton Style="{StaticResource ScrollBar.Trilho}" Command="ScrollBar.PageRightCommand" />
+                                </Track.IncreaseRepeatButton>
+                                <Track.Thumb>
+                                    <Thumb Style="{StaticResource ScrollBar.Polegar}" />
+                                </Track.Thumb>
+                            </Track>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- ===================== ToolTip ===================== -->
+    <Style TargetType="ToolTip">
+        <Setter Property="FontFamily" Value="{StaticResource Fonte.Padrao}" />
+        <Setter Property="FontSize" Value="{StaticResource Fonte.Tamanho.Pequeno}" />
+        <Setter Property="Foreground" Value="{StaticResource Pincel.TextoInverso}" />
+        <Setter Property="Background" Value="{StaticResource Pincel.Notificacao}" />
+        <Setter Property="Padding" Value="{StaticResource Padding.ToolTip}" />
+        <Setter Property="HasDropShadow" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToolTip">
+                    <Border Background="{TemplateBinding Background}" CornerRadius="{StaticResource Raio.Controle}" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ===================== Menu de contexto ===================== -->
+    <Style TargetType="ContextMenu">
+        <Setter Property="FontFamily" Value="{StaticResource Fonte.Padrao}" />
+        <Setter Property="FontSize" Value="{StaticResource Fonte.Tamanho.Apoio}" />
+        <Setter Property="Foreground" Value="{StaticResource Pincel.Texto}" />
+        <Setter Property="HasDropShadow" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContextMenu">
+                    <Border Style="{StaticResource Painel.Popup}" CornerRadius="{StaticResource Raio.Lista}" Padding="{StaticResource Padding.Popup}" MinWidth="220">
+                        <ItemsPresenter />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style TargetType="MenuItem">
+        <Setter Property="Padding" Value="{StaticResource Padding.ItemLista}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="MenuItem">
+                    <Border x:Name="Bd" Background="Transparent" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter ContentSource="Header" RecognizesAccessKey="True" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsHighlighted" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource Pincel.Hover}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Foreground" Value="{StaticResource Pincel.Placeholder}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="{x:Static MenuItem.SeparatorStyleKey}" TargetType="Separator">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Separator">
+                    <Border Height="{StaticResource Largura.Divisoria}" Background="{StaticResource Pincel.Divisoria}" Margin="{StaticResource Padding.Popup}" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

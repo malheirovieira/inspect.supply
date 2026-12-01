@@ -158,4 +158,40 @@
   <DropShadowEffect x:Key="Sombra.JanelaAtiva" Color="{StaticResource Cor.Sombra}" BlurRadius="44" ShadowDepth="18" Direction="270" Opacity="0.24" />
   <DropShadowEffect x:Key="Sombra.JanelaInativa" Color="{StaticResource Cor.Sombra}" BlurRadius="14" ShadowDepth="4" Direction="270" Opacity="0.10" />
   <DropShadowEffect x:Key="Sombra.Aviso" Color="{StaticResource Cor.Sombra}" BlurRadius="16" ShadowDepth="4" Direction="270" Opacity="0.20" />
+
+  <!-- ============ Espaçamentos (Thickness) ============ -->
+  <Thickness x:Key="Padding.Botao">16,0</Thickness>
+  <Thickness x:Key="Padding.BotaoModulo">12,0</Thickness>
+  <Thickness x:Key="Padding.BotaoTexto">10,0</Thickness>
+  <Thickness x:Key="Padding.Campo">12,0</Thickness>
+  <Thickness x:Key="Padding.CampoLogin">14,0</Thickness>
+  <Thickness x:Key="Padding.CampoMultiLinha">12,8</Thickness>
+  <Thickness x:Key="Padding.Selo">8,2</Thickness>
+  <Thickness x:Key="Padding.Tecla">7,3</Thickness>
+  <Thickness x:Key="Padding.ToolTip">10,6</Thickness>
+  <Thickness x:Key="Padding.ItemLista">12,8</Thickness>
+  <Thickness x:Key="Padding.ItemMenu">12</Thickness>
+  <Thickness x:Key="Padding.CabecalhoMenu">24,18,24,14</Thickness>
+  <Thickness x:Key="Padding.ListaMenu">12,10,12,14</Thickness>
+  <Thickness x:Key="Padding.BarraTitulo">24,0,12,0</Thickness>
+  <Thickness x:Key="Padding.BarraModulos">16,0,12,0</Thickness>
+  <Thickness x:Key="Padding.Pesquisa">14,0,8,0</Thickness>
+  <Thickness x:Key="Padding.Rodape">16,0</Thickness>
+  <Thickness x:Key="Padding.Conteudo">28,24</Thickness>
+  <Thickness x:Key="Padding.Popup">0,4</Thickness>
+  <Thickness x:Key="Margem.Divisoria">8,0</Thickness>
+  <Thickness x:Key="Margem.DivisoriaTitulo">6,0</Thickness>
+  <Thickness x:Key="Margem.IconeTexto">0,0,8,0</Thickness>
+  <Thickness x:Key="Margem.TextoIcone">8,0,0,0</Thickness>
+  <Thickness x:Key="Margem.EntreModulos">1,0</Thickness>
+  <Thickness x:Key="Margem.ItemMenu">2</Thickness>
+  <Thickness x:Key="Margem.DescricaoMenu">0,4,0,0</Thickness>
+  <Thickness x:Key="Margem.Sombra">12</Thickness>                    <!-- espaço em volta de popups para a sombra aparecer -->
+  <sys:Double x:Key="Altura.Divisoria">22</sys:Double>
+  <sys:Double x:Key="Largura.Divisoria">1</sys:Double>
+  <sys:Double x:Key="Largura.ScrollBar">8</sys:Double>
+  <sys:Double x:Key="Distancia.PainelMenu">8</sys:Double>           <!-- 44 do topo do botão de 36 -->
+  <sys:Double x:Key="Espaco.TituloColunas">16</sys:Double>
+  <Color x:Key="Cor.PerigoEscura">#912018</Color>
+  <SolidColorBrush x:Key="Pincel.PerigoEscura" Color="{StaticResource Cor.PerigoEscura}" />
 </ResourceDictionary>

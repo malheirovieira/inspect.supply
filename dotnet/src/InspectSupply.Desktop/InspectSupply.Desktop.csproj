@@ -7,8 +7,10 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
     <AssemblyName>InspectSupply</AssemblyName>
-    <Product>Inspect Supply</Product>
-    <Company>Inspect</Company>
+    <Product>SUPPLY</Product>
+    <Company>EngeBag</Company>
+    <!-- Mostrada no rodapé ("Versão 0.1.1"). -->
+    <Version>0.1.1</Version>
     <ApplicationIcon>Assets\supply.ico</ApplicationIcon>
   </PropertyGroup>
 
