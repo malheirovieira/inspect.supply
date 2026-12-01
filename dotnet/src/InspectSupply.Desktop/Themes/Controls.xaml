@@ -1166,160 +1166,122 @@
         <Setter Property="Margin" Value="{StaticResource Margem.Condicao}" />
     </Style>
 
-    <!-- ===================== Login no estilo do TOTVS (pedido de 01/12/2026) ===================== -->
+    <!-- ===================== Login (protótipo Main.dc.html) ===================== -->
     <Style x:Key="Texto.MarcaLogin" TargetType="c:TextoEspacado">
         <Setter Property="Texto" Value="SUPPLY" />
-        <Setter Property="FontSize" Value="{StaticResource Fonte.Tamanho.TituloLogin}" />
+        <Setter Property="FontSize" Value="{StaticResource Fonte.Tamanho.MarcaLogin}" />
         <Setter Property="FontWeight" Value="Bold" />
-        <Setter Property="Espacamento" Value="{StaticResource Espacamento.Marca}" />
-        <Setter Property="Foreground" Value="{StaticResource Pincel.TextoSecundario}" />
-        <Setter Property="HorizontalAlignment" Value="Center" />
-    </Style>
-    <Style x:Key="Texto.LinhaLogin" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="{StaticResource Fonte.Tamanho.LinhaLogin}" />
-        <Setter Property="FontWeight" Value="Light" />
-        <Setter Property="Foreground" Value="{StaticResource Pincel.TextoTerciario}" />
-        <Setter Property="HorizontalAlignment" Value="Center" />
-        <Setter Property="Margin" Value="{StaticResource Margem.LinhaLogin}" />
-    </Style>
-    <Style x:Key="Texto.BoasVindas" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="{StaticResource Fonte.Tamanho.BoasVindas}" />
+        <Setter Property="Espacamento" Value="{StaticResource Espacamento.MarcaLogin}" />
         <Setter Property="Foreground" Value="{StaticResource Pincel.Primaria}" />
-        <Setter Property="HorizontalAlignment" Value="Center" />
-        <Setter Property="Margin" Value="{StaticResource Margem.BoasVindas}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style x:Key="Texto.TituloLogin" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{StaticResource Fonte.Tamanho.TituloLogin}" />
+        <Setter Property="Foreground" Value="{StaticResource Pincel.Texto}" />
+    </Style>
+    <Style x:Key="Texto.Login" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{StaticResource Fonte.Tamanho.Padrao}" />
+        <Setter Property="Foreground" Value="{StaticResource Pincel.TextoApoio}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="LineHeight" Value="{StaticResource Altura.LinhaTextoLogin}" />
+        <Setter Property="Margin" Value="{StaticResource Margem.TextoLogin}" />
     </Style>
     <Style x:Key="Texto.RotuloLogin" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="{StaticResource Fonte.Tamanho.Pequeno}" />
+        <Setter Property="FontSize" Value="{StaticResource Fonte.Tamanho.Apoio}" />
         <Setter Property="Foreground" Value="{StaticResource Pincel.Texto}" />
         <Setter Property="Margin" Value="{StaticResource Margem.RotuloLogin}" />
     </Style>
-    <Style x:Key="Texto.MarcaRodapeLogin" TargetType="c:TextoEspacado">
-        <Setter Property="Texto" Value="SUPPLY" />
-        <Setter Property="FontSize" Value="{StaticResource Fonte.Tamanho.MarcaRodapeLogin}" />
-        <Setter Property="FontWeight" Value="Bold" />
-        <Setter Property="Espacamento" Value="{StaticResource Espacamento.Marca}" />
-        <Setter Property="Foreground" Value="{StaticResource Pincel.Desabilitado}" />
-        <Setter Property="VerticalAlignment" Value="Center" />
-    </Style>
-    <!-- Aviso (link enviado, suporte) e erro do login. Somem quando vazios. -->
-    <Style x:Key="Texto.AvisoLogin" TargetType="TextBlock" BasedOn="{StaticResource Texto.Erro}">
+    <Style x:Key="Texto.TermosLogin" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{StaticResource Fonte.Tamanho.Pequeno}" />
         <Setter Property="Foreground" Value="{StaticResource Pincel.TextoApoio}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="LineHeight" Value="{StaticResource Altura.LinhaTermos}" />
+        <Setter Property="Margin" Value="{StaticResource Margem.TermosLogin}" />
+    </Style>
+    <Style x:Key="Texto.RodapeLogin" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{StaticResource Fonte.Tamanho.Pequeno}" />
+        <Setter Property="Foreground" Value="{StaticResource Pincel.TextoApoio}" />
+        <Setter Property="Margin" Value="{StaticResource Margem.LinkRodape}" />
+    </Style>
+    <Style x:Key="Texto.AvisoLogin" TargetType="TextBlock" BasedOn="{StaticResource Texto.Erro}">
+        <Setter Property="Foreground" Value="{StaticResource Pincel.SucessoTexto}" />
         <Setter Property="Margin" Value="{StaticResource Margem.MensagemLogin}" />
     </Style>
     <Style x:Key="Texto.ErroLogin" TargetType="TextBlock" BasedOn="{StaticResource Texto.Erro}">
         <Setter Property="Margin" Value="{StaticResource Margem.MensagemLogin}" />
     </Style>
-    <!-- Ícone laranja dentro do campo (usuário, cadeado). -->
-    <Style x:Key="Icone.CampoLogin" TargetType="c:Icone" BasedOn="{StaticResource {x:Type c:Icone}}">
-        <Setter Property="Tamanho" Value="{StaticResource Tamanho.IconeLogin}" />
+
+    <!-- Links no texto: sempre laranja SemiBold, como no protótipo. Sem URL configurada,
+         não abrem nada (cursor comum). -->
+    <Style x:Key="Link.Login" TargetType="Hyperlink">
         <Setter Property="Foreground" Value="{StaticResource Pincel.Primaria}" />
-        <Setter Property="HorizontalAlignment" Value="Left" />
-        <Setter Property="Margin" Value="{StaticResource Margem.IconeCampoLogin}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="TextDecorations" Value="{x:Null}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Foreground" Value="{StaticResource Pincel.PrimariaEscura}" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Foreground" Value="{StaticResource Pincel.Primaria}" />
+                <Setter Property="Cursor" Value="Arrow" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <!-- Links do rodapé: cinza; escurecem no hover. -->
+    <Style x:Key="Link.Rodape" TargetType="Hyperlink">
+        <Setter Property="Foreground" Value="{StaticResource Pincel.TextoApoio}" />
+        <Setter Property="TextDecorations" Value="{x:Null}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Foreground" Value="{StaticResource Pincel.Texto}" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Foreground" Value="{StaticResource Pincel.TextoApoio}" />
+                <Setter Property="Cursor" Value="Arrow" />
+            </Trigger>
+        </Style.Triggers>
     </Style>
 
-    <!-- Campos quadrados, fundo branco, contorno cinza e laranja no foco. -->
-    <Style x:Key="Campo.LoginQuadrado" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
-        <Setter Property="MinHeight" Value="{StaticResource Altura.CampoLoginQuadrado}" />
-        <Setter Property="Padding" Value="{StaticResource Padding.CampoLoginIcone}" />
-        <Setter Property="BorderBrush" Value="{StaticResource Pincel.BordaLogin}" />
-        <Setter Property="c:Ui.BordaHover" Value="{StaticResource Pincel.TextoSecundario}" />
-        <Setter Property="c:Ui.Raio" Value="{StaticResource Raio.Login}" />
+    <Style x:Key="Cartao.Login" TargetType="Border">
+        <Setter Property="Width" Value="{StaticResource Largura.CartaoLogin}" />
+        <Setter Property="Background" Value="{StaticResource Pincel.Superficie}" />
+        <Setter Property="CornerRadius" Value="{StaticResource Raio.Cartao}" />
+        <Setter Property="Padding" Value="{StaticResource Padding.CartaoLogin}" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
-    <Style x:Key="Campo.SenhaVisivel" TargetType="TextBox" BasedOn="{StaticResource Campo.LoginQuadrado}">
-        <Setter Property="Padding" Value="{StaticResource Padding.SenhaLoginIcone}" />
+    <Style x:Key="Campo.LoginOlho" TargetType="TextBox" BasedOn="{StaticResource Campo.Login}">
+        <Setter Property="Padding" Value="{StaticResource Padding.SenhaLogin}" />
     </Style>
-    <Style x:Key="Senha.LoginQuadrado" TargetType="PasswordBox" BasedOn="{StaticResource {x:Type PasswordBox}}">
-        <Setter Property="MinHeight" Value="{StaticResource Altura.CampoLoginQuadrado}" />
-        <Setter Property="Padding" Value="{StaticResource Padding.SenhaLoginIcone}" />
-        <Setter Property="BorderBrush" Value="{StaticResource Pincel.BordaLogin}" />
-        <Setter Property="c:Ui.BordaHover" Value="{StaticResource Pincel.TextoSecundario}" />
-        <Setter Property="c:Ui.Raio" Value="{StaticResource Raio.Login}" />
+    <Style x:Key="Senha.LoginOlho" TargetType="PasswordBox" BasedOn="{StaticResource Senha.Login}">
+        <Setter Property="Padding" Value="{StaticResource Padding.SenhaLogin}" />
     </Style>
-
-    <!-- Olho da senha: só o ícone, cinza; escurece no hover. -->
+    <!-- Olho da senha (44x40): só o ícone. -->
     <Style x:Key="Botao.OlhoSenha" TargetType="Button" BasedOn="{StaticResource Botao.Base}">
         <Setter Property="Width" Value="{StaticResource Largura.OlhoSenha}" />
-        <Setter Property="Height" Value="{StaticResource Altura.CampoLoginQuadrado}" />
+        <Setter Property="Height" Value="{StaticResource Altura.OlhoSenha}" />
         <Setter Property="Padding" Value="0" />
         <Setter Property="HorizontalAlignment" Value="Right" />
-        <Setter Property="Foreground" Value="{StaticResource Pincel.Inativo}" />
+        <Setter Property="Foreground" Value="{StaticResource Pincel.TextoSecundario}" />
         <Setter Property="Focusable" Value="False" />
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-                <Setter Property="Foreground" Value="{StaticResource Pincel.TextoSecundario}" />
+                <Setter Property="Foreground" Value="{StaticResource Pincel.Texto}" />
             </Trigger>
         </Style.Triggers>
     </Style>
-
-    <!-- Entrar: laranja cheio, quadrado. -->
-    <Style x:Key="Botao.LoginPrimario" TargetType="Button" BasedOn="{StaticResource Botao.Primario}">
-        <Setter Property="Height" Value="{StaticResource Altura.BotaoLogin}" />
+    <Style x:Key="Botao.EsqueciSenha" TargetType="Button" BasedOn="{StaticResource Botao.Link}">
+        <Setter Property="FontSize" Value="{StaticResource Fonte.Tamanho.Padrao}" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="Margin" Value="{StaticResource Margem.EsqueciSenha}" />
+    </Style>
+    <Style x:Key="Botao.Entrar" TargetType="Button" BasedOn="{StaticResource Botao.Primario}">
+        <Setter Property="Height" Value="{StaticResource Altura.CampoLogin}" />
         <Setter Property="FontSize" Value="{StaticResource Fonte.Tamanho.Marca}" />
-        <Setter Property="c:Ui.Raio" Value="{StaticResource Raio.Login}" />
-    </Style>
-    <!-- Cancelar: contorno e texto laranja sobre branco, quadrado. -->
-    <Style x:Key="Botao.LoginContorno" TargetType="Button" BasedOn="{StaticResource Botao.Base}">
-        <Setter Property="Height" Value="{StaticResource Altura.CampoLoginQuadrado}" />
-        <Setter Property="FontSize" Value="{StaticResource Fonte.Tamanho.Marca}" />
-        <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="Foreground" Value="{StaticResource Pincel.Primaria}" />
-        <Setter Property="Background" Value="{StaticResource Pincel.Superficie}" />
-        <Setter Property="BorderBrush" Value="{StaticResource Pincel.Primaria}" />
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="c:Ui.Raio" Value="{StaticResource Raio.Login}" />
-        <Style.Triggers>
-            <Trigger Property="IsMouseOver" Value="True">
-                <Setter Property="Background" Value="{StaticResource Pincel.PrimariaSuave}" />
-            </Trigger>
-            <Trigger Property="IsKeyboardFocused" Value="True">
-                <Setter Property="Background" Value="{StaticResource Pincel.PrimariaSuave}" />
-            </Trigger>
-        </Style.Triggers>
-    </Style>
-    <!-- "Esqueceu sua senha?" e "Suporte": links laranja. -->
-    <Style x:Key="Botao.LinkLogin" TargetType="Button" BasedOn="{StaticResource Botao.Link}">
-        <Setter Property="FontSize" Value="{StaticResource Fonte.Tamanho.Apoio}" />
-        <Setter Property="HorizontalAlignment" Value="Center" />
-    </Style>
-    <Style x:Key="Botao.SuporteLogin" TargetType="Button" BasedOn="{StaticResource Botao.Link}">
-        <Setter Property="FontSize" Value="{StaticResource Fonte.Tamanho.Pequeno}" />
-        <Setter Property="VerticalAlignment" Value="Center" />
-    </Style>
-
-    <!-- Caixa de marcar quadrada: laranja com o sinal de marcado quando ligada. -->
-    <Style x:Key="Caixa.Marcar" TargetType="CheckBox">
-        <Setter Property="FontFamily" Value="{StaticResource Fonte.Padrao}" />
-        <Setter Property="FontSize" Value="{StaticResource Fonte.Tamanho.Pequeno}" />
-        <Setter Property="Foreground" Value="{StaticResource Pincel.Texto}" />
-        <Setter Property="Cursor" Value="Hand" />
-        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="CheckBox">
-                    <StackPanel Orientation="Horizontal" Background="Transparent">
-                        <Border x:Name="Caixa" Width="{StaticResource Tamanho.CaixaMarcar}" Height="{StaticResource Tamanho.CaixaMarcar}"
-                                Background="{StaticResource Pincel.Superficie}" BorderBrush="{StaticResource Pincel.BordaLogin}" BorderThickness="1"
-                                CornerRadius="{StaticResource Raio.Login}" VerticalAlignment="Center">
-                            <c:Icone x:Name="Marca" Geometria="{StaticResource Icone.Marcado}" Tamanho="{StaticResource Tamanho.IconeMarcar}"
-                                     Foreground="{StaticResource Pincel.TextoInverso}" Visibility="Collapsed" HorizontalAlignment="Center" />
-                        </Border>
-                        <ContentPresenter Margin="{StaticResource Margem.TextoMarcar}" VerticalAlignment="Center" RecognizesAccessKey="True" />
-                    </StackPanel>
-                    <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Caixa" Property="BorderBrush" Value="{StaticResource Pincel.TextoSecundario}" />
-                        </Trigger>
-                        <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="Caixa" Property="BorderBrush" Value="{StaticResource Pincel.Primaria}" />
-                        </Trigger>
-                        <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Caixa" Property="Background" Value="{StaticResource Pincel.Primaria}" />
-                            <Setter TargetName="Caixa" Property="BorderBrush" Value="{StaticResource Pincel.Primaria}" />
-                            <Setter TargetName="Marca" Property="Visibility" Value="Visible" />
-                        </Trigger>
-                    </ControlTemplate.Triggers>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
+        <Setter Property="Margin" Value="{StaticResource Margem.BotaoEntrar}" />
     </Style>
 </ResourceDictionary>

@@ -9,26 +9,27 @@ public class LoginViewModelTests
         public List<(string Email, string Senha, bool Lembrar)> Logins { get; } = [];
         public List<string> Recuperacoes { get; } = [];
         public string? ErroLogin { get; set; }
+        public Dictionary<string, string> Urls { get; } = [];
 
-        public LoginViewModel Criar(string? urlSuporte = null) => new(
+        public LoginViewModel Criar() => new(
             (email, senha, lembrar) => { Logins.Add((email, senha, lembrar)); return Task.FromResult(ErroLogin); },
-            email => { Recuperacoes.Add(email); return Task.FromResult<string?>("Se o e-mail existir, enviamos o link."); },
-            urlSuporte);
+            email => { Recuperacoes.Add(email); return Task.FromResult<string?>("Se o e-mail estiver cadastrado, enviamos o link."); },
+            chave => Urls.GetValueOrDefault(chave));
     }
 
     [Fact]
-    public async Task Sem_usuario_ou_senha_nao_chama_a_api()
+    public async Task Sem_login_ou_senha_nao_chama_a_api()
     {
         var api = new Api();
         var vm = api.Criar();
         vm.Email = "maria@x.com";
         await vm.EntrarCommand.ExecuteAsync(null);
         Assert.Empty(api.Logins);
-        Assert.Equal("Informe o usuário ou e-mail e a senha.", vm.Erro);
+        Assert.Equal("Informe o login e a senha.", vm.Erro);
     }
 
     [Fact]
-    public async Task Entra_com_email_sem_espacos_e_limpa_a_senha()
+    public async Task Entra_com_email_sem_espacos_mantem_conectado_e_limpa_a_senha()
     {
         var api = new Api();
         var vm = api.Criar();
@@ -36,12 +37,11 @@ public class LoginViewModelTests
         vm.Entrou += () => entrou = true;
         vm.Email = "  maria@x.com ";
         vm.Senha = "segredo";
-        vm.Lembrar = true;
         await vm.EntrarCommand.ExecuteAsync(null);
         Assert.Equal([("maria@x.com", "segredo", true)], api.Logins);
         Assert.True(entrou);
         Assert.Equal("", vm.Senha);
-        Assert.False(vm.Entrando);
+        Assert.False(vm.Ocupado);
     }
 
     [Fact]
@@ -60,7 +60,6 @@ public class LoginViewModelTests
         Assert.Equal("", vm.Senha);
         Assert.True(foco);
         Assert.False(entrou);
-        Assert.Equal("Entrar", vm.TextoEntrar);
     }
 
     [Fact]
@@ -74,56 +73,38 @@ public class LoginViewModelTests
     }
 
     [Fact]
-    public void Cancelar_fecha_no_login_e_volta_na_recuperacao()
-    {
-        var vm = new Api().Criar();
-        var fechou = 0;
-        vm.PediuFechar += () => fechou++;
-
-        vm.EsqueciSenhaCommand.Execute(null);
-        Assert.True(vm.Recuperando);
-        Assert.Equal("Voltar", vm.TextoCancelar);
-        Assert.Equal("Insira seu E-mail", vm.RotuloEmail);
-        Assert.Equal("Recuperar senha", vm.Saudacao);
-
-        vm.CancelarCommand.Execute(null);
-        Assert.False(vm.Recuperando);
-        Assert.Equal(0, fechou);
-        Assert.Equal("Cancelar", vm.TextoCancelar);
-
-        vm.CancelarCommand.Execute(null);
-        Assert.Equal(1, fechou);
-    }
-
-    [Fact]
-    public async Task Recuperacao_exige_email_valido_e_mostra_o_aviso_da_api()
+    public async Task Esqueceu_a_senha_usa_o_email_do_login()
     {
         var api = new Api();
         var vm = api.Criar();
-        vm.EsqueciSenhaCommand.Execute(null);
-        vm.Email = "maria";
-        await vm.EnviarLinkCommand.ExecuteAsync(null);
+        await vm.EsqueciSenhaCommand.ExecuteAsync(null);
         Assert.Empty(api.Recuperacoes);
-        Assert.Equal("Informe um e-mail válido.", vm.Erro);
+        Assert.Equal("Digite seu e-mail no campo Login para receber o link de redefinição.", vm.Erro);
 
         vm.Email = " maria@x.com ";
-        await vm.EnviarLinkCommand.ExecuteAsync(null);
+        await vm.EsqueciSenhaCommand.ExecuteAsync(null);
         Assert.Equal(["maria@x.com"], api.Recuperacoes);
         Assert.Null(vm.Erro);
-        Assert.Equal("Se o e-mail existir, enviamos o link.", vm.Aviso);
+        Assert.Equal("Se o e-mail estiver cadastrado, enviamos o link.", vm.Aviso);
     }
 
     [Fact]
-    public void Suporte_abre_o_link_configurado_ou_mostra_o_aviso()
+    public void Links_sem_url_ficam_como_texto_e_com_url_abrem()
     {
-        var comLink = new Api().Criar(" https://suporte.exemplo/ ");
+        var api = new Api();
+        api.Urls["Suporte:UrlTicket"] = " https://suporte.exemplo/ticket ";
+        api.Urls["Links:Privacidade"] = "https://exemplo/privacidade";
+        var vm = api.Criar();
         string? aberto = null;
-        comLink.PediuAbrirLink += url => aberto = url;
-        comLink.SuporteCommand.Execute(null);
-        Assert.Equal("https://suporte.exemplo/", aberto);
+        vm.PediuAbrirLink += url => aberto = url;
 
-        var semLink = new Api().Criar();
-        semLink.SuporteCommand.Execute(null);
-        Assert.Equal(LoginViewModel.MensagemSemSuporte, semLink.Aviso);
+        Assert.False(vm.AbrirLinkCommand.CanExecute(vm.WhatsApp));
+        Assert.True(vm.AbrirLinkCommand.CanExecute(vm.Ticket));
+        vm.AbrirLinkCommand.Execute(vm.Ticket);
+        Assert.Equal("https://suporte.exemplo/ticket", aberto);
+
+        Assert.Equal(6, vm.Rodape.Count);
+        Assert.Equal("https://exemplo/privacidade", vm.Rodape[1].Url);
+        Assert.Null(vm.Rodape[5].Url);
     }
 }

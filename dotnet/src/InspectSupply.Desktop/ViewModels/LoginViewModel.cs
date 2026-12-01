@@ -3,123 +3,118 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace InspectSupply.Desktop.ViewModels;
 
-// Tela de login no estilo do TOTVS (pedido de 01/12/2026): usuário ou e-mail, senha com
-// olho, "Manter conectado", Entrar, Cancelar (fecha o SUPPLY), "Esqueceu sua senha?" e
-// Suporte. A API entra por funções para os testes não dependerem do servidor.
+// Link da tela de login. Sem URL configurada, aparece como texto comum.
+public sealed record LinkLogin(string Texto, string? Url)
+{
+    public bool TemUrl => Url is not null;
+}
+
+// Login do protótipo (Main.dc.html; pedido de 01/12/2026: "exatamente assim"): Login, Senha
+// com olho, "Esqueceu a senha?", Entrar, links de ticket/WhatsApp, termos e rodapé.
+// As URLs vêm do appsettings.json; a API entra por funções para os testes.
 public sealed partial class LoginViewModel : ObservableObject
 {
-    public const string MensagemSemSuporte = "Para suporte, fale com o administrador do SUPPLY.";
-
     private readonly Func<string, string, bool, Task<string?>> _entrar;
     private readonly Func<string, Task<string?>> _recuperar;
-    private readonly string? _urlSuporte;
 
-    // Pedidos para a janela (só visual ou do Windows).
     public event Action? Entrou;
-    public event Action? PediuFechar;
     public event Action? PediuFocoSenha;
     public event Action<string>? PediuAbrirLink;
 
-    public LoginViewModel(Func<string, string, bool, Task<string?>> entrar, Func<string, Task<string?>> recuperar, string? urlSuporte)
+    // url: chave do appsettings ("Suporte:UrlTicket", "Links:Contrato"...) -> URL ou null.
+    public LoginViewModel(Func<string, string, bool, Task<string?>> entrar, Func<string, Task<string?>> recuperar, Func<string, string?> url)
     {
         _entrar = entrar;
         _recuperar = recuperar;
-        _urlSuporte = string.IsNullOrWhiteSpace(urlSuporte) ? null : urlSuporte.Trim();
+        LinkLogin L(string texto, string chave) => new(texto, Limpar(url(chave)));
+        Ticket = L("ticket", "Suporte:UrlTicket");
+        WhatsApp = L("WhatsApp", "Suporte:UrlWhatsApp");
+        Contrato = L("Contrato do Usuário", "Links:Contrato");
+        Privacidade = L("Política de Privacidade", "Links:Privacidade");
+        Cookies = L("Política de Cookies", "Links:Cookies");
+        Rodape =
+        [
+            Contrato,
+            L("Política de Privacidade do SUPPLY", "Links:Privacidade"),
+            L("Diretrizes da Comunidade", "Links:Diretrizes"),
+            Cookies,
+            L("Política de Direitos Autorais", "Links:DireitosAutorais"),
+            L("Enviar feedback", "Links:Feedback"),
+        ];
     }
+
+    private static string? Limpar(string? url) => string.IsNullOrWhiteSpace(url) ? null : url.Trim();
+
+    public LinkLogin Ticket { get; }
+    public LinkLogin WhatsApp { get; }
+    public LinkLogin Contrato { get; }
+    public LinkLogin Privacidade { get; }
+    public LinkLogin Cookies { get; }
+    public IReadOnlyList<LinkLogin> Rodape { get; }
+    public string Direitos => $"SUPPLY © {DateTime.Now.Year}";
 
     [ObservableProperty] private string _email = "";
     [ObservableProperty] private string _senha = "";
-    [ObservableProperty] private bool _lembrar;
-    [ObservableProperty] private bool _senhaVisivel;
     [ObservableProperty] private string? _erro;
     [ObservableProperty] private string? _aviso;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(TextoEntrar))]
-    [NotifyCanExecuteChangedFor(nameof(EntrarCommand))]
-    private bool _entrando;
+    [NotifyPropertyChangedFor(nameof(DicaOlho))]
+    private bool _senhaVisivel;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Entrada), nameof(TextoCancelar), nameof(RotuloEmail), nameof(Saudacao))]
-    private bool _recuperando;
+    [NotifyCanExecuteChangedFor(nameof(EntrarCommand), nameof(EsqueciSenhaCommand))]
+    private bool _ocupado;
 
-    [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(EnviarLinkCommand))]
-    private bool _enviando;
+    // A sessão fica salva neste computador (refresh token com DPAPI), como antes.
+    public bool Lembrar { get; set; } = true;
 
-    public bool Entrada => !Recuperando;
-    public string TextoEntrar => Entrando ? "Entrando..." : "Entrar";
-    public string TextoCancelar => Recuperando ? "Voltar" : "Cancelar";
-    public string Saudacao => Recuperando ? "Recuperar senha" : "Boas-vindas";
-    public string RotuloEmail => Recuperando ? "Insira seu E-mail" : "Insira seu Usuário ou E-mail";
     public string DicaOlho => SenhaVisivel ? "Ocultar senha" : "Mostrar senha";
 
-    partial void OnSenhaVisivelChanged(bool value) => OnPropertyChanged(nameof(DicaOlho));
-    partial void OnEmailChanged(string value) => Erro = null;
-    partial void OnSenhaChanged(string value) { if (!Entrando) Erro = null; }
+    private bool Livre() => !Ocupado;
 
-    private bool PodeEntrar() => !Entrando;
-
-    [RelayCommand(CanExecute = nameof(PodeEntrar))]
+    [RelayCommand(CanExecute = nameof(Livre))]
     private async Task EntrarAsync()
     {
         Erro = null;
         Aviso = null;
         var email = Email.Trim();
-        if (email.Length == 0 || Senha.Length == 0) { Erro = "Informe o usuário ou e-mail e a senha."; return; }
-        Entrando = true;
+        if (email.Length == 0 || Senha.Length == 0) { Erro = "Informe o login e a senha."; return; }
+        Ocupado = true;
         string? erro;
         try { erro = await _entrar(email, Senha, Lembrar); }
-        finally { Entrando = false; }
+        finally { Ocupado = false; }
+        Senha = "";
         if (erro is not null)
         {
-            Senha = "";
             Erro = erro;
             PediuFocoSenha?.Invoke();
             return;
         }
-        Senha = "";
         Entrou?.Invoke();
     }
 
     [RelayCommand]
     private void AlternarSenha() => SenhaVisivel = !SenhaVisivel;
 
-    // Cancelar fecha o SUPPLY; na recuperação de senha, volta para o login.
-    [RelayCommand]
-    private void Cancelar()
-    {
-        if (Recuperando) { Recuperando = false; Erro = null; Aviso = null; return; }
-        PediuFechar?.Invoke();
-    }
-
-    [RelayCommand]
-    private void EsqueciSenha()
-    {
-        Recuperando = true;
-        Erro = null;
-        Aviso = null;
-    }
-
-    private bool PodeEnviar() => !Enviando;
-
-    // Envia o link de redefinição para o e-mail digitado.
-    [RelayCommand(CanExecute = nameof(PodeEnviar))]
-    private async Task EnviarLinkAsync()
+    // "Esqueceu a senha?": envia o link de redefinição para o e-mail digitado em Login.
+    [RelayCommand(CanExecute = nameof(Livre))]
+    private async Task EsqueciSenhaAsync()
     {
         Erro = null;
         Aviso = null;
         var email = Email.Trim();
-        if (!email.Contains('@')) { Erro = "Informe um e-mail válido."; return; }
-        Enviando = true;
+        if (!email.Contains('@')) { Erro = "Digite seu e-mail no campo Login para receber o link de redefinição."; return; }
+        Ocupado = true;
         try { Aviso = await _recuperar(email); }
-        finally { Enviando = false; }
+        finally { Ocupado = false; }
     }
 
-    [RelayCommand]
-    private void Suporte()
+    private static bool PodeAbrir(LinkLogin? link) => link?.TemUrl == true;
+
+    [RelayCommand(CanExecute = nameof(PodeAbrir))]
+    private void AbrirLink(LinkLogin? link)
     {
-        if (_urlSuporte is null) { Erro = null; Aviso = MensagemSemSuporte; return; }
-        PediuAbrirLink?.Invoke(_urlSuporte);
+        if (link?.Url is { } url) PediuAbrirLink?.Invoke(url);
     }
 }

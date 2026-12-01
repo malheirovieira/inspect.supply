@@ -1,28 +1,27 @@
 using System.Diagnostics;
 using System.Windows;
-using System.Windows.Input;
 using InspectSupply.Desktop.Services;
 using InspectSupply.Desktop.ViewModels;
 
 namespace InspectSupply.Desktop.Views;
 
 // Janela de login. A lógica está no LoginViewModel; aqui fica só o que é da janela:
-// foco nos campos, arrastar, fechar e abrir o link de suporte no navegador.
+// foco nos campos, minimizar, fechar e abrir os links no navegador.
 public partial class LoginWindow : Window
 {
     public event Action? SignedIn;
 
     private readonly LoginViewModel _vm;
 
-    public LoginWindow(string? urlSuporte)
+    // url: chave do appsettings.json ("Suporte:UrlTicket", "Links:Contrato"...) -> URL ou null.
+    public LoginWindow(Func<string, string?> url)
     {
         InitializeComponent();
         DataContext = _vm = new LoginViewModel(
             (email, senha, lembrar) => ApiClient.Current.LoginAsync(email, senha, lembrar),
             email => ApiClient.Current.RecoverAsync(email),
-            urlSuporte);
+            url);
         _vm.Entrou += () => SignedIn?.Invoke();
-        _vm.PediuFechar += Close;
         _vm.PediuFocoSenha += FocarSenha;
         _vm.PediuAbrirLink += AbrirLink;
         Loaded += (_, _) => Email.Focus();
@@ -48,8 +47,7 @@ public partial class LoginWindow : Window
         catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException) { }
     }
 
-    private void OnArrastar(object sender, MouseButtonEventArgs e)
-    {
-        if (e.ButtonState == MouseButtonState.Pressed) DragMove();
-    }
+    private void OnMinimizar(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
+
+    private void OnFechar(object sender, RoutedEventArgs e) => Close();
 }

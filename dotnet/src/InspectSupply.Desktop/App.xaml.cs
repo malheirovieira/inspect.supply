@@ -34,9 +34,9 @@ public partial class App : Application
         return Uri.TryCreate(ReadSetting("ApiUrl"), UriKind.Absolute, out var uri) ? uri : new Uri("http://localhost:5180");
     }
 
-    // Link do "Suporte" do login: appsettings.json, "Suporte": { "Url": "..." }. Só http(s).
-    private static string? ReadSupportUrl() =>
-        Uri.TryCreate(ReadSetting("Suporte", "Url"), UriKind.Absolute, out var uri) && (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp)
+    // Links do login: appsettings.json, chave "Seção:Nome" (ex.: "Suporte:UrlTicket"). Só http(s).
+    private static string? ReadLinkUrl(string key) =>
+        Uri.TryCreate(ReadSetting(key.Split(':')), UriKind.Absolute, out var uri) && (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp)
             ? uri.ToString() : null;
 
     // Lê um texto do appsettings.json ao lado do .exe (caminho de chaves aninhadas).
@@ -61,7 +61,7 @@ public partial class App : Application
         _shell = null;
         shell?.Close();
         if (Windows.OfType<LoginWindow>().Any()) return;
-        var login = new LoginWindow(ReadSupportUrl());
+        var login = new LoginWindow(ReadLinkUrl);
         login.SignedIn += () => { login.Hide(); OpenShell(); login.Close(); };
         login.Closed += (_, _) => { if (_shell is null && !Windows.OfType<ChangePasswordWindow>().Any()) Shutdown(); };
         login.Show();
