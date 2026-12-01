@@ -1469,4 +1469,59 @@
         <Setter Property="Effect" Value="{StaticResource Sombra.Menu}" />
         <Setter Property="Margin" Value="{StaticResource Margem.Sombra}" />
     </Style>
+
+    <!-- ===================== Barra de título escura (grafite, 01/12/2026) ===================== -->
+    <Style x:Key="Botao.BarraEscura" TargetType="Button" BasedOn="{StaticResource Botao.Barra}">
+        <Setter Property="Foreground" Value="{StaticResource Pincel.TextoBarraApoio}" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Foreground" Value="{StaticResource Pincel.TextoBarra}" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+                <Setter Property="Foreground" Value="{StaticResource Pincel.Primaria}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="Botao.IconeTituloEscuro" TargetType="ButtonBase" BasedOn="{StaticResource Botao.IconeTitulo}">
+        <Setter Property="Foreground" Value="{StaticResource Pincel.TextoBarraApoio}" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Foreground" Value="{StaticResource Pincel.TextoBarra}" />
+            </Trigger>
+            <Trigger Property="ToggleButton.IsChecked" Value="True">
+                <Setter Property="Foreground" Value="{StaticResource Pincel.Primaria}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="Botao.TextoTituloEscuro" TargetType="ButtonBase" BasedOn="{StaticResource Botao.TextoTitulo}">
+        <Setter Property="Foreground" Value="{StaticResource Pincel.TextoBarra}" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{StaticResource Pincel.HoverBarra}" />
+            </Trigger>
+            <Trigger Property="ToggleButton.IsChecked" Value="True">
+                <Setter Property="Background" Value="{StaticResource Pincel.HoverBarra}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="Botao.PesquisaEscura" TargetType="Button" BasedOn="{StaticResource Botao.Pesquisa}">
+        <Setter Property="Background" Value="{StaticResource Pincel.PesquisaBarra}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Pincel.BordaPesquisaBarra}" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="BorderBrush" Value="{StaticResource Pincel.BordaPesquisaBarraHover}" />
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter Property="BorderBrush" Value="{StaticResource Pincel.BordaPesquisaBarraHover}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="Tecla.Barra" TargetType="Border" BasedOn="{StaticResource Tecla.Lateral}">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="{StaticResource Pincel.BordaPesquisaBarraHover}" />
+        <Setter Property="TextElement.Foreground" Value="{StaticResource Pincel.TextoBarraApoio}" />
+    </Style>
+    <Style x:Key="Divisoria.Barra" TargetType="Border" BasedOn="{StaticResource Divisoria.Vertical}">
+        <Setter Property="Background" Value="{StaticResource Pincel.BordaPesquisaBarra}" />
+    </Style>
 </ResourceDictionary>

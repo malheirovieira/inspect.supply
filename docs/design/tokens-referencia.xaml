@@ -434,4 +434,22 @@
   <Thickness x:Key="Padding.ListaMenuEmpresa">8,6,8,8</Thickness>
   <Thickness x:Key="Padding.EmpresaNaLista">28,0,12,0</Thickness>
   <Thickness x:Key="Margem.CodigoTitulo">0,0,5,0</Thickness>
+
+  <!-- ============ Barra de título escura (grafite; pedido de 01/12/2026) ============ -->
+  <!-- Só a barra de cima fica escura; módulos e faixa continuam claros. Contraste do texto
+       claro sobre o grafite acima de 12:1; o laranja da marca fica em destaque. -->
+  <Color x:Key="Cor.BarraTitulo">#1F2430</Color>
+  <Color x:Key="Cor.TextoBarra">#F3F4F6</Color>             <!-- textos da barra -->
+  <Color x:Key="Cor.TextoBarraApoio">#AEB5C1</Color>        <!-- ícones, setas e botões da janela -->
+  <Color x:Key="Cor.HoverBarra">#2E3544</Color>             <!-- hover dos botões de texto da barra -->
+  <Color x:Key="Cor.PesquisaBarra">#2A303D</Color>          <!-- fundo da pesquisa na barra -->
+  <Color x:Key="Cor.BordaPesquisaBarra">#3A4252</Color>     <!-- borda da pesquisa, divisórias e tecla Ctrl K -->
+  <Color x:Key="Cor.BordaPesquisaBarraHover">#4A5366</Color>
+  <SolidColorBrush x:Key="Pincel.BarraTitulo" Color="{StaticResource Cor.BarraTitulo}" />
+  <SolidColorBrush x:Key="Pincel.TextoBarra" Color="{StaticResource Cor.TextoBarra}" />
+  <SolidColorBrush x:Key="Pincel.TextoBarraApoio" Color="{StaticResource Cor.TextoBarraApoio}" />
+  <SolidColorBrush x:Key="Pincel.HoverBarra" Color="{StaticResource Cor.HoverBarra}" />
+  <SolidColorBrush x:Key="Pincel.PesquisaBarra" Color="{StaticResource Cor.PesquisaBarra}" />
+  <SolidColorBrush x:Key="Pincel.BordaPesquisaBarra" Color="{StaticResource Cor.BordaPesquisaBarra}" />
+  <SolidColorBrush x:Key="Pincel.BordaPesquisaBarraHover" Color="{StaticResource Cor.BordaPesquisaBarraHover}" />
 </ResourceDictionary>

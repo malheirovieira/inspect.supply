@@ -84,7 +84,9 @@ São ícones de traço fino (estilo Lucide), em grade 16×16, com traço 1,2, po
 
 As barras foram compactadas. O menu suspenso dos módulos deu lugar a uma **faixa de ícones**, e uma **barra lateral** à direita traz Ações rápidas e Ajuda. A janela tem 6 linhas: barra de título, abas dos módulos, faixa, abas abertas com a barra de caminho, área de trabalho com a barra lateral, e rodapé.
 
-### 2.1 Barra de título (44 px, fundo branco, borda inferior `Cor.Borda`, padding 0 4 0 14)
+### 2.1 Barra de título (44 px, fundo grafite `Cor.BarraTitulo` #1F2430, padding 0 4 0 14)
+
+Decisão de 01/12/2026: a barra de cima é escura para separar o cabeçalho da área de trabalho. Os textos ficam em `Cor.TextoBarra` (#F3F4F6) e os ícones e botões da janela em `Cor.TextoBarraApoio` (#AEB5C1), que fica branco no hover. O hover dos botões de texto usa `Cor.HoverBarra`. A pesquisa tem fundo `Cor.PesquisaBarra` com borda `Cor.BordaPesquisaBarra`, e as divisórias também usam essa cor. A marca segue em laranja. Os menus que abrem da barra (empresa e notificações) continuam brancos. Os estilos são os `*Escura`/`*Escuro` do Controls.xaml.
 
 - **À esquerda:**
   - "SUPPLY" (`Texto.Marca`), seguido de uma divisória;

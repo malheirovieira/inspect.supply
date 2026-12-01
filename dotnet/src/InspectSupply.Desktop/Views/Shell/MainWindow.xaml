@@ -136,7 +136,7 @@
 
             <!-- ===================== Barra de título (compacta, estilo TOTVS RM) ===================== -->
             <!-- SUPPLY | empresa ▾ ......... [ pesquisa  Ctrl K ] ......... sino  (GM) Nome ▾ | _ □ × -->
-            <Border Grid.Row="0" Background="{StaticResource Pincel.Superficie}" BorderBrush="{StaticResource Pincel.Borda}" BorderThickness="0,0,0,1"
+            <Border Grid.Row="0" Background="{StaticResource Pincel.BarraTitulo}" BorderBrush="{StaticResource Pincel.BarraTitulo}" BorderThickness="0,0,0,1"
                     Padding="{StaticResource Padding.BarraTituloCompacta}">
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -147,20 +147,20 @@
 
                     <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
                         <c:TextoEspacado Texto="SUPPLY" Style="{StaticResource Texto.Marca}" />
-                        <Border Style="{StaticResource Divisoria.Vertical}" Margin="{StaticResource Margem.Divisoria}" />
+                        <Border Style="{StaticResource Divisoria.Barra}" Margin="{StaticResource Margem.Divisoria}" />
                         <!-- Empresa selecionada: código e razão social. A setinha abre o menu da empresa
                              (cartão no estilo da pesquisa; pedido de 01/12/2026). -->
                         <Grid DataContext="{Binding EmpresaMenu}" VerticalAlignment="Center">
-                            <ToggleButton x:Name="BotaoEmpresa" Style="{StaticResource Botao.TextoTitulo}" WindowChrome.IsHitTestVisibleInChrome="True"
+                            <ToggleButton x:Name="BotaoEmpresa" Style="{StaticResource Botao.TextoTituloEscuro}" WindowChrome.IsHitTestVisibleInChrome="True"
                                           IsChecked="{Binding Aberto, Mode=TwoWay}" ToolTip="Empresa selecionada"
                                           IsHitTestVisible="{Binding IsOpen, ElementName=MenuEmpresa, Converter={StaticResource Inverter}}">
                                 <StackPanel Orientation="Horizontal">
                                     <c:Icone Geometria="{StaticResource Icone.Empresa}" Tamanho="{StaticResource Tamanho.IconeBarra}"
-                                             Foreground="{StaticResource Pincel.TextoSecundario}" Margin="{StaticResource Margem.IconeTexto}" />
+                                             Foreground="{StaticResource Pincel.TextoBarraApoio}" Margin="{StaticResource Margem.IconeTexto}" />
                                     <TextBlock Text="{Binding Codigo}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="{StaticResource Margem.CodigoTitulo}"
                                                Visibility="{Binding TemCodigo, Converter={StaticResource Visible}}" />
                                     <TextBlock Text="{Binding Nome}" VerticalAlignment="Center" Margin="{StaticResource Margem.EmpresaTitulo}" />
-                                    <c:Icone Tamanho="{StaticResource Tamanho.Seta}" Foreground="{StaticResource Pincel.TextoSecundario}">
+                                    <c:Icone Tamanho="{StaticResource Tamanho.Seta}" Foreground="{StaticResource Pincel.TextoBarraApoio}">
                                         <c:Icone.Style>
                                             <Style TargetType="c:Icone" BasedOn="{StaticResource {x:Type c:Icone}}">
                                                 <Setter Property="Geometria" Value="{StaticResource Icone.SetaBaixo}" />
@@ -265,12 +265,12 @@
                         </Grid>
                     </StackPanel>
 
-                    <Button Grid.Column="1" Style="{StaticResource Botao.Pesquisa}" Command="{Binding AbrirPesquisaCommand}"
+                    <Button Grid.Column="1" Style="{StaticResource Botao.PesquisaEscura}" Command="{Binding AbrirPesquisaCommand}"
                             WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="Pesquisar (Ctrl+K)" Margin="{StaticResource Margem.Divisoria}">
                         <DockPanel>
                             <c:Icone DockPanel.Dock="Left" Geometria="{StaticResource Icone.Pesquisa}" Tamanho="{StaticResource Tamanho.IconeBarra}"
-                                     Foreground="{StaticResource Pincel.TextoTerciario}" Margin="{StaticResource Margem.IconeTexto}" />
-                            <Border DockPanel.Dock="Right" Style="{StaticResource Tecla.Lateral}">
+                                     Foreground="{StaticResource Pincel.TextoBarraApoio}" Margin="{StaticResource Margem.IconeTexto}" />
+                            <Border DockPanel.Dock="Right" Style="{StaticResource Tecla.Barra}">
                                 <TextBlock Text="Ctrl K" />
                             </Border>
                             <TextBlock Text="Pesquisar telas e requisições..." Style="{StaticResource Texto.Placeholder}" FontSize="{StaticResource Fonte.Tamanho.Pequeno}" />
@@ -280,7 +280,7 @@
                     <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                         <!-- Sino de avisos -->
                         <Grid VerticalAlignment="Center">
-                            <ToggleButton x:Name="Sino" Style="{StaticResource Botao.IconeTitulo}" ToolTip="Notificações" WindowChrome.IsHitTestVisibleInChrome="True"
+                            <ToggleButton x:Name="Sino" Style="{StaticResource Botao.IconeTituloEscuro}" ToolTip="Notificações" WindowChrome.IsHitTestVisibleInChrome="True"
                                           IsChecked="{Binding AvisosAbertos, Mode=TwoWay}"
                                           IsHitTestVisible="{Binding IsOpen, ElementName=PainelAvisos, Converter={StaticResource Inverter}}">
                                 <c:Icone Geometria="{StaticResource Icone.Notificacoes}" Tamanho="{StaticResource Tamanho.IconePesquisa}" />
@@ -333,7 +333,7 @@
                         </Grid>
 
                         <!-- Usuário: círculo com a foto ou as iniciais, nome e ▾ (abre o Meu perfil). -->
-                        <Button x:Name="BotaoPerfil" Style="{StaticResource Botao.TextoTitulo}" Command="{Binding AbrirPerfilCommand}"
+                        <Button x:Name="BotaoPerfil" Style="{StaticResource Botao.TextoTituloEscuro}" Command="{Binding AbrirPerfilCommand}"
                                 WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="Meu perfil" Margin="{StaticResource Margem.Divisoria}">
                             <StackPanel Orientation="Horizontal">
                                 <Border Style="{StaticResource Circulo.Avatar}">
@@ -348,16 +348,16 @@
                                 </Border>
                                 <TextBlock Text="{Binding NomeUsuario}" VerticalAlignment="Center" />
                                 <c:Icone Geometria="{StaticResource Icone.SetaBaixo}" Tamanho="{StaticResource Tamanho.Seta}"
-                                         Foreground="{StaticResource Pincel.TextoSecundario}" Margin="{StaticResource Margem.TextoIcone}" />
+                                         Foreground="{StaticResource Pincel.TextoBarraApoio}" Margin="{StaticResource Margem.TextoIcone}" />
                             </StackPanel>
                         </Button>
-                        <Border Style="{StaticResource Divisoria.Vertical}" Margin="{StaticResource Margem.DivisoriaTitulo}" />
-                        <Button Style="{StaticResource Botao.Barra}" Click="OnMinimizar" ToolTip="Minimizar" WindowChrome.IsHitTestVisibleInChrome="True">
+                        <Border Style="{StaticResource Divisoria.Barra}" Margin="{StaticResource Margem.DivisoriaTitulo}" />
+                        <Button Style="{StaticResource Botao.BarraEscura}" Click="OnMinimizar" ToolTip="Minimizar" WindowChrome.IsHitTestVisibleInChrome="True">
                             <c:Icone Geometria="{StaticResource Icone.Minimizar}" Tamanho="{StaticResource Tamanho.IconeBarra}" />
                         </Button>
                         <Button Click="OnMaximizar" WindowChrome.IsHitTestVisibleInChrome="True">
                             <Button.Style>
-                                <Style TargetType="Button" BasedOn="{StaticResource Botao.Barra}">
+                                <Style TargetType="Button" BasedOn="{StaticResource Botao.BarraEscura}">
                                     <Setter Property="ToolTip" Value="Maximizar" />
                                     <Setter Property="Content">
                                         <Setter.Value>
@@ -377,7 +377,7 @@
                                 </Style>
                             </Button.Style>
                         </Button>
-                        <Button Style="{StaticResource Botao.Barra}" Click="OnFechar" ToolTip="Fechar" WindowChrome.IsHitTestVisibleInChrome="True">
+                        <Button Style="{StaticResource Botao.BarraEscura}" Click="OnFechar" ToolTip="Fechar" WindowChrome.IsHitTestVisibleInChrome="True">
                             <c:Icone Geometria="{StaticResource Icone.Fechar}" Tamanho="{StaticResource Tamanho.IconeBarra}" />
                         </Button>
                     </StackPanel>
