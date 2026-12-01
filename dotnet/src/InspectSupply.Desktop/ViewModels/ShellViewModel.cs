@@ -175,14 +175,6 @@ public sealed partial class ShellViewModel : ObservableObject
         if (Abas.Ativa is { } aba) await Abas.FecharAsync(aba);
     }
 
-    [RelayCommand]
-    private async Task FecharOutrasAbasAsync()
-    {
-        if (Abas.Ativa is { } aba) await Abas.FecharOutrasAsync(aba);
-    }
-
-    [RelayCommand]
-    private async Task FecharTodasAbasAsync() => await Abas.FecharTodasAsync();
 
     [RelayCommand]
     private void ProximaAba() => Abas.Proxima();

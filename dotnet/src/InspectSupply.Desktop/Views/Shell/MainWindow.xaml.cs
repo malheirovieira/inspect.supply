@@ -68,8 +68,6 @@ public partial class MainWindow : Window, IAbreRequisicao
             Dispatcher.BeginInvoke(() => { CampoPesquisa.Focus(); Keyboard.Focus(CampoPesquisa); }, System.Windows.Threading.DispatcherPriority.Input);
     }
 
-    // Fecha a lista "N abas abertas" depois de escolher um item.
-    private void OnItemListaAbas(object sender, RoutedEventArgs e) => ResumoAbas.IsChecked = false;
 
     // A roda do mouse rola a linha de abas na horizontal.
     private void OnRodaAbas(object sender, MouseWheelEventArgs e)

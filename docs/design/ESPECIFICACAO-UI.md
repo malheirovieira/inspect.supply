@@ -212,9 +212,7 @@ Agenda (descrição "Carregamentos, descargas e compromissos.") e Início abrem 
   - o "×" não tem fundo no hover; só o ícone escurece;
   - dica: o caminho "Módulo › Tela" (a Agenda é só "Agenda").
 - Abas que não cabem rolam na horizontal (roda do mouse), e a ativa sempre fica à vista.
-- **À direita**, dois botões só de ícone (28×28):
-  - **lista das abas** (ícone de janelas): abre uma lista de 300 px com "N abas abertas", cada aba (ícone, caminho, bolinha e ✓ na ativa), "Fechar as outras abas" e "Fechar todas as abas" (texto `Cor.Perigo`);
-  - **fechar todas** (×).
+- **Sem botões à direita** (decisão de 01/12/2026): a lista de abas e o "fechar todas" foram removidos a pedido da usuária.
 
 ### 3.2 Barra de caminho e conteúdo
 
@@ -235,7 +233,7 @@ Agenda (descrição "Carregamentos, descargas e compromissos.") e Início abrem 
 2. A aba nova entra no fim da linha e fica ativa. O módulo da aba ativa fica com o texto laranja na barra de módulos.
 3. **Limite de 12 abas.** Ao tentar abrir a 13ª, aparece o aviso escuro "Limite de 12 abas. Feche uma aba para abrir outra."
 4. **Fechar:** pelo "×", pelo **botão do meio do mouse** ou com **Ctrl+W**. Ao fechar a ativa, ativa a vizinha da esquerda; sem ela, a da direita; sem nenhuma, volta ao Início.
-5. **Alterações não salvas** (`Alterada`): antes de fechar, aparece a confirmação (5.2). "Fechar as outras" e "Fechar todas" fazem uma única pergunta listando as abas com alterações.
+5. **Alterações não salvas** (`Alterada`): antes de fechar, aparece a confirmação (5.2).
 6. **Início** desativa a aba atual e mostra o "SUPPLY"; as abas continuam abertas.
 7. **Atalhos:** Ctrl+W fecha a aba, Ctrl+Tab vai para a próxima, Ctrl+Shift+Tab para a anterior, F5 atualiza e Ctrl+K abre a pesquisa.
 

@@ -337,60 +337,6 @@
                 <Border Height="{StaticResource Altura.LinhaAbas}" Background="{StaticResource Pincel.Segmentado}"
                         BorderBrush="{StaticResource Pincel.Borda}" BorderThickness="0,0,0,1" Padding="{StaticResource Padding.LinhaAbas}">
                     <DockPanel>
-                        <!-- Direita: lista das abas e fechar todas -->
-                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                            <Grid>
-                                <ToggleButton x:Name="ResumoAbas" Style="{StaticResource Botao.IconeLinha}" ToolTip="{Binding Abas.Resumo}"
-                                              IsHitTestVisible="{Binding IsOpen, ElementName=ListaAbas, Converter={StaticResource Inverter}}">
-                                    <c:Icone Geometria="{StaticResource Icone.Restaurar}" Tamanho="{StaticResource Tamanho.IconeAba}" />
-                                </ToggleButton>
-                                <Popup x:Name="ListaAbas" PlacementTarget="{Binding ElementName=ResumoAbas}" Placement="Bottom" StaysOpen="False"
-                                       IsOpen="{Binding IsChecked, ElementName=ResumoAbas, Mode=TwoWay}" AllowsTransparency="True" PopupAnimation="Fade"
-                                       VerticalOffset="{StaticResource Deslocamento.PainelVertical}">
-                                    <Popup.HorizontalOffset>
-                                        <MultiBinding Converter="{StaticResource DeslocamentoPainel}">
-                                            <Binding Path="ActualWidth" ElementName="ResumoAbas" />
-                                            <Binding Source="{x:Static c:Constantes.Verdadeiro}" />
-                                            <Binding Source="{StaticResource Largura.ListaAbas}" />
-                                            <Binding Source="{StaticResource Margem.Sombra}" />
-                                        </MultiBinding>
-                                    </Popup.HorizontalOffset>
-                                    <Border Style="{StaticResource Painel.Popup}" CornerRadius="{StaticResource Raio.Lista}" Width="{StaticResource Largura.ListaAbas}"
-                                            Padding="{StaticResource Padding.Popup}">
-                                        <StackPanel>
-                                            <c:TextoEspacado Texto="{Binding Abas.Resumo}" Style="{StaticResource Texto.GrupoPesquisa}" />
-                                            <ItemsControl ItemsSource="{Binding Abas.Abas}" Focusable="False">
-                                                <ItemsControl.ItemTemplate>
-                                                    <DataTemplate DataType="{x:Type vm:AbaViewModel}">
-                                                        <Button Style="{StaticResource Botao.ItemLista}" Click="OnItemListaAbas"
-                                                                Command="{Binding DataContext.AtivarAbaCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}">
-                                                            <DockPanel>
-                                                                <c:Icone DockPanel.Dock="Left" Geometria="{Binding Icone, Converter={StaticResource Recurso}}" Style="{StaticResource Aba.Icone}" />
-                                                                <TextBlock DockPanel.Dock="Right" Text="✓" Foreground="{StaticResource Pincel.Primaria}"
-                                                                           Visibility="{Binding Ativa, Converter={StaticResource Visible}}" />
-                                                                <Ellipse DockPanel.Dock="Right" Width="{StaticResource Tamanho.BolinhaAba}" Height="{StaticResource Tamanho.BolinhaAba}"
-                                                                         Fill="{StaticResource Pincel.Primaria}" Margin="{StaticResource Margem.IconeTexto}"
-                                                                         Visibility="{Binding Alterada, Converter={StaticResource Visible}}" />
-                                                                <TextBlock Text="{Binding Caminho}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                                                            </DockPanel>
-                                                        </Button>
-                                                    </DataTemplate>
-                                                </ItemsControl.ItemTemplate>
-                                            </ItemsControl>
-                                            <Separator Style="{StaticResource {x:Static MenuItem.SeparatorStyleKey}}" />
-                                            <Button Style="{StaticResource Botao.ItemLista}" Content="Fechar as outras abas" Click="OnItemListaAbas"
-                                                    Command="{Binding FecharOutrasAbasCommand}" />
-                                            <Button Style="{StaticResource Botao.ItemLista}" Content="Fechar todas as abas" Click="OnItemListaAbas"
-                                                    Command="{Binding FecharTodasAbasCommand}" Foreground="{StaticResource Pincel.Perigo}" />
-                                        </StackPanel>
-                                    </Border>
-                                </Popup>
-                            </Grid>
-                            <Button Style="{StaticResource Botao.IconeLinha}" ToolTip="Fechar todas as abas" Command="{Binding FecharTodasAbasCommand}">
-                                <c:Icone Geometria="{StaticResource Icone.Fechar}" Tamanho="{StaticResource Tamanho.IconeAba}" />
-                            </Button>
-                        </StackPanel>
-
                         <!-- Chips das abas (rolam na horizontal se não couberem) -->
                         <ScrollViewer x:Name="RolagemAbas" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled"
                                       PreviewMouseWheel="OnRodaAbas" Margin="{StaticResource Margem.RolagemAbas}">
