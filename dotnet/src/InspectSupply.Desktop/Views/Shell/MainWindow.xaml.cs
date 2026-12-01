@@ -28,6 +28,7 @@ public partial class MainWindow : Window, IAbreRequisicao
         vm.PediuRequisicao += AbrirRequisicao;
         vm.EscolherFoto = EscolherFoto;
         vm.PediuJanelaFiltro += AbrirJanelaFiltro;
+        vm.PediuJanelaPerfil += AbrirJanelaPerfil;
         vm.SaiuDaConta += () => SaiuDaConta?.Invoke();
         Loaded += (_, _) => _ = vm.VigiarAvisosAsync(_parar.Token);
         // Visual: a aba ativa sempre fica à vista na linha de abas.
@@ -43,6 +44,7 @@ public partial class MainWindow : Window, IAbreRequisicao
             // Janela fechada não atende mais os pedidos do ViewModel.
             vm.PediuRequisicao -= AbrirRequisicao;
             vm.PediuJanelaFiltro -= AbrirJanelaFiltro;
+            vm.PediuJanelaPerfil -= AbrirJanelaPerfil;
         };
     }
 
@@ -69,6 +71,22 @@ public partial class MainWindow : Window, IAbreRequisicao
         janela.Show();
     }
 
+    // Meu perfil: uma janela só (pedir de novo traz a aberta para a frente).
+    private Dialogos.PerfilWindow? _perfil;
+
+    private void AbrirJanelaPerfil(PerfilViewModel perfil)
+    {
+        if (_perfil is { } aberta)
+        {
+            if (aberta.WindowState == WindowState.Minimized) aberta.WindowState = WindowState.Normal;
+            aberta.Activate();
+            return;
+        }
+        _perfil = new Dialogos.PerfilWindow(perfil) { Owner = this };
+        _perfil.Closed += (_, _) => _perfil = null;
+        _perfil.Show();
+    }
+
     // Janela do Windows para escolher a foto do perfil (PNG, JPG ou WEBP).
     private FotoEscolhida? EscolherFoto()
     {
@@ -77,7 +95,9 @@ public partial class MainWindow : Window, IAbreRequisicao
             Title = "Escolher foto de perfil",
             Filter = "Imagens (PNG, JPG, WEBP)|*.png;*.jpg;*.jpeg;*.webp",
         };
-        if (dialogo.ShowDialog(this) != true) return null;
+        // Abre sobre a janela ativa (normalmente a do Meu perfil).
+        var dona = Application.Current.Windows.OfType<Window>().FirstOrDefault(w => w.IsActive) ?? this;
+        if (dialogo.ShowDialog(dona) != true) return null;
         try
         {
             var info = new System.IO.FileInfo(dialogo.FileName);

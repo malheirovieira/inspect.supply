@@ -397,4 +397,7 @@
   <sys:Double x:Key="Largura.JanelaFiltroMinima">780</sys:Double>
   <sys:Double x:Key="Altura.JanelaFiltroMinima">460</sys:Double>
   <sys:Double x:Key="Altura.TituloJanelaFiltro">48</sys:Double>
-  <Thickness x:Key="Padding.TituloJanelaFiltro">16,0,4,0</Thickness></ResourceDictionary>
+  <Thickness x:Key="Padding.TituloJanelaFiltro">16,0,4,0</Thickness>
+  <sys:Double x:Key="Largura.JanelaPerfil">560</sys:Double>          <!-- Meu perfil: janela própria do Windows (pedido de 01/12/2026) -->
+  <sys:Double x:Key="Altura.JanelaPerfil">800</sys:Double>
+  <sys:Double x:Key="Altura.JanelaPerfilMinima">420</sys:Double></ResourceDictionary>

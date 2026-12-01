@@ -80,9 +80,9 @@ public sealed partial class ShellViewModel : ObservableObject
     [ObservableProperty]
     private string _boasVindas;
 
-    // "Meu perfil" aberto (ou null). A View fornece a escolha do arquivo da foto.
-    [ObservableProperty]
-    private PerfilViewModel? _perfil;
+    // "Meu perfil" é uma janela própria do Windows: a View a abre. Ela também fornece a
+    // escolha do arquivo da foto.
+    public event Action<PerfilViewModel>? PediuJanelaPerfil;
 
     public Func<FotoEscolhida?> EscolherFoto { get; set; } = () => null;
     public string Versao { get; }
@@ -259,7 +259,7 @@ public sealed partial class ShellViewModel : ObservableObject
     private void Esc()
     {
         if (Confirmacao is { } dialogo) dialogo.CancelarCommand.Execute(null);
-        else if (Perfil is not null) Perfil = null;
+
 
         else Pesquisa.Fechar();
     }
@@ -284,10 +284,9 @@ public sealed partial class ShellViewModel : ObservableObject
             (nome, foto, remover) => _api.SaveProfileAsync(nome, foto, remover),
             (nova, atual) => _api.ChangePasswordAsync(nova, atual),
             () => EscolherFoto());
-        perfil.Fechou += () => Perfil = null;
         perfil.Salvou += r => BoasVindas = $"Bem-vindo de volta, {r.DisplayName}";
-        perfil.PediuSair += () => { Perfil = null; SairCommand.Execute(null); };
-        Perfil = perfil;
+        perfil.PediuSair += () => { perfil.FecharCommand.Execute(null); SairCommand.Execute(null); };
+        PediuJanelaPerfil?.Invoke(perfil);
     }
 
     [RelayCommand]

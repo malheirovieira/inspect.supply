@@ -296,6 +296,8 @@ Todos usam a mesma camada `Cor.Overlay` sobre a janela inteira (OverlayHost), **
 
 ### 5.1 Meu perfil (abre por "Bem-vindo de volta")
 
+**Decisão de 01/12/2026:** abre numa **janela própria do Windows** (560×800, redimensionável na altura, botão na barra de tarefas), fora da principal, com barra de título "SUPPLY | Meu perfil", Minimizar e Fechar; o conteúdo rola e o rodapé (Sair da conta, Cancelar, Salvar alterações) fica fixo embaixo. Esc fecha. As medidas abaixo valem para o conteúdo.
+
 O diálogo tem 520 px, margem superior de 72, `Raio.Cartao`, borda `Cor.Borda` e `Sombra.Dialogo`. Clicar fora ou apertar Esc fecha.
 
 - **Cabeçalho** (padding 24 24 20, borda inferior):
