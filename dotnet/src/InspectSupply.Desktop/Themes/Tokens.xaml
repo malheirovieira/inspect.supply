@@ -355,4 +355,27 @@
   <Thickness x:Key="Padding.BotaoInclusao">14,0</Thickness>
   <CornerRadius x:Key="Raio.CartaoTela">6</CornerRadius>         <!-- arredondamento leve dos cartões grandes das telas (pedido de 01/12/2026) -->
   <sys:Double x:Key="Raio.CartaoTelaValor">6</sys:Double>
+
+  <!-- ============ Meu perfil (PerfilMenu.dc.html) ============ -->
+  <Thickness x:Key="Margem.Perfil">0,72,0,24</Thickness>
+  <Thickness x:Key="Padding.CabecalhoPerfil">24,24,24,20</Thickness>
+  <Thickness x:Key="Padding.CorpoPerfil">24</Thickness>
+  <Thickness x:Key="Padding.RodapePerfil">24,16</Thickness>
+  <Thickness x:Key="Padding.CampoPerfil">14,0</Thickness>
+  <Thickness x:Key="Margem.IconePerfil">0,0,14,0</Thickness>
+  <Thickness x:Key="Margem.FotoPerfil">0,0,18,0</Thickness>
+  <Thickness x:Key="Margem.SecaoPerfil">0,20,0,0</Thickness>
+  <Thickness x:Key="Padding.SecaoPerfil">0,20,0,0</Thickness>
+  <Thickness x:Key="Margem.RotuloCampo">0,14,0,8</Thickness>
+  <Thickness x:Key="Margem.Dica">0,8,0,0</Thickness>
+  <Thickness x:Key="Margem.SeloPerfil">0,8,0,0</Thickness>
+  <Thickness x:Key="Margem.ColunaDireita">12,0,0,0</Thickness>
+  <Thickness x:Key="Padding.SeloPerfil">9,3</Thickness>
+  <sys:Double x:Key="Tamanho.IconePerfil">48</sys:Double>
+  <sys:Double x:Key="Tamanho.IconePerfilDesenho">22</sys:Double>
+  <sys:Double x:Key="Tamanho.FotoPerfil">72</sys:Double>
+  <sys:Double x:Key="Tamanho.FotoPerfilDesenho">32</sys:Double>
+  <sys:Double x:Key="Tamanho.FecharPerfil">40</sys:Double>
+  <sys:Double x:Key="Altura.BotaoFoto">40</sys:Double>
+  <sys:Double x:Key="Tamanho.IconeBotao">14</sys:Double>
 </ResourceDictionary>

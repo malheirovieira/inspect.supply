@@ -25,7 +25,7 @@ public sealed partial class ShellViewModel : ObservableObject
     {
         _api = api;
         var me = api.Me ?? throw new InvalidOperationException("Sem sessão.");
-        BoasVindas = $"Bem-vindo de volta, {me.DisplayName}";
+        _boasVindas = $"Bem-vindo de volta, {me.DisplayName}";
         Versao = $"Versão {VersaoDoApp()}";
 
         // O menu mostra o que a pessoa pode abrir; a API confere tudo de novo em cada ação.
@@ -77,7 +77,14 @@ public sealed partial class ShellViewModel : ObservableObject
         return new PesquisaViewModel(telas, sugestoes, BuscarRequisicoes);
     }
 
-    public string BoasVindas { get; }
+    [ObservableProperty]
+    private string _boasVindas;
+
+    // "Meu perfil" aberto (ou null). A View fornece a escolha do arquivo da foto.
+    [ObservableProperty]
+    private PerfilViewModel? _perfil;
+
+    public Func<FotoEscolhida?> EscolherFoto { get; set; } = () => null;
     public string Versao { get; }
     public string Direitos => "© 2026 Tecnologia da Informação EngeBag";
     public IReadOnlyList<ModuloMenuViewModel> Modulos { get; }
@@ -87,7 +94,6 @@ public sealed partial class ShellViewModel : ObservableObject
 
     // Pedidos para a View (janelas do Windows e volta ao login).
     public event Action<Guid>? PediuRequisicao;
-    public event Action? PediuTrocaDeSenha;
     public event Action? SaiuDaConta;
 
     // Aviso escuro no canto ("Limite de 12 abas...").
@@ -228,6 +234,7 @@ public sealed partial class ShellViewModel : ObservableObject
     private void Esc()
     {
         if (Confirmacao is { } dialogo) dialogo.CancelarCommand.Execute(null);
+        else if (Perfil is not null) Perfil = null;
         else Pesquisa.Fechar();
     }
 
@@ -243,7 +250,19 @@ public sealed partial class ShellViewModel : ObservableObject
     // ---- Conta ----
 
     [RelayCommand]
-    private void TrocarSenha() => PediuTrocaDeSenha?.Invoke();
+    private void AbrirPerfil()
+    {
+        FecharMenus();
+        AvisosAbertos = false;
+        var perfil = new PerfilViewModel(_api.Me!,
+            (nome, foto, remover) => _api.SaveProfileAsync(nome, foto, remover),
+            (nova, atual) => _api.ChangePasswordAsync(nova, atual),
+            () => EscolherFoto());
+        perfil.Fechou += () => Perfil = null;
+        perfil.Salvou += r => BoasVindas = $"Bem-vindo de volta, {r.DisplayName}";
+        perfil.PediuSair += () => { Perfil = null; SairCommand.Execute(null); };
+        Perfil = perfil;
+    }
 
     [RelayCommand]
     private async Task SairAsync()

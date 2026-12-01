@@ -46,6 +46,12 @@ public static class AuthEndpoints
             var s = http.GetSession();
             var password = input.NewPassword ?? "";
             if (password.Length < 8) return Results.Ok(ActionResult.Fail("Use pelo menos 8 caracteres.", new Dictionary<string, string> { ["newPassword"] = "Use pelo menos 8 caracteres." }));
+            // Fora do primeiro acesso (troca pelo Meu perfil), a senha atual é obrigatória e conferida.
+            if (!s.MustChangePassword || !string.IsNullOrEmpty(input.CurrentPassword))
+            {
+                if (string.IsNullOrEmpty(input.CurrentPassword) || !await supabase.CheckPasswordAsync(s.Email, input.CurrentPassword, ct))
+                    return Results.Ok(ActionResult.Fail("Senha atual incorreta.", new Dictionary<string, string> { ["currentPassword"] = "Senha atual incorreta." }));
+            }
             var error = await supabase.ChangePasswordAsync(s.AccessToken, password, ct);
             if (error is not null) return Results.Ok(ActionResult.Fail(error, new Dictionary<string, string> { ["newPassword"] = error }));
             await using var conn = await db.OpenConnectionAsync(ct);
@@ -54,17 +60,27 @@ public static class AuthEndpoints
         }).RequireSupplySession();
 
         // Sessão + o que aparece no menu (cada ação confere tudo de novo no servidor).
-        app.MapGet("/me", async (HttpContext http, RequisitionQueries queries) =>
+        app.MapGet("/me", async (HttpContext http, RequisitionQueries queries, NpgsqlDataSource db) =>
         {
             var s = http.GetSession();
             var member = await queries.LoadMembershipAsync(s.CompanyId, s.UserId);
+            // Setores da pessoa (Meu perfil: "Setor e perfil de acesso", definido pela TI).
+            await using var conn = await db.OpenConnectionAsync();
+            var setores = (await conn.QueryAsync<string>(
+                """
+                select d.name from public.department_members m
+                join public.departments d on d.id = m.department_id and d.company_id = m.company_id
+                where m.company_id = @companyId and m.user_id = @userId
+                order by d.name
+                """, new { companyId = s.CompanyId, userId = s.UserId })).ToList();
             var (gestor, diretor) = Access.ApprovalDepartments(member);
             return Results.Ok(new MeResponse(
                 s.UserId, s.CompanyId, s.CompanyName, s.Role, s.Name, s.DisplayName, s.Email, s.AvatarUrl, s.MustChangePassword,
                 CanRequest: member.Units.Any(u => u.CanRequest) && member.Departments.Any(d => d.CanCreate),
                 IsApprover: gestor.Count > 0 || diretor.Count > 0,
                 IsBuyer: member.Units.Any(u => u.CanBuy),
-                IsReceiver: member.Units.Any(u => u.CanReceive)));
+                IsReceiver: member.Units.Any(u => u.CanReceive),
+                Departments: setores));
         }).RequireSupplySession();
     }
 }

@@ -14,13 +14,18 @@ public sealed record ActionResult(bool Ok, Guid? Id = null, string? Message = nu
 public sealed record LoginRequest(string Email, string Password);
 public sealed record RefreshRequest(string RefreshToken);
 public sealed record RecoverRequest(string Email);
-public sealed record ChangePasswordRequest(string NewPassword);
+// CurrentPassword: exigida fora do primeiro acesso (troca pelo Meu perfil).
+public sealed record ChangePasswordRequest(string NewPassword, string? CurrentPassword = null);
+
+// Resposta do Meu perfil (nome de exibição efetivo e URL da foto).
+public sealed record ProfileResult(bool Ok, string? Error, string DisplayName, string? AvatarUrl);
 public sealed record TokenResponse(string AccessToken, string RefreshToken, int ExpiresIn);
 
 // Sessão + o que a pessoa pode ver no menu (o servidor decide de novo em cada ação).
 public sealed record MeResponse(
     Guid UserId, Guid CompanyId, string CompanyName, string Role, string Name, string DisplayName, string Email,
-    string? AvatarUrl, bool MustChangePassword, bool CanRequest, bool IsApprover, bool IsBuyer, bool IsReceiver);
+    string? AvatarUrl, bool MustChangePassword, bool CanRequest, bool IsApprover, bool IsBuyer, bool IsReceiver,
+    IReadOnlyList<string>? Departments = null);
 
 // ---- Requisições ----
 public sealed record RequisitionRow(

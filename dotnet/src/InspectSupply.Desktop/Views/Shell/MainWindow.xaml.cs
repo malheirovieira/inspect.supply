@@ -26,7 +26,7 @@ public partial class MainWindow : Window, IAbreRequisicao
         InitializeComponent();
         DataContext = _vm = vm;
         vm.PediuRequisicao += AbrirRequisicao;
-        vm.PediuTrocaDeSenha += AbrirTrocaDeSenha;
+        vm.EscolherFoto = EscolherFoto;
         vm.SaiuDaConta += () => SaiuDaConta?.Invoke();
         Loaded += (_, _) => _ = vm.VigiarAvisosAsync(_parar.Token);
         // Visual: a aba ativa sempre fica à vista na linha de abas.
@@ -45,18 +45,26 @@ public partial class MainWindow : Window, IAbreRequisicao
         _ = _vm.AtualizarAvisosAsync();
     }
 
-    private void AbrirTrocaDeSenha()
+    // Janela do Windows para escolher a foto do perfil (PNG, JPG ou WEBP).
+    private FotoEscolhida? EscolherFoto()
     {
-        if (new ChangePasswordWindow(mandatory: false) { Owner = this }.ShowDialog() == true)
-            MessageBox.Show(this, "Senha alterada.", "SUPPLY", MessageBoxButton.OK, MessageBoxImage.Information);
-    }
-
-    private void OnPerfil(object sender, RoutedEventArgs e)
-    {
-        var menu = BotaoPerfil.ContextMenu!;
-        menu.PlacementTarget = BotaoPerfil;
-        menu.Placement = PlacementMode.Bottom;
-        menu.IsOpen = true;
+        var dialogo = new Microsoft.Win32.OpenFileDialog
+        {
+            Title = "Escolher foto de perfil",
+            Filter = "Imagens (PNG, JPG, WEBP)|*.png;*.jpg;*.jpeg;*.webp",
+        };
+        if (dialogo.ShowDialog(this) != true) return null;
+        try
+        {
+            var info = new System.IO.FileInfo(dialogo.FileName);
+            // Arquivo grande demais não é lido: o ViewModel recusa pelo tamanho.
+            var bytes = info.Length > Domain.Perfil.Perfil.MaxBytesFoto
+                ? new byte[Domain.Perfil.Perfil.MaxBytesFoto + 1]
+                : System.IO.File.ReadAllBytes(dialogo.FileName);
+            return new FotoEscolhida(bytes, info.Name);
+        }
+        catch (System.IO.IOException) { return null; }
+        catch (UnauthorizedAccessException) { return null; }
     }
 
     private void OnMinimizar(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;

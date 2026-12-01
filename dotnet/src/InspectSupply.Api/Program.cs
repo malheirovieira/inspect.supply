@@ -73,6 +73,7 @@ app.MapGet("/health", () => Results.Ok(new { ok = true }));
 app.MapAuth();
 app.MapRequisitions();
 app.MapNotifications();
+app.MapProfile();
 
 app.Run();
 

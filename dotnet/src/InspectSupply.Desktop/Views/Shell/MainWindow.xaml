@@ -28,6 +28,7 @@
     <Window.Resources>
         <c:RecursoConverter x:Key="Recurso" />
         <c:InverterBoolConverter x:Key="Inverter" />
+        <c:ImagemConverter x:Key="Imagem" />
         <c:DeslocamentoPainelConverter x:Key="DeslocamentoPainel" />
 
         <!-- Conteúdo das abas. -->
@@ -106,20 +107,13 @@
                     </Button>
 
                     <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                        <Button x:Name="BotaoPerfil" Style="{StaticResource Botao.Texto}" Click="OnPerfil" WindowChrome.IsHitTestVisibleInChrome="True">
+                        <Button x:Name="BotaoPerfil" Style="{StaticResource Botao.Texto}" Command="{Binding AbrirPerfilCommand}" WindowChrome.IsHitTestVisibleInChrome="True"
+                                ToolTip="Meu perfil">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="{Binding BoasVindas}" VerticalAlignment="Center" />
                                 <c:Icone Geometria="{StaticResource Icone.SetaBaixo}" Tamanho="{StaticResource Tamanho.IconeBarra}"
                                          Foreground="{StaticResource Pincel.TextoSecundario}" Margin="{StaticResource Margem.TextoIcone}" />
                             </StackPanel>
-                            <Button.ContextMenu>
-                                <ContextMenu>
-                                    <MenuItem Header="Meu perfil (em breve)" IsEnabled="False" />
-                                    <MenuItem Header="Trocar senha" Command="{Binding TrocarSenhaCommand}" />
-                                    <Separator />
-                                    <MenuItem Header="Sair da conta" Command="{Binding SairCommand}" />
-                                </ContextMenu>
-                            </Button.ContextMenu>
                         </Button>
                         <Border Style="{StaticResource Divisoria.Vertical}" Margin="{StaticResource Margem.DivisoriaTitulo}" />
                         <Button Style="{StaticResource Botao.Barra}" Click="OnMinimizar" ToolTip="Minimizar" WindowChrome.IsHitTestVisibleInChrome="True">
@@ -521,6 +515,136 @@
                 </Border>
             </Grid>
 
+            <!-- ===================== Meu perfil (PerfilMenu.dc.html) ===================== -->
+            <Grid Grid.RowSpan="5" DataContext="{Binding Perfil}" Visibility="{Binding Converter={StaticResource Visible}}">
+                <Rectangle Fill="{StaticResource Pincel.Overlay}">
+                    <Rectangle.InputBindings>
+                        <MouseBinding MouseAction="LeftClick" Command="{Binding FecharCommand}" />
+                    </Rectangle.InputBindings>
+                </Rectangle>
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalAlignment="Center">
+                    <Border Style="{StaticResource Cartao.Dialogo}" BorderBrush="{StaticResource Pincel.Borda}" Width="{StaticResource Largura.Perfil}"
+                            Margin="{StaticResource Margem.Perfil}">
+                        <StackPanel>
+                            <!-- Cabeçalho -->
+                            <DockPanel Margin="{StaticResource Padding.CabecalhoPerfil}">
+                                <Border DockPanel.Dock="Left" Width="{StaticResource Tamanho.IconePerfil}" Height="{StaticResource Tamanho.IconePerfil}"
+                                        CornerRadius="{StaticResource Raio.Pilula}" Background="{StaticResource Pincel.PrimariaClara}" VerticalAlignment="Top"
+                                        Margin="{StaticResource Margem.IconePerfil}">
+                                    <c:Icone Geometria="{StaticResource Icone.Usuario}" Tamanho="{StaticResource Tamanho.IconePerfilDesenho}" Foreground="{StaticResource Pincel.Primaria}"
+                                             HorizontalAlignment="Center" />
+                                </Border>
+                                <Button DockPanel.Dock="Right" Style="{StaticResource Botao.FecharPerfil}" Command="{Binding FecharCommand}" ToolTip="Fechar"
+                                        VerticalAlignment="Top">
+                                    <c:Icone Geometria="{StaticResource Icone.Fechar}" Tamanho="{StaticResource Tamanho.IconeBarra}" />
+                                </Button>
+                                <StackPanel>
+                                    <TextBlock Text="Meu perfil" FontSize="{StaticResource Fonte.Tamanho.TituloSecao}" FontWeight="SemiBold" />
+                                    <TextBlock Text="{Binding Subtitulo}" Style="{StaticResource Texto.Apoio}" Margin="{StaticResource Margem.Pequena}" />
+                                    <Border Style="{StaticResource Selo.Destaque}" Padding="{StaticResource Padding.SeloPerfil}" Margin="{StaticResource Margem.SeloPerfil}">
+                                        <TextBlock Text="{Binding SeloPerfil}" />
+                                    </Border>
+                                </StackPanel>
+                            </DockPanel>
+
+                            <Border BorderBrush="{StaticResource Pincel.Borda}" BorderThickness="0,1,0,0" Padding="{StaticResource Padding.CorpoPerfil}">
+                                <StackPanel>
+                                    <!-- Foto de perfil -->
+                                    <DockPanel>
+                                        <Grid DockPanel.Dock="Left" Width="{StaticResource Tamanho.FotoPerfil}" Height="{StaticResource Tamanho.FotoPerfil}"
+                                              Margin="{StaticResource Margem.FotoPerfil}" VerticalAlignment="Top">
+                                            <Ellipse Fill="{StaticResource Pincel.PrimariaClara}" />
+                                            <c:Icone Geometria="{StaticResource Icone.Usuario}" Tamanho="{StaticResource Tamanho.FotoPerfilDesenho}" Foreground="{StaticResource Pincel.Primaria}"
+                                                     HorizontalAlignment="Center" Visibility="{Binding TemFoto, Converter={StaticResource Visible}, ConverterParameter=invert}" />
+                                            <Ellipse Visibility="{Binding TemFoto, Converter={StaticResource Visible}}">
+                                                <Ellipse.Fill>
+                                                    <ImageBrush ImageSource="{Binding Foto, Converter={StaticResource Imagem}}" Stretch="UniformToFill" />
+                                                </Ellipse.Fill>
+                                            </Ellipse>
+                                        </Grid>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="Foto de perfil" FontSize="{StaticResource Fonte.Tamanho.Apoio}" FontWeight="SemiBold" />
+                                            <StackPanel Orientation="Horizontal" Margin="{StaticResource Margem.Dica}">
+                                                <Button Style="{StaticResource Botao.Foto}" Command="{Binding EnviarFotoCommand}" Margin="{StaticResource Margem.EntreBotoes}">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <c:Icone Geometria="{StaticResource Icone.EnviarFoto}" Tamanho="{StaticResource Tamanho.IconeBotao}" Margin="{StaticResource Margem.IconeTexto}" />
+                                                        <TextBlock Text="Enviar foto" VerticalAlignment="Center" />
+                                                    </StackPanel>
+                                                </Button>
+                                                <Button Style="{StaticResource Botao.Foto}" Content="Remover" Foreground="{StaticResource Pincel.Perigo}"
+                                                        Command="{Binding RemoverFotoCommand}" IsEnabled="{Binding TemFoto}" />
+                                            </StackPanel>
+                                            <TextBlock Text="PNG, JPG ou WEBP, até 2 MB." Style="{StaticResource Texto.Dica}" />
+                                            <TextBlock Text="{Binding ErroFoto}" Style="{StaticResource Texto.Erro}" />
+                                        </StackPanel>
+                                    </DockPanel>
+
+                                    <!-- Dados pessoais -->
+                                    <Border BorderBrush="{StaticResource Pincel.Borda}" BorderThickness="0,1,0,0" Padding="{StaticResource Padding.SecaoPerfil}"
+                                            Margin="{StaticResource Margem.SecaoPerfil}">
+                                        <StackPanel>
+                                            <c:TextoEspacado Texto="Dados pessoais" Style="{StaticResource Texto.SecaoPerfil}" />
+                                            <TextBlock Text="Nome" Style="{StaticResource Texto.Rotulo}" />
+                                            <TextBox Style="{StaticResource Campo.Perfil}" Text="{Binding Nome, UpdateSourceTrigger=PropertyChanged}" />
+                                            <TextBlock Text="Setor e perfil de acesso" Style="{StaticResource Texto.Rotulo}" />
+                                            <TextBox Style="{StaticResource Campo.Perfil}" Text="{Binding SetorEPerfil, Mode=OneWay}" IsEnabled="False" />
+                                            <TextBlock Text="Definido pela TI. Peça a alteração se precisar de outro acesso." Style="{StaticResource Texto.Dica}" />
+                                        </StackPanel>
+                                    </Border>
+
+                                    <!-- Alterar senha -->
+                                    <Border BorderBrush="{StaticResource Pincel.Borda}" BorderThickness="0,1,0,0" Padding="{StaticResource Padding.SecaoPerfil}"
+                                            Margin="{StaticResource Margem.SecaoPerfil}">
+                                        <StackPanel>
+                                            <c:TextoEspacado Texto="Alterar senha" Style="{StaticResource Texto.SecaoPerfil}" />
+                                            <TextBlock Text="Senha atual" Style="{StaticResource Texto.Rotulo}" />
+                                            <PasswordBox Style="{StaticResource Senha.Perfil}" c:Senha.Valor="{Binding SenhaAtual}" />
+                                            <TextBlock Text="{Binding ErroSenhaAtual}" Style="{StaticResource Texto.Erro}" />
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel Grid.Column="0">
+                                                    <TextBlock Text="Nova senha" Style="{StaticResource Texto.Rotulo}" />
+                                                    <PasswordBox Style="{StaticResource Senha.Perfil}" c:Senha.Valor="{Binding NovaSenha}" />
+                                                    <TextBlock Text="{Binding ErroNovaSenha}" Style="{StaticResource Texto.Erro}" />
+                                                </StackPanel>
+                                                <StackPanel Grid.Column="1" Margin="{StaticResource Margem.ColunaDireita}">
+                                                    <TextBlock Text="Confirmar nova senha" Style="{StaticResource Texto.Rotulo}" />
+                                                    <PasswordBox Style="{StaticResource Senha.Perfil}" c:Senha.Valor="{Binding ConfirmacaoSenha}" />
+                                                    <TextBlock Text="{Binding ErroConfirmacao}" Style="{StaticResource Texto.Erro}" />
+                                                </StackPanel>
+                                            </Grid>
+                                            <TextBlock Text="Deixe os campos de senha em branco para manter a senha atual." Style="{StaticResource Texto.Dica}" />
+                                        </StackPanel>
+                                    </Border>
+                                    <TextBlock Text="{Binding Erro}" Style="{StaticResource Texto.Erro}" />
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Rodapé -->
+                            <Border Padding="{StaticResource Padding.RodapePerfil}" Background="{StaticResource Pincel.SuperficieSuave}"
+                                    BorderBrush="{StaticResource Pincel.Borda}" BorderThickness="0,1,0,0" CornerRadius="{StaticResource Raio.CartaoInferior}">
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Left" Style="{StaticResource Botao.TextoSair}" Command="{Binding SairCommand}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <c:Icone Geometria="{StaticResource Icone.Sair}" Margin="{StaticResource Margem.IconeTexto}" />
+                                            <TextBlock Text="Sair da conta" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                        <Button Content="Cancelar" Command="{Binding FecharCommand}" Height="{StaticResource Altura.CampoPerfil}"
+                                                Margin="{StaticResource Margem.EntreBotoes}" />
+                                        <Button Style="{StaticResource Botao.Primario}" Content="Salvar alterações" Command="{Binding SalvarCommand}"
+                                                Height="{StaticResource Altura.CampoPerfil}" IsDefault="True" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+                </ScrollViewer>
+            </Grid>
             <!-- ===================== Confirmação (fechar aba com alterações) ===================== -->
             <Grid Grid.RowSpan="5" DataContext="{Binding Confirmacao}" Visibility="{Binding Converter={StaticResource Visible}}">
                 <Rectangle Fill="{StaticResource Pincel.Overlay}">

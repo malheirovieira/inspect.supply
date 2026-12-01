@@ -269,11 +269,36 @@ public sealed class ApiClient
         return await ReadResultAsync(response);
     }
 
-    public async Task<string?> ChangePasswordAsync(string newPassword)
+    // currentPassword: obrigatória fora do primeiro acesso (troca pelo Meu perfil).
+    public async Task<string?> ChangePasswordAsync(string newPassword, string? currentPassword = null)
     {
-        var result = await PostAsync("/auth/password", new ChangePasswordRequest(newPassword));
+        var result = await PostAsync("/auth/password", new ChangePasswordRequest(newPassword, currentPassword));
         if (!result.Ok) return result.Message;
         await LoadMeAsync();
         return null;
+    }
+
+    // Meu perfil: nome de exibição e foto (nova ou removida). Recarrega o /me ao salvar.
+    public async Task<ProfileResult> SaveProfileAsync(string displayName, (byte[] Bytes, string FileName, string ContentType)? avatar, bool removeAvatar)
+    {
+        using var response = await SendAsync(() =>
+        {
+            var form = new MultipartFormDataContent { { new StringContent(displayName), "displayName" } };
+            if (avatar is { } f)
+            {
+                var content = new ByteArrayContent(f.Bytes);
+                content.Headers.ContentType = new MediaTypeHeaderValue(f.ContentType);
+                form.Add(content, "avatar", f.FileName);
+            }
+            else if (removeAvatar)
+            {
+                form.Add(new StringContent("1"), "removeAvatar");
+            }
+            return new HttpRequestMessage(HttpMethod.Post, "/me/perfil") { Content = form };
+        });
+        if (!response.IsSuccessStatusCode) return new ProfileResult(false, "Não foi possível salvar. Tente novamente.", "", null);
+        var result = await response.Content.ReadFromJsonAsync<ProfileResult>(Json) ?? new ProfileResult(false, "Resposta inválida do servidor.", "", null);
+        if (result.Ok) await LoadMeAsync();
+        return result;
     }
 }

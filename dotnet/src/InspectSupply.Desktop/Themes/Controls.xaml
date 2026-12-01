@@ -568,6 +568,75 @@
         <Setter Property="HorizontalAlignment" Value="Center" />
         <Setter Property="TextElement.Foreground" Value="{StaticResource Pincel.TextoSecundario}" />
     </Style>
+    <!-- ===================== Meu perfil ===================== -->
+    <Style x:Key="Texto.SecaoPerfil" TargetType="c:TextoEspacado">
+        <Setter Property="FontSize" Value="{StaticResource Fonte.Tamanho.Etiqueta}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Espacamento" Value="50" />
+        <Setter Property="Maiusculas" Value="True" />
+        <Setter Property="Foreground" Value="{StaticResource Pincel.TextoTerciario}" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+    </Style>
+    <Style x:Key="Texto.Rotulo" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{StaticResource Fonte.Tamanho.Apoio}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{StaticResource Pincel.Texto}" />
+        <Setter Property="Margin" Value="{StaticResource Margem.RotuloCampo}" />
+    </Style>
+    <Style x:Key="Texto.Dica" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{StaticResource Fonte.Tamanho.Pequeno}" />
+        <Setter Property="Foreground" Value="{StaticResource Pincel.TextoTerciario}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="Margin" Value="{StaticResource Margem.Dica}" />
+    </Style>
+    <!-- Erro de campo: some quando vazio. -->
+    <Style x:Key="Texto.Erro" TargetType="TextBlock" BasedOn="{StaticResource Texto.Dica}">
+        <Setter Property="Foreground" Value="{StaticResource Pincel.Perigo}" />
+        <Style.Triggers>
+            <Trigger Property="Text" Value="">
+                <Setter Property="Visibility" Value="Collapsed" />
+            </Trigger>
+            <Trigger Property="Text" Value="{x:Null}">
+                <Setter Property="Visibility" Value="Collapsed" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="Campo.Perfil" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+        <Setter Property="MinHeight" Value="{StaticResource Altura.CampoPerfil}" />
+        <Setter Property="Padding" Value="{StaticResource Padding.CampoPerfil}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Pincel.Borda}" />
+    </Style>
+    <Style x:Key="Senha.Perfil" TargetType="PasswordBox" BasedOn="{StaticResource {x:Type PasswordBox}}">
+        <Setter Property="MinHeight" Value="{StaticResource Altura.CampoPerfil}" />
+        <Setter Property="Padding" Value="{StaticResource Padding.CampoPerfil}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Pincel.Borda}" />
+    </Style>
+    <Style x:Key="Botao.Foto" TargetType="Button" BasedOn="{StaticResource Botao.Secundario}">
+        <Setter Property="Height" Value="{StaticResource Altura.BotaoFoto}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Pincel.Borda}" />
+        <Setter Property="FontWeight" Value="Normal" />
+    </Style>
+    <Style x:Key="Botao.FecharPerfil" TargetType="Button" BasedOn="{StaticResource Botao.Base}">
+        <Setter Property="Width" Value="{StaticResource Tamanho.FecharPerfil}" />
+        <Setter Property="Height" Value="{StaticResource Tamanho.FecharPerfil}" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Background" Value="{StaticResource Pincel.Hover}" />
+        <Setter Property="Foreground" Value="{StaticResource Pincel.TextoSecundario}" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Foreground" Value="{StaticResource Pincel.Texto}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="Botao.TextoSair" TargetType="Button" BasedOn="{StaticResource Botao.Base}">
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Foreground" Value="{StaticResource Pincel.TextoSecundario}" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Foreground" Value="{StaticResource Pincel.Texto}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
     <!-- Aviso escuro no canto inferior direito. -->
     <Style x:Key="Aviso.Escuro" TargetType="Border">
         <Setter Property="Background" Value="{StaticResource Pincel.Notificacao}" />
@@ -672,9 +741,12 @@
                     <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}" SnapsToDevicePixels="True"
                             CornerRadius="{Binding (c:Ui.Raio), RelativeSource={RelativeSource TemplatedParent}}">
-                        <Grid Margin="{TemplateBinding Padding}">
+                        <!-- O TextBox já aplica o Padding dentro do PART_ContentHost; o placeholder
+                             usa o mesmo Padding (+2 do recuo interno do texto) para alinhar. -->
+                        <Grid>
                             <TextBlock x:Name="Placeholder" Text="{TemplateBinding c:Ui.Placeholder}" Style="{StaticResource Texto.Placeholder}"
                                        FontSize="{TemplateBinding FontSize}" Visibility="Collapsed" IsHitTestVisible="False"
+                                       Margin="{TemplateBinding Padding}" Padding="2,0,0,0"
                                        VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
                             <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
                         </Grid>
@@ -736,7 +808,7 @@
                     <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}" SnapsToDevicePixels="True"
                             CornerRadius="{Binding (c:Ui.Raio), RelativeSource={RelativeSource TemplatedParent}}">
-                        <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                        <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">

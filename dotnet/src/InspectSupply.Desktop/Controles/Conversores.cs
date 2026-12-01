@@ -13,6 +13,34 @@ public sealed class RecursoConverter : IValueConverter
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => DependencyProperty.UnsetValue;
 }
 
+// Foto: URL (string) ou bytes (byte[]) -> imagem. Falha de carga vira "sem foto".
+public sealed class ImagemConverter : IValueConverter
+{
+    public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+    {
+        try
+        {
+            var imagem = new System.Windows.Media.Imaging.BitmapImage();
+            imagem.BeginInit();
+            imagem.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+            switch (value)
+            {
+                case byte[] bytes: imagem.StreamSource = new System.IO.MemoryStream(bytes); break;
+                case string url when Uri.TryCreate(url, UriKind.Absolute, out var uri): imagem.UriSource = uri; break;
+                default: return null;
+            }
+            imagem.EndInit();
+            return imagem;
+        }
+        catch (Exception ex) when (ex is NotSupportedException or System.IO.IOException or ArgumentException or InvalidOperationException)
+        {
+            return null;
+        }
+    }
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => DependencyProperty.UnsetValue;
+}
+
 public sealed class InverterBoolConverter : IValueConverter
 {
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) => value is not true;

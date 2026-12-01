@@ -44,6 +44,22 @@ public sealed class SupabaseAuth(HttpClient http, SupplySettings settings)
         using var response = await http.SendAsync(Request(HttpMethod.Post, "/logout", bearer: accessToken), ct);
     }
 
+    // Encerra SÓ a sessão deste token (o /logout padrão encerra todas as da pessoa).
+    public async Task SignOutLocalAsync(string accessToken, CancellationToken ct)
+    {
+        try { using var response = await http.SendAsync(Request(HttpMethod.Post, "/logout?scope=local", bearer: accessToken), ct); }
+        catch (HttpRequestException) { }
+    }
+
+    // Confere a senha atual com um login de teste e encerra só essa sessão de teste.
+    public async Task<bool> CheckPasswordAsync(string email, string password, CancellationToken ct)
+    {
+        var token = await SignInAsync(email, password, ct);
+        if (token is null) return false;
+        await SignOutLocalAsync(token.AccessToken, ct);
+        return true;
+    }
+
     // Link de recuperação por e-mail (o Supabase envia). Sempre "ok" para não revelar contas.
     public async Task RecoverAsync(string email, CancellationToken ct)
     {
