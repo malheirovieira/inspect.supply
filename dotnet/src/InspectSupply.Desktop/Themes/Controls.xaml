@@ -1453,7 +1453,7 @@
     </Style>
     <!-- Fundo da faixa de ícones (fixa ou flutuante). -->
     <Style x:Key="Faixa.Fundo" TargetType="Border">
-        <Setter Property="Height" Value="{StaticResource Altura.Faixa}" />
+        <Setter Property="MinHeight" Value="{StaticResource Altura.Faixa}" />
         <Setter Property="Padding" Value="{StaticResource Padding.Faixa}" />
         <Setter Property="Background" Value="{StaticResource Pincel.SuperficieSuave}" />
         <Setter Property="BorderBrush" Value="{StaticResource Pincel.Borda}" />

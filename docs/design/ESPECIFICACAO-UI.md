@@ -100,9 +100,11 @@ As barras foram compactadas. O menu suspenso dos módulos deu lugar a uma **faix
 - Depois vêm os módulos: Compras, Estoque, Logística, Recebimento, Cadastros e Relatórios; uma divisória separa Parametrização.
   - O módulo selecionado fica como uma aba: fundo `Cor.SuperficieSuave`, contorno `Cor.Borda` e cantos 4 4 0 0, encostado na faixa.
   - Ao passar o mouse, o fundo muda para `Cor.Hover`.
-- O **^** no fim da linha e os **dois cliques** no nome de um módulo recolhem ou fixam a faixa.
-  - Com a faixa recolhida, o ícone vira ˅.
-  - Nesse modo, clicar num módulo mostra a faixa por cima do conteúdo, com sombra. Ela some ao escolher uma tela ou clicar fora.
+- **Faixa** (regra da usuária, 01/12/2026). A janela abre com a faixa recolhida, e nenhum módulo fica com cara de selecionado enquanto a faixa não aparece.
+  - **Um clique** num módulo mostra a faixa **por cima** do conteúdo, com sombra. Ela some ao escolher uma tela, ao clicar fora ou ao clicar de novo no mesmo módulo. Clicar em outro módulo troca a faixa.
+  - **Dois cliques** num módulo **fixam** a faixa aberta: ela passa a ocupar a sua linha e continua aberta ao escolher telas. Com a faixa fixa, um clique só troca o módulo, e dois cliques recolhem de novo.
+  - O **^** no fim da linha faz o mesmo que os dois cliques. Com a faixa recolhida, ele vira ˅.
+  - A faixa flutuante é uma camada dentro da janela, não um Popup, para a linha dos módulos receber o segundo clique.
 
 ### 2.3 Faixa de ícones e telas
 
@@ -159,7 +161,7 @@ As barras foram compactadas. O menu suspenso dos módulos deu lugar a uma **faix
 
 **Decisão de 01/12/2026:** no lugar das janelas internas do protótipo (`Abas.dc.html`), cada tela aberta vira uma **aba** numa linha logo abaixo da barra de módulos. Exemplo: abrir a Agenda cria uma aba, abrir um cadastro cria outra e abrir o Pedido de compra cria mais uma.
 
-### 3.1 Linha de abas (36 px, fundo `Cor.Segmentado`, borda inferior `Cor.Borda`, padding 0 6 0 8)
+### 3.1 Linha de abas (32 px, quase encostada na faixa, fundo `Cor.Segmentado`, borda inferior `Cor.Borda`, padding 0 6 0 8)
 
 **Decisão de 01/12/2026:** visual igual ao das telas do Inspect (imagem de referência enviada pela usuária).
 

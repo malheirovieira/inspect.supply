@@ -283,14 +283,14 @@
             <Border x:Name="LinhaModulos" Grid.Row="1" Background="{StaticResource Pincel.Superficie}" BorderBrush="{StaticResource Pincel.Borda}"
                     BorderThickness="0,0,0,1" Padding="{StaticResource Padding.BarraModulosCompacta}">
                 <DockPanel>
-                    <Button DockPanel.Dock="Right" Style="{StaticResource Botao.IconeTitulo}" VerticalAlignment="Center" ToolTip="{Binding DicaFaixa}"
-                            Command="{Binding AlternarFaixaCommand}">
+                    <Button DockPanel.Dock="Right" Style="{StaticResource Botao.IconeTitulo}" VerticalAlignment="Center" ToolTip="{Binding Faixa.Dica}"
+                            Command="{Binding Faixa.AlternarFixaCommand}">
                         <c:Icone Tamanho="{StaticResource Tamanho.IconeBarra}">
                             <c:Icone.Style>
                                 <Style TargetType="c:Icone" BasedOn="{StaticResource {x:Type c:Icone}}">
                                     <Setter Property="Geometria" Value="{StaticResource Icone.SetaCima}" />
                                     <Style.Triggers>
-                                        <DataTrigger Binding="{Binding FaixaFixa}" Value="False">
+                                        <DataTrigger Binding="{Binding Faixa.Fixa}" Value="False">
                                             <Setter Property="Geometria" Value="{StaticResource Icone.SetaBaixo}" />
                                         </DataTrigger>
                                     </Style.Triggers>
@@ -328,9 +328,9 @@
                                         <Border Style="{StaticResource Aba.ModuloFaixa}" c:Ui.Ativo="{Binding Selecionado}" ToolTip="{Binding Descricao}">
                                             <Border.InputBindings>
                                                 <MouseBinding MouseAction="LeftClick" CommandParameter="{Binding}"
-                                                              Command="{Binding DataContext.SelecionarModuloCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
+                                                              Command="{Binding DataContext.Faixa.SelecionarCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
                                                 <MouseBinding MouseAction="LeftDoubleClick" CommandParameter="{Binding}"
-                                                              Command="{Binding DataContext.AlternarFaixaCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
+                                                              Command="{Binding DataContext.Faixa.AlternarFixaCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
                                             </Border.InputBindings>
                                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                                 <c:Icone Geometria="{Binding Icone, Converter={StaticResource Recurso}}" Tamanho="{StaticResource Tamanho.IconeModulo}"
@@ -348,15 +348,10 @@
 
             <!-- ===================== Faixa de ícones ===================== -->
             <!-- Fixa: ocupa a linha. Recolhida: aparece por cima do conteúdo ao clicar num módulo. -->
-            <Border Grid.Row="2" Style="{StaticResource Faixa.Fundo}" Visibility="{Binding FaixaFixa, Converter={StaticResource Visible}}">
-                <ContentControl Content="{Binding ModuloSelecionado}" ContentTemplate="{StaticResource Faixa}" Focusable="False" />
+            <Border Grid.Row="2" Style="{StaticResource Faixa.Fundo}" Visibility="{Binding Faixa.Fixa, Converter={StaticResource Visible}}"
+                    Effect="{StaticResource Sombra.Faixa}" Panel.ZIndex="1">
+                <ContentControl Content="{Binding Faixa.Modulo}" ContentTemplate="{StaticResource Faixa}" Focusable="False" />
             </Border>
-            <Popup Grid.Row="2" PlacementTarget="{Binding ElementName=LinhaModulos}" Placement="Bottom" StaysOpen="False" AllowsTransparency="True"
-                   PopupAnimation="Fade" IsOpen="{Binding FaixaFlutuante, Mode=TwoWay}">
-                <Border Style="{StaticResource Faixa.Fundo}" Width="{Binding ActualWidth, ElementName=LinhaModulos}" Effect="{StaticResource Sombra.Menu}">
-                    <ContentControl Content="{Binding ModuloSelecionado}" ContentTemplate="{StaticResource Faixa}" Focusable="False" />
-                </Border>
-            </Popup>
 
             <!-- ===================== Linha de abas + barra de caminho ===================== -->
             <StackPanel Grid.Row="3" Visibility="{Binding Abas.TemAbas, Converter={StaticResource Visible}}">
@@ -595,6 +590,21 @@
                     <TextBlock Grid.Column="1" Text="{Binding Versao}" Style="{StaticResource Texto.Rodape}" />
                 </Grid>
             </Border>
+
+            <!-- ===================== Faixa flutuante (um clique num módulo) ===================== -->
+            <!-- Camada dentro da janela (não Popup), para a linha dos módulos continuar recebendo o
+                 segundo clique: dois cliques fixam a faixa. Clicar fora fecha. -->
+            <Grid Grid.Row="2" Grid.RowSpan="4" Visibility="{Binding Faixa.Flutuante, Converter={StaticResource Visible}}">
+                <Rectangle Fill="Transparent">
+                    <Rectangle.InputBindings>
+                        <MouseBinding MouseAction="LeftClick" Command="{Binding Faixa.FecharCommand}" />
+                        <MouseBinding MouseAction="RightClick" Command="{Binding Faixa.FecharCommand}" />
+                    </Rectangle.InputBindings>
+                </Rectangle>
+                <Border Style="{StaticResource Faixa.Fundo}" VerticalAlignment="Top" Effect="{StaticResource Sombra.Menu}">
+                    <ContentControl Content="{Binding Faixa.Modulo}" ContentTemplate="{StaticResource Faixa}" Focusable="False" />
+                </Border>
+            </Grid>
 
             <!-- ===================== Pesquisa global (Ctrl+K) ===================== -->
             <!-- Camada escura sobre a janela inteira, inclusive as barras; o cartão cai em cima da barra de pesquisa. -->

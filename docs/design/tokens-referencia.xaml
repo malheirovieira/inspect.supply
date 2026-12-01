@@ -238,7 +238,7 @@
   <Thickness x:Key="Espessura.ContornoJanela">1</Thickness>        <!-- contorno da janela principal e do login quando não maximizadas -->
 
   <!-- ============ Abas (decisão de 01/12/2026: abas no lugar das janelas internas) ============ -->
-  <sys:Double x:Key="Altura.LinhaAbas">36</sys:Double>
+  <sys:Double x:Key="Altura.LinhaAbas">32</sys:Double>     <!-- abas quase encostadas na faixa (pedido de 01/12/2026) -->
   <sys:Double x:Key="Altura.Aba">30</sys:Double>
   <sys:Double x:Key="Largura.MaxTituloAba">180</sys:Double>
   <sys:Double x:Key="Largura.ListaAbas">300</sys:Double>
@@ -414,4 +414,6 @@
   <Thickness x:Key="Margem.ItemDica">0,0,0,6</Thickness>
   <Thickness x:Key="Margem.Marcador">0,0,6,0</Thickness>
   <Thickness x:Key="Padding.TeclaLateral">5,0</Thickness>
+  <!-- Sombra bem leve embaixo da faixa de ícones aberta (pedido de 01/12/2026). -->
+  <DropShadowEffect x:Key="Sombra.Faixa" Color="{StaticResource Cor.Sombra}" BlurRadius="6" ShadowDepth="1.5" Direction="270" Opacity="0.08" />
 </ResourceDictionary>

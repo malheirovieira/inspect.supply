@@ -39,8 +39,7 @@ public sealed partial class ShellViewModel : ObservableObject
             _ => true,
         };
         Modulos = CatalogoTelas.Modulos.Select(m => new ModuloMenuViewModel(m, Permitida, AbrirTela)).ToList();
-        _moduloSelecionado = Modulos[0];
-        Modulos[0].Selecionado = true;
+        Faixa = new FaixaViewModel(Modulos);
         Pesquisa = CriarPesquisa();
 
         // Ações rápidas: telas de uso diário e as recentes (reabrem pelo id da aba).
@@ -103,43 +102,7 @@ public sealed partial class ShellViewModel : ObservableObject
 
     // ---- Faixa de ícones (estilo TOTVS RM) ----
 
-    // Módulo cuja faixa está à vista.
-    [ObservableProperty]
-    private ModuloMenuViewModel _moduloSelecionado;
-
-    // Fixa: a faixa fica sempre aberta. Recolhida: o clique num módulo mostra a faixa por
-    // cima do conteúdo (flutuante) até escolher uma tela ou clicar fora.
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(DicaFaixa))]
-    private bool _faixaFixa = true;
-
-    [ObservableProperty]
-    private bool _faixaFlutuante;
-
-    public string DicaFaixa => FaixaFixa ? "Recolher a faixa de ícones" : "Fixar a faixa de ícones";
-
-    partial void OnModuloSelecionadoChanged(ModuloMenuViewModel? oldValue, ModuloMenuViewModel newValue)
-    {
-        if (oldValue is not null) oldValue.Selecionado = false;
-        newValue.Selecionado = true;
-    }
-
-    [RelayCommand]
-    private void SelecionarModulo(ModuloMenuViewModel? modulo)
-    {
-        if (modulo is null) return;
-        if (!FaixaFixa) FaixaFlutuante = !(FaixaFlutuante && ReferenceEquals(modulo, ModuloSelecionado));
-        ModuloSelecionado = modulo;
-    }
-
-    // Botão ^ e dois cliques no nome de um módulo: recolhe ou fixa a faixa.
-    [RelayCommand]
-    private void AlternarFaixa(ModuloMenuViewModel? modulo)
-    {
-        if (modulo is not null) ModuloSelecionado = modulo;
-        FaixaFixa = !FaixaFixa;
-        FaixaFlutuante = false;
-    }
+    public FaixaViewModel Faixa { get; }
 
     // Telas do catálogo (mais Início e Agenda) e as requisições da API.
     private PesquisaViewModel CriarPesquisa()
@@ -225,7 +188,7 @@ public sealed partial class ShellViewModel : ObservableObject
     public bool SemAvisos => Avisos.Count == 0;
 
     // Ao escolher uma tela (ou abrir a pesquisa/perfil), a faixa flutuante se recolhe.
-    private void FecharMenus() => FaixaFlutuante = false;
+    private void FecharMenus() => Faixa.Fechar();
 
     // ---- Navegação ----
 
