@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls.Primitives;
+using System.Windows.Input;
 using InspectSupply.Desktop.ViewModels;
 
 namespace InspectSupply.Desktop.Views.Shell;
@@ -52,6 +53,16 @@ public partial class MainWindow : Window, IAbreRequisicao
     }
 
     private void OnMinimizar(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
+
+    // Ao abrir a pesquisa, o cursor vai direto para o campo.
+    private void OnPesquisaVisivel(object sender, DependencyPropertyChangedEventArgs e)
+    {
+        if (e.NewValue is true)
+            Dispatcher.BeginInvoke(() => { CampoPesquisa.Focus(); Keyboard.Focus(CampoPesquisa); }, System.Windows.Threading.DispatcherPriority.Input);
+    }
+
+    private void OnMaximizar(object sender, RoutedEventArgs e) =>
+        WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
 
     private void OnFechar(object sender, RoutedEventArgs e) => Close();
 }

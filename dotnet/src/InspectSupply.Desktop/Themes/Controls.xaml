@@ -188,20 +188,17 @@
         <Setter Property="c:Ui.Raio" Value="{StaticResource Raio.Lista}" />
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-                <Setter Property="Background" Value="{StaticResource Pincel.HoverJanela}" />
+                <Setter Property="Foreground" Value="{StaticResource Pincel.Texto}" />
             </Trigger>
-        </Style.Triggers>
-    </Style>
-    <Style x:Key="Botao.IconeFechar" TargetType="Button" BasedOn="{StaticResource Botao.Icone}">
-        <Style.Triggers>
-            <Trigger Property="IsMouseOver" Value="True">
-                <Setter Property="Background" Value="{StaticResource Pincel.FecharHover}" />
-                <Setter Property="Foreground" Value="{StaticResource Pincel.TextoInverso}" />
+            <Trigger Property="IsPressed" Value="True">
+                <Setter Property="Foreground" Value="{StaticResource Pincel.Primaria}" />
             </Trigger>
         </Style.Triggers>
     </Style>
 
-    <!-- Minimizar/Fechar da janela principal e do login (44x44). -->
+    <!-- Minimizar, Maximizar/Restaurar e Fechar da janela principal e do login (44x44).
+         Decisão da usuária (01/12/2026): sem fundo no hover e sem vermelho no Fechar;
+         só o ícone escurece. -->
     <Style x:Key="Botao.Barra" TargetType="Button" BasedOn="{StaticResource Botao.Base}">
         <Setter Property="Width" Value="{StaticResource Tamanho.BotaoBarra}" />
         <Setter Property="Height" Value="{StaticResource Tamanho.BotaoBarra}" />
@@ -209,16 +206,10 @@
         <Setter Property="Foreground" Value="{StaticResource Pincel.TextoTerciario}" />
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-                <Setter Property="Background" Value="{StaticResource Pincel.Hover}" />
                 <Setter Property="Foreground" Value="{StaticResource Pincel.Texto}" />
             </Trigger>
-        </Style.Triggers>
-    </Style>
-    <Style x:Key="Botao.BarraFechar" TargetType="Button" BasedOn="{StaticResource Botao.Barra}">
-        <Style.Triggers>
-            <Trigger Property="IsMouseOver" Value="True">
-                <Setter Property="Background" Value="{StaticResource Pincel.FecharHover}" />
-                <Setter Property="Foreground" Value="{StaticResource Pincel.TextoInverso}" />
+            <Trigger Property="IsPressed" Value="True">
+                <Setter Property="Foreground" Value="{StaticResource Pincel.Primaria}" />
             </Trigger>
         </Style.Triggers>
     </Style>
@@ -250,10 +241,10 @@
         <Setter Property="Foreground" Value="{StaticResource Pincel.TextoSecundario}" />
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-                <Setter Property="Background" Value="{StaticResource Pincel.Hover}" />
+                <Setter Property="Foreground" Value="{StaticResource Pincel.Texto}" />
             </Trigger>
             <Trigger Property="IsChecked" Value="True">
-                <Setter Property="Background" Value="{StaticResource Pincel.Segmentado}" />
+                <Setter Property="Foreground" Value="{StaticResource Pincel.Primaria}" />
             </Trigger>
         </Style.Triggers>
     </Style>
@@ -331,6 +322,71 @@
                 <Setter Property="BorderBrush" Value="{StaticResource Pincel.BordaForte}" />
             </Trigger>
         </Style.Triggers>
+    </Style>
+
+    <!-- ===================== Pesquisa global (Ctrl+K) ===================== -->
+    <Style x:Key="Cartao.Pesquisa" TargetType="Border">
+        <Setter Property="Width" Value="{StaticResource Largura.Pesquisa}" />
+        <Setter Property="Background" Value="{StaticResource Pincel.Superficie}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Pincel.BordaCampo}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{StaticResource Raio.Lista}" />
+        <Setter Property="Effect" Value="{StaticResource Sombra.Pesquisa}" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+        <Setter Property="Margin" Value="{StaticResource Margem.CartaoPesquisa}" />
+    </Style>
+    <Style x:Key="Campo.Pesquisa" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="MinHeight" Value="0" />
+        <Style.Triggers>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter Property="BorderThickness" Value="0" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="Texto.GrupoPesquisa" TargetType="c:TextoEspacado">
+        <Setter Property="FontSize" Value="{StaticResource Fonte.Tamanho.Mini}" />
+        <Setter Property="Espacamento" Value="{StaticResource Espacamento.Grupo}" />
+        <Setter Property="Maiusculas" Value="True" />
+        <Setter Property="Foreground" Value="{StaticResource Pincel.TextoApoio}" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="Margin" Value="{StaticResource Padding.GrupoPesquisa}" />
+    </Style>
+    <Style x:Key="Texto.GrupoBuscando" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{StaticResource Fonte.Tamanho.Pequeno}" />
+        <Setter Property="Foreground" Value="{StaticResource Pincel.Placeholder}" />
+        <Setter Property="Margin" Value="{StaticResource Padding.GrupoPesquisa}" />
+    </Style>
+    <Style x:Key="Botao.ResultadoPesquisa" TargetType="Button" BasedOn="{StaticResource Botao.Base}">
+        <Setter Property="Height" Value="{StaticResource Altura.ItemPesquisa}" />
+        <Setter Property="Padding" Value="{StaticResource Padding.ItemPesquisa}" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="Foreground" Value="{StaticResource Pincel.TextoSecundario}" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="c:Ui.Raio" Value="{StaticResource Raio.Lista}" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{StaticResource Pincel.Hover}" />
+            </Trigger>
+            <Trigger Property="c:Ui.Ativo" Value="True">
+                <Setter Property="Background" Value="{StaticResource Pincel.Hover}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="Tecla.Pequena" TargetType="Border">
+        <Setter Property="CornerRadius" Value="{StaticResource Raio.Lista}" />
+        <Setter Property="Background" Value="{StaticResource Pincel.Superficie}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="TextElement.Foreground" Value="{StaticResource Pincel.TextoSecundario}" />
+        <Setter Property="Padding" Value="{StaticResource Padding.TeclaPequena}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Pincel.BordaForte}" />
+        <Setter Property="MinWidth" Value="18" />
+        <Setter Property="Margin" Value="{StaticResource Margem.Tecla}" />
+        <Setter Property="TextElement.FontSize" Value="{StaticResource Fonte.Tamanho.Mini}" />
     </Style>
 
     <!-- ===================== Selo, tecla e divisória ===================== -->

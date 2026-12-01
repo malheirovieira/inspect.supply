@@ -6,6 +6,7 @@
         xmlns:v="clr-namespace:InspectSupply.Desktop.Views"
         Title="SUPPLY" Style="{StaticResource Estilo.Janela}"
         MinWidth="{StaticResource Janela.LarguraMinimaPrincipal}" MinHeight="{StaticResource Janela.AlturaMinimaPrincipal}"
+        Width="{StaticResource Janela.LarguraInicial}" Height="{StaticResource Janela.AlturaInicial}"
         WindowStartupLocation="CenterScreen" WindowState="Maximized"
         Icon="pack://application:,,,/InspectSupply;component/Assets/logo-s.png">
 
@@ -17,6 +18,7 @@
 
     <Window.InputBindings>
         <KeyBinding Key="K" Modifiers="Control" Command="{Binding AbrirPesquisaCommand}" />
+        <KeyBinding Key="Escape" Command="{Binding Pesquisa.FecharCommand}" />
     </Window.InputBindings>
 
     <Window.Resources>
@@ -113,7 +115,29 @@
                         <Button Style="{StaticResource Botao.Barra}" Click="OnMinimizar" ToolTip="Minimizar" WindowChrome.IsHitTestVisibleInChrome="True">
                             <c:Icone Geometria="{StaticResource Icone.Minimizar}" Tamanho="{StaticResource Tamanho.IconeBarra}" />
                         </Button>
-                        <Button Style="{StaticResource Botao.BarraFechar}" Click="OnFechar" ToolTip="Fechar" WindowChrome.IsHitTestVisibleInChrome="True">
+                        <Button Click="OnMaximizar" WindowChrome.IsHitTestVisibleInChrome="True">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource Botao.Barra}">
+                                    <Setter Property="ToolTip" Value="Maximizar" />
+                                    <Setter Property="Content">
+                                        <Setter.Value>
+                                            <c:Icone Geometria="{StaticResource Icone.Maximizar}" Tamanho="{StaticResource Tamanho.IconeBarra}" />
+                                        </Setter.Value>
+                                    </Setter>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding WindowState, RelativeSource={RelativeSource AncestorType=Window}}" Value="Maximized">
+                                            <Setter Property="ToolTip" Value="Restaurar" />
+                                            <Setter Property="Content">
+                                                <Setter.Value>
+                                                    <c:Icone Geometria="{StaticResource Icone.Restaurar}" Tamanho="{StaticResource Tamanho.IconeBarra}" />
+                                                </Setter.Value>
+                                            </Setter>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+                        <Button Style="{StaticResource Botao.Barra}" Click="OnFechar" ToolTip="Fechar" WindowChrome.IsHitTestVisibleInChrome="True">
                             <c:Icone Geometria="{StaticResource Icone.Fechar}" Tamanho="{StaticResource Tamanho.IconeBarra}" />
                         </Button>
                     </StackPanel>
@@ -310,6 +334,96 @@
                     <TextBlock Grid.Column="1" Text="{Binding Versao}" Style="{StaticResource Texto.Rodape}" />
                 </Grid>
             </Border>
+
+            <!-- ===================== Pesquisa global (Ctrl+K) ===================== -->
+            <!-- Camada escura sobre a janela inteira, inclusive as barras; o cartão cai em cima da barra de pesquisa. -->
+            <Grid x:Name="CamadaPesquisa" Grid.RowSpan="4" DataContext="{Binding Pesquisa}"
+                  Visibility="{Binding Aberta, Converter={StaticResource Visible}}" IsVisibleChanged="OnPesquisaVisivel">
+                <Rectangle Fill="{StaticResource Pincel.Overlay}">
+                    <Rectangle.InputBindings>
+                        <MouseBinding MouseAction="LeftClick" Command="{Binding FecharCommand}" />
+                    </Rectangle.InputBindings>
+                </Rectangle>
+                <Border Style="{StaticResource Cartao.Pesquisa}">
+                    <DockPanel>
+                        <!-- Topo: lupa, campo e Esc -->
+                        <Border DockPanel.Dock="Top" Height="{StaticResource Altura.TopoPesquisa}" Padding="{StaticResource Padding.TopoPesquisa}"
+                                BorderBrush="{StaticResource Pincel.Divisoria}" BorderThickness="0,0,0,1">
+                            <DockPanel>
+                                <c:Icone DockPanel.Dock="Left" Geometria="{StaticResource Icone.Pesquisa}" Foreground="{StaticResource Pincel.TextoSecundario}"
+                                         Margin="{StaticResource Margem.IconePesquisa}" />
+                                <Border DockPanel.Dock="Right" Style="{StaticResource Tecla.Pequena}" Margin="0">
+                                    <TextBlock Text="Esc" />
+                                </Border>
+                                <TextBox x:Name="CampoPesquisa" Style="{StaticResource Campo.Pesquisa}" c:Ui.Placeholder="Pesquisar"
+                                         Text="{Binding Termo, UpdateSourceTrigger=PropertyChanged}">
+                                    <TextBox.InputBindings>
+                                        <KeyBinding Key="Down" Command="{Binding ProximoCommand}" />
+                                        <KeyBinding Key="Up" Command="{Binding AnteriorCommand}" />
+                                        <KeyBinding Key="Enter" Command="{Binding AbrirSelecionadoCommand}" />
+                                        <KeyBinding Key="Escape" Command="{Binding FecharCommand}" />
+                                    </TextBox.InputBindings>
+                                </TextBox>
+                            </DockPanel>
+                        </Border>
+
+                        <!-- Rodapé: teclas -->
+                        <Border DockPanel.Dock="Bottom" Padding="{StaticResource Padding.RodapePesquisa}" Background="{StaticResource Pincel.SuperficieSuave}"
+                                BorderBrush="{StaticResource Pincel.Divisoria}" BorderThickness="0,1,0,0" CornerRadius="{StaticResource Raio.ListaInferior}"
+                                TextElement.FontSize="{StaticResource Fonte.Tamanho.Etiqueta}" TextElement.Foreground="{StaticResource Pincel.TextoApoio}">
+                            <StackPanel Orientation="Horizontal">
+                                <Border Style="{StaticResource Tecla.Pequena}"><TextBlock Text="↑" /></Border>
+                                <Border Style="{StaticResource Tecla.Pequena}"><TextBlock Text="↓" /></Border>
+                                <TextBlock Text="navegar" VerticalAlignment="Center" Margin="{StaticResource Margem.EntreTeclas}" />
+                                <Border Style="{StaticResource Tecla.Pequena}"><TextBlock Text="Enter" /></Border>
+                                <TextBlock Text="abrir" VerticalAlignment="Center" Margin="{StaticResource Margem.EntreTeclas}" />
+                                <Border Style="{StaticResource Tecla.Pequena}"><TextBlock Text="Esc" /></Border>
+                                <TextBlock Text="fechar" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Resultados -->
+                        <ScrollViewer x:Name="Resultados" MaxHeight="{StaticResource Altura.MaxResultados}" VerticalScrollBarVisibility="Auto"
+                                      Padding="{StaticResource Padding.Resultados}">
+                            <StackPanel>
+                                <ItemsControl ItemsSource="{Binding Grupos}" Focusable="False">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="{x:Type vm:GrupoPesquisa}">
+                                            <StackPanel>
+                                                <c:TextoEspacado Texto="{Binding Titulo}" Style="{StaticResource Texto.GrupoPesquisa}" />
+                                                <ItemsControl ItemsSource="{Binding Itens}" Focusable="False">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate DataType="{x:Type vm:ResultadoPesquisa}">
+                                                            <Button Style="{StaticResource Botao.ResultadoPesquisa}" c:Ui.Ativo="{Binding Selecionado}"
+                                                                    Command="{Binding DataContext.AbrirResultadoCommand, ElementName=CamadaPesquisa}" CommandParameter="{Binding}">
+                                                                <DockPanel>
+                                                                    <c:Icone DockPanel.Dock="Left" Geometria="{Binding Icone, Converter={StaticResource Recurso}}"
+                                                                             Margin="{StaticResource Margem.IconePesquisa}" />
+                                                                    <c:Icone DockPanel.Dock="Right" Geometria="{StaticResource Icone.Enter}" Tamanho="{StaticResource Tamanho.IconeEnter}"
+                                                                             Visibility="{Binding Selecionado, Converter={StaticResource Visible}}" />
+                                                                    <TextBlock TextTrimming="CharacterEllipsis" VerticalAlignment="Center">
+                                                                        <Run Text="{Binding Nome, Mode=OneWay}" Foreground="{StaticResource Pincel.Texto}" />
+                                                                        <Run Text="·" Foreground="{StaticResource Pincel.TextoTerciario}" />
+                                                                        <Run Text="{Binding Detalhe, Mode=OneWay}" Foreground="{StaticResource Pincel.TextoTerciario}" />
+                                                                    </TextBlock>
+                                                                </DockPanel>
+                                                            </Button>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <TextBlock Text="{Binding TextoSemResultado}" Style="{StaticResource Texto.Apoio}" TextAlignment="Center"
+                                           Margin="{StaticResource Padding.SemResultado}" Visibility="{Binding SemResultado, Converter={StaticResource Visible}}" />
+                                <TextBlock Text="Buscando requisições…" Style="{StaticResource Texto.GrupoBuscando}"
+                                           Visibility="{Binding Buscando, Converter={StaticResource Visible}}" />
+                            </StackPanel>
+                        </ScrollViewer>
+                    </DockPanel>
+                </Border>
+            </Grid>
         </Grid>
     </Border>
 </Window>

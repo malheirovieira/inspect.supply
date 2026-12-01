@@ -218,4 +218,21 @@
   <sys:Double x:Key="Tamanho.IconePesquisa">15</sys:Double>
   <DoubleCollection x:Key="Traco.Tracejado">4 3</DoubleCollection>
   <sys:Double x:Key="Deslocamento.PainelVertical">-4</sys:Double>    <!-- 8 abaixo do botão, menos a margem de 12 da sombra -->
+  <sys:Double x:Key="Janela.LarguraInicial">1366</sys:Double>       <!-- tamanho ao restaurar a janela principal -->
+  <sys:Double x:Key="Janela.AlturaInicial">860</sys:Double>
+
+  <!-- ============ Pesquisa global ============ -->
+  <Thickness x:Key="Margem.CartaoPesquisa">12,9,0,0</Thickness>      <!-- sobre a barra: 9 do topo, centro deslocado como a barra -->
+  <Thickness x:Key="Padding.TopoPesquisa">16,0,12,0</Thickness>
+  <Thickness x:Key="Padding.Resultados">8,4,8,8</Thickness>
+  <Thickness x:Key="Padding.GrupoPesquisa">10,12,10,6</Thickness>
+  <Thickness x:Key="Padding.ItemPesquisa">12,0</Thickness>
+  <Thickness x:Key="Padding.SemResultado">10,28</Thickness>
+  <Thickness x:Key="Padding.RodapePesquisa">16,10</Thickness>
+  <Thickness x:Key="Padding.TeclaPequena">5,1</Thickness>
+  <Thickness x:Key="Margem.EntreTeclas">0,0,16,0</Thickness>
+  <Thickness x:Key="Margem.Tecla">0,0,6,0</Thickness>
+  <Thickness x:Key="Margem.IconePesquisa">0,0,12,0</Thickness>
+  <sys:Double x:Key="Tamanho.IconeEnter">14</sys:Double>
+  <CornerRadius x:Key="Raio.ListaInferior">0,0,8,8</CornerRadius>   <!-- rodapé de cartão com Raio.Lista -->
 </ResourceDictionary>

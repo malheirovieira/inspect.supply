@@ -38,12 +38,41 @@ public sealed partial class ShellViewModel : ObservableObject
         };
         Modulos = CatalogoTelas.Modulos.Select(m => new ModuloMenuViewModel(m, Permitida, AbrirTela)).ToList();
         foreach (var modulo in Modulos) modulo.Abriu += FecharOutrosMenus;
+        Pesquisa = CriarPesquisa();
+    }
+
+    // Telas do catálogo (mais Início e Agenda) e as requisições da API.
+    private PesquisaViewModel CriarPesquisa()
+    {
+        var inicio = PesquisaViewModel.Tela("Início", "Tela inicial", "", "Icone.Inicio", AbrirInicio);
+        var agenda = PesquisaViewModel.Tela("Agenda", "Carregamentos e descargas", CatalogoTelas.AgendaDescricao, "Icone.Agenda", AbrirAgenda);
+        var telas = new List<ResultadoPesquisa> { inicio, agenda };
+        var porNome = new Dictionary<string, ResultadoPesquisa>();
+        foreach (var item in Modulos.SelectMany(m => m.Itens))
+        {
+            var detalhe = item.Selo is { } selo ? $"{item.Modulo.Nome} · {selo.ToLowerInvariant()}" : item.Modulo.Nome;
+            var tela = PesquisaViewModel.Tela(item.Nome, detalhe, item.Descricao, item.Modulo.Icone,
+                () => { if (item.AbrirCommand.CanExecute(null)) item.AbrirCommand.Execute(null); });
+            telas.Add(tela);
+            porNome[item.Nome] = tela;
+        }
+        var sugestoes = new[] { agenda, porNome["Solicitação de compra"], porNome["Pedido de compra"], porNome["Aprovação de compras"] };
+
+        async Task<IReadOnlyList<ResultadoPesquisa>> BuscarRequisicoes(string termo, CancellationToken cancelar)
+        {
+            var linhas = await _api.GetAsync<List<RequisitionRow>>($"/requisicoes?q={Uri.EscapeDataString(termo)}") ?? [];
+            cancelar.ThrowIfCancellationRequested();
+            return linhas.Select(l => PesquisaViewModel.Requisicao(l, () => PediuRequisicao?.Invoke(l.Id))).ToList();
+        }
+
+        return new PesquisaViewModel(telas, sugestoes, BuscarRequisicoes);
     }
 
     public string BoasVindas { get; }
     public string Versao { get; }
     public string Direitos => "© 2026 Tecnologia da Informação EngeBag";
     public IReadOnlyList<ModuloMenuViewModel> Modulos { get; }
+    public PesquisaViewModel Pesquisa { get; }
     public ObservableCollection<NotificationRow> Avisos { get; } = [];
 
     // Pedidos para a View (janelas do Windows e volta ao login).
@@ -92,7 +121,7 @@ public sealed partial class ShellViewModel : ObservableObject
     // ---- Navegação ----
 
     [RelayCommand]
-    private void AbrirInicio()
+    public void AbrirInicio()
     {
         FecharMenus();
         Conteudo = null;
@@ -122,9 +151,14 @@ public sealed partial class ShellViewModel : ObservableObject
         ModuloAtivo = item.Modulo.Id;
     }
 
-    // Pesquisa global (Ctrl+K): chega na Fase 5.
+    // Pesquisa global (Ctrl+K e clique na barra).
     [RelayCommand]
-    private void AbrirPesquisa() => FecharMenus();
+    private void AbrirPesquisa()
+    {
+        FecharMenus();
+        AvisosAbertos = false;
+        Pesquisa.Abrir();
+    }
 
     // ---- Conta ----
 

@@ -109,7 +109,7 @@ Três colunas: as laterais têm a mesma largura (`*`), para a pesquisa ficar cen
 - **Direita:**
   - botão de texto "Bem-vindo de volta, ‹nome›" (14 px, altura 40, padding 0 10, `Raio.Controle`), com uma seta ▾ de 12 px e hover `Cor.Hover`; abre o "Meu perfil" (5.1);
   - divisória de 1×22 (`Cor.Borda`, margem 0 6);
-  - Minimizar e Fechar, de 44×44, com ícone de 12 px `#5B6270`. O Fechar fecha o app.
+  - **Minimizar, Maximizar/Restaurar e Fechar**, de 44×44, com ícone de 12 px `#5B6270`. O ícone de Maximizar vira Restaurar com a janela maximizada, e o Fechar fecha o app. **Decisão de 01/12/2026:** o hover não tem fundo; só o ícone escurece para `Cor.Texto`. O Fechar **não** fica vermelho.
 - Não existe avatar nem foto na barra.
 
 ### 2.2 Barra de módulos (48 px, fundo branco, borda inferior `Cor.Borda`)
@@ -214,8 +214,8 @@ Cada tela abre numa janela própria **dentro** da área de trabalho, por cima do
   - **bolinha laranja** de 8 px quando há alterações não salvas, com a dica "Alterações não salvas";
   - um espaço flexível e a divisória 1×22;
   - **Minimizar**, **Maximizar/Restaurar** e **Fechar**:
-    - 40×36 cada, `Raio.Lista`, sem borda e ícone de 12 px `#3F4654`;
-    - hover `#EEF1F5`; o Fechar tem hover `#C42B1C` com o ícone branco;
+    - 40×36 cada, sem borda e ícone de 12 px `#3F4654`;
+    - hover sem fundo: só o ícone escurece para `Cor.Texto`, inclusive no Fechar, que não fica vermelho (decisão de 01/12/2026, no lugar do `#EEF1F5`/`#C42B1C` do protótipo);
     - dicas: "Minimizar", "Maximizar" ou "Restaurar", e "Fechar (Ctrl+W)".
 - **Conteúdo:** fundo `Cor.Fundo`, com rolagem própria.
 - **Alça de redimensionar:** 18×18 no canto inferior direito, ícone de 10 px `#9AA2AF`, cursor ↘ e a dica "Arraste para redimensionar". Some quando a janela está maximizada.
@@ -266,8 +266,8 @@ Some quando o usuário abre ou ativa outra janela, ou depois de alguns segundos.
   - tecla "Esc" (11 px, borda `#D5DAE1`, `Raio.Lista`).
 - **Resultados** (altura máxima de 420, com rolagem, padding 4 8 8):
   - **título de grupo**: 11 px em maiúsculas, `CharacterSpacing` 100, `#4B5260`, padding 12 10 6;
-  - **sem texto digitado**, o grupo **SUGESTÕES** mostra Agenda, Pedido de compra, Situação de estoque e Cotação;
-  - **com texto**, os grupos são **TELAS** (até 5), **CLIENTES** (até 4) e **LOTES** (até 4); grupos vazios não aparecem;
+  - **sem texto digitado**, o grupo **SUGESTÕES** mostra Agenda, Solicitação de compra, Pedido de compra e Aprovação de compras;
+  - **com texto**, os grupos são **TELAS** (até 5, do catálogo) e **REQUISIÇÕES** (até 4, buscadas na API pelo número, produto ou solicitante a partir de 2 letras, com "Buscando requisições…" enquanto espera); grupos vazios não aparecem. **Decisão de 01/12/2026:** os grupos Clientes e Lotes do protótipo, que eram dados inventados, ficam de fora até existirem cadastros reais;
   - **item** (36 px, padding 0 12, espaço 12, `Raio.Lista`, 14 px):
     - ícone de 16 px, nome em `Cor.Texto` e " · complemento" em `#5B6270`, cortado com "…";
     - o complemento de uma tela é o módulo, mais " · em breve" se a tela estiver pendente;
@@ -276,7 +276,7 @@ Some quando o usuário abre ou ativa outra janela, ou depois de alguns segundos.
 - **Rodapé** (padding 10 16, borda superior `Cor.Divisoria`, fundo `#FAFBFC`, 12 px `#4B5260`), com as teclas em caixinhas: ↑ ↓ navegar · Enter abrir · Esc fechar.
 - **Teclas:** ↓ e ↑ circulam pela lista, Enter abre o item selecionado e Esc fecha.
 - **Busca:** ignora acentos e maiúsculas e procura no nome, no complemento e na descrição da tela.
-- **Abrir:** uma tela abre em janela, e o Início minimiza todas. Clientes e lotes são **dados de exemplo** e abrem a "Situação de estoque".
+- **Abrir:** uma tela abre em janela, o Início minimiza todas e uma requisição abre a ficha dela.
 
 ---
 

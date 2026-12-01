@@ -5,6 +5,7 @@
     <Project Path="src/InspectSupply.Domain/InspectSupply.Domain.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/InspectSupply.Desktop.Tests/InspectSupply.Desktop.Tests.csproj" />
     <Project Path="tests/InspectSupply.Domain.Tests/InspectSupply.Domain.Tests.csproj" />
   </Folder>
 </Solution>
