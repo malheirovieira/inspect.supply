@@ -51,13 +51,17 @@
         </DataTemplate>
     </Window.Resources>
 
-    <!-- Maximizada, o Windows esconde ~7px de cada lado: a raiz compensa. -->
+    <!-- Contorno discreto de 1px com a janela restaurada (pedido da usuária, 01/12/2026).
+         Maximizada, o Windows esconde ~7px de cada lado: a raiz compensa e o contorno some. -->
     <Border Background="{StaticResource Pincel.Fundo}">
         <Border.Style>
             <Style TargetType="Border">
+                <Setter Property="BorderBrush" Value="{StaticResource Pincel.BordaForte}" />
+                <Setter Property="BorderThickness" Value="{StaticResource Espessura.ContornoJanela}" />
                 <Style.Triggers>
                     <DataTrigger Binding="{Binding WindowState, RelativeSource={RelativeSource AncestorType=Window}}" Value="Maximized">
                         <Setter Property="Padding" Value="{StaticResource Margem.Maximizada}" />
+                        <Setter Property="BorderThickness" Value="0" />
                     </DataTrigger>
                 </Style.Triggers>
             </Style>
