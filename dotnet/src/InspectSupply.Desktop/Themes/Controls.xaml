@@ -411,6 +411,7 @@
                 <Setter Property="Background" Value="{StaticResource Pincel.Fundo}" />
             </Trigger>
             <DataTrigger Binding="{Binding Ativa}" Value="True">
+                <Setter Property="Width" Value="{StaticResource Largura.AbaAtiva}" />
                 <Setter Property="Background" Value="{StaticResource Pincel.Superficie}" />
                 <Setter Property="BorderBrush" Value="{StaticResource Pincel.Borda}" />
                 <Setter Property="TextElement.Foreground" Value="{StaticResource Pincel.Texto}" />
@@ -425,6 +426,20 @@
             <DataTrigger Binding="{Binding Ativa}" Value="True">
                 <Setter Property="Foreground" Value="{StaticResource Pincel.Primaria}" />
             </DataTrigger>
+        </Style.Triggers>
+    </Style>
+    <!-- Voltar e Atualizar na aba ativa (no lugar da barra de caminho): mesmo tamanho do ×,
+         sem margem à esquerda entre eles. -->
+    <Style x:Key="Botao.AcaoAba" TargetType="Button" BasedOn="{StaticResource Botao.Base}">
+        <Setter Property="Width" Value="{StaticResource Tamanho.FecharAba}" />
+        <Setter Property="Height" Value="{StaticResource Tamanho.FecharAba}" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Foreground" Value="{StaticResource Pincel.TextoTerciario}" />
+        <Setter Property="Focusable" Value="False" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Foreground" Value="{StaticResource Pincel.Texto}" />
+            </Trigger>
         </Style.Triggers>
     </Style>
     <!-- × da aba: só ícone, sem fundo no hover (o ícone escurece). -->

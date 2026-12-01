@@ -193,14 +193,14 @@ Decisão de 01/12/2026: a barra de cima é escura para separar o cabeçalho da �
 - Abas que não cabem rolam na horizontal (roda do mouse), e a ativa sempre fica à vista.
 - **À direita, só um × "Fechar todas as abas"** (28×28, só ícone, sem fundo no hover). A lista de abas foi removida a pedido da usuária (01/12/2026). Abas com alterações não salvas fazem uma única confirmação.
 
-### 3.2 Barra de caminho e conteúdo
+### 3.2 Voltar, Atualizar e conteúdo
 
-- **Barra de caminho** (40 px, fundo branco, borda inferior `Cor.Borda`, padding 0 10 0 8), visível quando há aba ativa:
-  - **Voltar** (←, 30×30): volta para a aba ativada antes, ou para o Início, pulando abas já fechadas. Fica cinza (`Cor.Desabilitado`) quando não há para onde voltar;
-  - **Atualizar** (⟳, 30×30, também **F5**): recarrega os dados da tela;
-  - campo cinza (`Cor.Fundo`, 28 px, `Raio.Controle`, 13 px) com "Módulo › **Tela**": o módulo em `Cor.TextoSecundario` e a tela em `Cor.Texto` SemiBold.
+- **Sem barra de caminho** (decisão de 01/12/2026): ela foi apagada. Na **aba ativa**, ao lado do título e antes do ×, ficam:
+  - **Voltar** (←, 20×20): volta para a aba ativada antes, ou para o Início, pulando abas já fechadas. Fica apagado quando não há para onde voltar;
+  - **Atualizar** (⟳, 20×20, também **F5**): recarrega os dados da tela.
+  - A aba ativa fica um pouco mais larga (`Largura.AbaAtiva` = 228) para caber os dois botões. O caminho "Módulo › Tela" aparece na dica da aba.
 - **Conteúdo** com fundo branco e **margem de 8 px**: a tela ocupa quase toda a área. Sem aba ativa, aparece o "SUPPLY" do Início.
-- **Decisão de 01/12/2026:** as telas **não têm título nem descrição** (o nome já está na aba e na barra de caminho). Abrem direto na filtragem. Cantos quase retos (`Raio.Tela` = 2) no cartão, nos campos e nos botões do conteúdo.
+- **Decisão de 01/12/2026:** as telas **não têm título nem descrição** (o nome já está na aba). Abrem direto na filtragem. Cantos quase retos (`Raio.Tela` = 2) no cartão, nos campos e nos botões do conteúdo.
 - **Telas de lista:**
   - cartão (borda `Cor.Borda`, `Raio.Tela`) ocupando a área, com a **barra de filtros** no topo (padding 12 16, linha embaixo): busca com lupa (380 px), "Exibir" + lista (200 px), ambos **preenchidos** (fundo `Cor.Hover`, sem contorno, 36 px); à direita, "limpar" (× com contorno, 36×36), **pesquisar** (lupa, laranja, 36×36) e, **nas telas de cadastro**, o botão de inclusão (laranja, 36 px, por exemplo "+ Nova requisição");
   - abaixo, a tabela;

@@ -279,6 +279,7 @@
 
   <!-- ============ Abas e telas no estilo do Inspect (pedido de 01/12/2026) ============ -->
   <sys:Double x:Key="Largura.Aba">180</sys:Double>
+  <sys:Double x:Key="Largura.AbaAtiva">228</sys:Double>     <!-- a aba ativa leva Voltar e Atualizar ao lado do título (pedido de 01/12/2026) -->
   <sys:Double x:Key="Tamanho.BotaoLinhaAbas">28</sys:Double>
   <sys:Double x:Key="Altura.BarraCaminho">40</sys:Double>
   <sys:Double x:Key="Altura.CampoCaminho">28</sys:Double>

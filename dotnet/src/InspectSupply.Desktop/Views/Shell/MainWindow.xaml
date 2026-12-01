@@ -506,6 +506,19 @@
                                                         Command="{Binding DataContext.FecharAbaCommand, RelativeSource={RelativeSource AncestorType=Window}}">
                                                     <c:Icone Geometria="{StaticResource Icone.Fechar}" Tamanho="{StaticResource Tamanho.IconeFecharAba}" />
                                                 </Button>
+                                                <!-- Aba ativa: Voltar e Atualizar ao lado do título (no lugar da barra de caminho). -->
+                                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="{StaticResource Margem.FecharAba}"
+                                                            Visibility="{Binding Ativa, Converter={StaticResource Visible}}">
+                                                    <Button Style="{StaticResource Botao.AcaoAba}" ToolTip="Voltar"
+                                                            Command="{Binding DataContext.VoltarCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                            IsEnabled="{Binding DataContext.Abas.PodeVoltar, RelativeSource={RelativeSource AncestorType=Window}}">
+                                                        <c:Icone Geometria="{StaticResource Icone.Voltar}" Tamanho="{StaticResource Tamanho.IconeAba}" />
+                                                    </Button>
+                                                    <Button Style="{StaticResource Botao.AcaoAba}" ToolTip="Atualizar (F5)"
+                                                            Command="{Binding DataContext.AtualizarCommand, RelativeSource={RelativeSource AncestorType=Window}}">
+                                                        <c:Icone Geometria="{StaticResource Icone.Atualizar}" Tamanho="{StaticResource Tamanho.IconeAba}" />
+                                                    </Button>
+                                                </StackPanel>
                                                 <Ellipse DockPanel.Dock="Right" Width="{StaticResource Tamanho.BolinhaAba}" Height="{StaticResource Tamanho.BolinhaAba}"
                                                          Fill="{StaticResource Pincel.Primaria}" Margin="{StaticResource Margem.BolinhaAba}" VerticalAlignment="Center"
                                                          ToolTip="Alterações não salvas" Visibility="{Binding Alterada, Converter={StaticResource Visible}}" />
@@ -520,28 +533,6 @@
                     </DockPanel>
                 </Border>
 
-                <!-- Barra de caminho: ← ⟳ [ Módulo › Tela ] -->
-                <Border Height="{StaticResource Altura.BarraCaminho}" Background="{StaticResource Pincel.Superficie}"
-                        BorderBrush="{StaticResource Pincel.Borda}" BorderThickness="0,0,0,1" Padding="{StaticResource Padding.BarraCaminho}"
-                        Visibility="{Binding Abas.TemAtiva, Converter={StaticResource Visible}}">
-                    <DockPanel VerticalAlignment="Center">
-                        <Button DockPanel.Dock="Left" Style="{StaticResource Botao.IconeCaminho}" ToolTip="Voltar" Command="{Binding VoltarCommand}"
-                                IsEnabled="{Binding Abas.PodeVoltar}">
-                            <c:Icone Geometria="{StaticResource Icone.Voltar}" />
-                        </Button>
-                        <Button DockPanel.Dock="Left" Style="{StaticResource Botao.IconeCaminho}" ToolTip="Atualizar (F5)" Command="{Binding AtualizarCommand}">
-                            <c:Icone Geometria="{StaticResource Icone.Atualizar}" />
-                        </Button>
-                        <Border Style="{StaticResource Campo.Caminho}">
-                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" DataContext="{Binding Abas.Ativa}">
-                                <TextBlock Text="{Binding ModuloNome}" Visibility="{Binding TemModulo, Converter={StaticResource Visible}}" />
-                                <c:Icone Geometria="{StaticResource Icone.SetaDireita}" Tamanho="{StaticResource Tamanho.Seta}" Margin="{StaticResource Margem.SetaCaminho}"
-                                         Visibility="{Binding TemModulo, Converter={StaticResource Visible}}" />
-                                <TextBlock Text="{Binding Titulo}" FontWeight="SemiBold" Foreground="{StaticResource Pincel.Texto}" />
-                            </StackPanel>
-                        </Border>
-                    </DockPanel>
-                </Border>
             </StackPanel>
 
             <!-- ===================== Área de trabalho + barra lateral ===================== -->
