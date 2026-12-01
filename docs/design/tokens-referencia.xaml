@@ -236,4 +236,41 @@
   <sys:Double x:Key="Tamanho.IconeEnter">14</sys:Double>
   <CornerRadius x:Key="Raio.ListaInferior">0,0,8,8</CornerRadius>   <!-- rodapé de cartão com Raio.Lista -->
   <Thickness x:Key="Espessura.ContornoJanela">1</Thickness>        <!-- contorno da janela principal e do login quando não maximizadas -->
+
+  <!-- ============ Abas (decisão de 01/12/2026: abas no lugar das janelas internas) ============ -->
+  <sys:Double x:Key="Altura.LinhaAbas">44</sys:Double>
+  <sys:Double x:Key="Altura.Aba">36</sys:Double>
+  <sys:Double x:Key="Largura.MaxTituloAba">180</sys:Double>
+  <sys:Double x:Key="Largura.ListaAbas">300</sys:Double>
+  <sys:Double x:Key="Tamanho.IconeAba">14</sys:Double>
+  <sys:Double x:Key="Tamanho.FecharAba">20</sys:Double>
+  <sys:Double x:Key="Tamanho.IconeFecharAba">10</sys:Double>
+  <sys:Double x:Key="Tamanho.BolinhaAba">7</sys:Double>
+  <CornerRadius x:Key="Raio.Aba">6,6,0,0</CornerRadius>
+  <Thickness x:Key="Padding.LinhaAbas">12,0</Thickness>
+  <Thickness x:Key="Padding.Aba">12,0,6,0</Thickness>
+  <Thickness x:Key="Padding.BotaoResumoAbas">10,0</Thickness>
+  <Thickness x:Key="Borda.Aba">1,1,1,0</Thickness>
+  <Thickness x:Key="Margem.Aba">0,0,2,-1</Thickness>                  <!-- -1 cobre a linha de baixo: a aba ativa "encosta" no conteúdo -->
+  <Thickness x:Key="Margem.BolinhaAba">6,0,0,0</Thickness>
+  <Thickness x:Key="Margem.FecharAba">6,0,0,0</Thickness>
+  <Thickness x:Key="Margem.Caminho">0,0,0,6</Thickness>
+
+  <!-- ============ Confirmação e aviso escuro ============ -->
+  <Thickness x:Key="Margem.Confirmacao">0,160,0,0</Thickness>
+  <Thickness x:Key="Padding.CorpoConfirmacao">22,22,22,18</Thickness>
+  <Thickness x:Key="Padding.RodapeConfirmacao">22,14</Thickness>
+  <Thickness x:Key="Margem.EntreBotoes">0,0,8,0</Thickness>
+  <Thickness x:Key="Margem.IconeConfirmacao">0,0,14,0</Thickness>
+  <Thickness x:Key="Margem.TextoConfirmacao">0,6,0,0</Thickness>
+  <sys:Double x:Key="Tamanho.IconeConfirmacao">36</sys:Double>
+  <sys:Double x:Key="Tamanho.IconeAviso">18</sys:Double>
+  <CornerRadius x:Key="Raio.CartaoInferior">0,0,10,10</CornerRadius>
+  <Thickness x:Key="Margem.Aviso">0,0,20,16</Thickness>
+  <Thickness x:Key="Padding.Aviso">14,10,10,10</Thickness>
+  <sys:Double x:Key="Tamanho.FecharAviso">24</sys:Double>
+  <Thickness x:Key="Margem.AlertaPendente">0,14,0,0</Thickness>
+  <Thickness x:Key="Padding.AlertaPendente">12,8</Thickness>
+  <sys:Double x:Key="Largura.AlertaPendente">460</sys:Double>
+  <Thickness x:Key="Margem.RolagemAbas">0,0,0,-1</Thickness>
 </ResourceDictionary>

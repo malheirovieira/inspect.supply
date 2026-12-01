@@ -25,7 +25,8 @@ Componentes usados pelas telas:
 - `Agenda.dc.html`: conteúdo da Agenda.
 
 ## Decisões desta versão
-- **Telas em janelas:** cada tela abre numa janela própria por cima do sistema, com Voltar (fecha e volta à anterior), Minimizar, Maximizar/Restaurar e Fechar. A janela pode ser arrastada pelo topo e redimensionada pelo canto. Abrir uma tela já aberta traz a janela para a frente. Limite de 12 janelas. "Início" minimiza todas.
+- **Telas em abas (decisão de 01/12/2026, substitui as janelas):** cada tela abre numa aba na linha abaixo da barra de módulos; abrir uma tela já aberta ativa a aba dela; limite de 12; Ctrl+W fecha, Ctrl+Tab troca. Detalhes em `ESPECIFICACAO-UI.md`, seção 3.
+- ~~Telas em janelas~~ (versão anterior do protótipo): cada tela abre numa janela própria por cima do sistema, com Voltar (fecha e volta à anterior), Minimizar, Maximizar/Restaurar e Fechar. A janela pode ser arrastada pelo topo e redimensionada pelo canto. Abrir uma tela já aberta traz a janela para a frente. Limite de 12 janelas. "Início" minimiza todas.
 - **Módulos:** Compras, Estoque, Logística, Recebimento, Cadastros, Relatórios e Parametrização. Todas as telas dos menus estão **pendentes de desenvolvimento** (selo "Em breve"); só a Agenda tem conteúdo de exemplo.
 - **Rodapé:** branco; à esquerda "© 2026 Tecnologia da Informação EngeBag", à direita "Versão 0.1.1".
 - **Cor única:** Laranja Neon **#FF5C00** em botões, contornos de foco, seleções e no módulo aberto (só texto laranja, sem caixa).

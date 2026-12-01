@@ -29,6 +29,13 @@ public partial class MainWindow : Window, IAbreRequisicao
         vm.PediuTrocaDeSenha += AbrirTrocaDeSenha;
         vm.SaiuDaConta += () => SaiuDaConta?.Invoke();
         Loaded += (_, _) => _ = vm.VigiarAvisosAsync(_parar.Token);
+        // Visual: a aba ativa sempre fica à vista na linha de abas.
+        vm.Abas.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(GerenciadorAbas.Ativa) && vm.Abas.Ativa is { } aba)
+                Dispatcher.BeginInvoke(() => (ChipsAbas.ItemContainerGenerator.ContainerFromItem(aba) as FrameworkElement)?.BringIntoView(),
+                    System.Windows.Threading.DispatcherPriority.Loaded);
+        };
         Closed += (_, _) => _parar.Cancel();
     }
 
@@ -59,6 +66,16 @@ public partial class MainWindow : Window, IAbreRequisicao
     {
         if (e.NewValue is true)
             Dispatcher.BeginInvoke(() => { CampoPesquisa.Focus(); Keyboard.Focus(CampoPesquisa); }, System.Windows.Threading.DispatcherPriority.Input);
+    }
+
+    // Fecha a lista "N abas abertas" depois de escolher um item.
+    private void OnItemListaAbas(object sender, RoutedEventArgs e) => ResumoAbas.IsChecked = false;
+
+    // A roda do mouse rola a linha de abas na horizontal.
+    private void OnRodaAbas(object sender, MouseWheelEventArgs e)
+    {
+        RolagemAbas.ScrollToHorizontalOffset(RolagemAbas.HorizontalOffset - e.Delta);
+        e.Handled = true;
     }
 
     private void OnMaximizar(object sender, RoutedEventArgs e) =>

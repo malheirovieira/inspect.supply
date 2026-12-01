@@ -19,7 +19,7 @@ public sealed partial class ShellViewModel : ObservableObject
     public const string Agenda = "agenda";
 
     private readonly ApiClient _api;
-    private readonly Dictionary<ListMode, TelaRequisicoesViewModel> _listas = [];
+    private CancellationTokenSource? _avisoTimer;
 
     public ShellViewModel(ApiClient api)
     {
@@ -39,6 +39,15 @@ public sealed partial class ShellViewModel : ObservableObject
         Modulos = CatalogoTelas.Modulos.Select(m => new ModuloMenuViewModel(m, Permitida, AbrirTela)).ToList();
         foreach (var modulo in Modulos) modulo.Abriu += FecharOutrosMenus;
         Pesquisa = CriarPesquisa();
+
+        Abas = new GerenciadorAbas(ConfirmarFechamentoAsync);
+        Abas.Aviso += MostrarAviso;
+        Abas.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName != nameof(GerenciadorAbas.Ativa)) return;
+            ModuloAtivo = Abas.Ativa?.ModuloId ?? Inicio;
+            AvisoTexto = null;
+        };
     }
 
     // Telas do catálogo (mais Início e Agenda) e as requisições da API.
@@ -73,6 +82,7 @@ public sealed partial class ShellViewModel : ObservableObject
     public string Direitos => "© 2026 Tecnologia da Informação EngeBag";
     public IReadOnlyList<ModuloMenuViewModel> Modulos { get; }
     public PesquisaViewModel Pesquisa { get; }
+    public GerenciadorAbas Abas { get; }
     public ObservableCollection<NotificationRow> Avisos { get; } = [];
 
     // Pedidos para a View (janelas do Windows e volta ao login).
@@ -80,9 +90,13 @@ public sealed partial class ShellViewModel : ObservableObject
     public event Action? PediuTrocaDeSenha;
     public event Action? SaiuDaConta;
 
+    // Aviso escuro no canto ("Limite de 12 abas...").
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(TemConteudo))]
-    private object? _conteudo;
+    private string? _avisoTexto;
+
+    // Diálogo de confirmação aberto (ou null).
+    [ObservableProperty]
+    private ConfirmacaoViewModel? _confirmacao;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(InicioAtivo), nameof(AgendaAtivo))]
@@ -95,7 +109,7 @@ public sealed partial class ShellViewModel : ObservableObject
     [ObservableProperty]
     private bool _avisosAbertos;
 
-    public bool TemConteudo => Conteudo is not null;
+
     public bool InicioAtivo => ModuloAtivo == Inicio;
     public bool AgendaAtivo => ModuloAtivo == Agenda;
     public bool TemNaoLidos => NaoLidos > 0;
@@ -120,35 +134,98 @@ public sealed partial class ShellViewModel : ObservableObject
 
     // ---- Navegação ----
 
+    // Início: nenhuma aba ativa (as abas continuam abertas na linha).
     [RelayCommand]
     public void AbrirInicio()
     {
         FecharMenus();
-        Conteudo = null;
-        ModuloAtivo = Inicio;
+        Abas.MostrarInicio();
     }
 
     [RelayCommand]
     private void AbrirAgenda()
     {
         FecharMenus();
-        Conteudo = new TelaPendenteViewModel("Agenda", "Agenda", CatalogoTelas.AgendaDescricao);
-        ModuloAtivo = Agenda;
+        Abas.Abrir(Agenda, () => new AbaViewModel(Agenda, "Agenda", Agenda, "Agenda", "Icone.Agenda",
+            new TelaPendenteViewModel("Agenda", "Agenda", CatalogoTelas.AgendaDescricao)));
     }
 
     private void AbrirTela(TelaItemViewModel item)
     {
         FecharMenus();
-        if (item.Lista is { } modo)
+        var id = $"{item.Modulo.Id}/{item.Nome}";
+        Abas.Abrir(id, () => new AbaViewModel(id, item.Nome, item.Modulo.Id, item.Modulo.Nome, item.Modulo.Icone,
+            item.Lista is { } modo ? new TelaRequisicoesViewModel(modo) : new TelaPendenteViewModel(item.Nome, item.Modulo.Nome, item.Descricao)));
+    }
+
+    // ---- Abas ----
+
+    [RelayCommand]
+    private void AtivarAba(AbaViewModel? aba) => Abas.Ativar(aba);
+
+    [RelayCommand]
+    private async Task FecharAbaAsync(AbaViewModel? aba)
+    {
+        if (aba is not null) await Abas.FecharAsync(aba);
+    }
+
+    [RelayCommand]
+    private async Task FecharAbaAtivaAsync()
+    {
+        if (Abas.Ativa is { } aba) await Abas.FecharAsync(aba);
+    }
+
+    [RelayCommand]
+    private async Task FecharOutrasAbasAsync()
+    {
+        if (Abas.Ativa is { } aba) await Abas.FecharOutrasAsync(aba);
+    }
+
+    [RelayCommand]
+    private async Task FecharTodasAbasAsync() => await Abas.FecharTodasAsync();
+
+    [RelayCommand]
+    private void ProximaAba() => Abas.Proxima();
+
+    [RelayCommand]
+    private void AbaAnterior() => Abas.Anterior();
+
+    // Pergunta antes de fechar abas com alterações não salvas (seção 5.2).
+    private async Task<bool> ConfirmarFechamentoAsync(IReadOnlyList<AbaViewModel> alteradas, bool varias)
+    {
+        var dialogo = !varias
+            ? new ConfirmacaoViewModel($"Fechar a aba “{alteradas[0].Titulo}”?",
+                "Esta aba tem alterações que ainda não foram salvas. Se fechar agora, elas serão perdidas.", "Fechar sem salvar")
+            : new ConfirmacaoViewModel("Fechar as abas?",
+                (alteradas.Count == 1
+                    ? $"A aba “{alteradas[0].Titulo}” tem alterações não salvas."
+                    : $"{alteradas.Count} abas têm alterações não salvas: {string.Join(", ", alteradas.Select(a => a.Titulo))}.")
+                + " Se continuar, elas serão perdidas.", "Fechar mesmo assim");
+        Confirmacao = dialogo;
+        try { return await dialogo.Resposta; }
+        finally { Confirmacao = null; }
+    }
+
+    private void MostrarAviso(string texto)
+    {
+        AvisoTexto = texto;
+        _avisoTimer?.Cancel();
+        var cancelar = _avisoTimer = new CancellationTokenSource();
+        _ = Task.Delay(TimeSpan.FromSeconds(5), cancelar.Token).ContinueWith(t =>
         {
-            if (!_listas.TryGetValue(modo, out var lista)) _listas[modo] = lista = new TelaRequisicoesViewModel(modo);
-            Conteudo = lista;
-        }
-        else
-        {
-            Conteudo = new TelaPendenteViewModel(item.Nome, item.Modulo.Nome, item.Descricao);
-        }
-        ModuloAtivo = item.Modulo.Id;
+            if (!t.IsCanceled && AvisoTexto == texto) AvisoTexto = null;
+        }, SynchronizationContext.Current is null ? TaskScheduler.Current : TaskScheduler.FromCurrentSynchronizationContext());
+    }
+
+    [RelayCommand]
+    private void FecharAviso() => AvisoTexto = null;
+
+    // Esc: cancela a confirmação aberta; senão, fecha a pesquisa.
+    [RelayCommand]
+    private void Esc()
+    {
+        if (Confirmacao is { } dialogo) dialogo.CancelarCommand.Execute(null);
+        else Pesquisa.Fechar();
     }
 
     // Pesquisa global (Ctrl+K e clique na barra).

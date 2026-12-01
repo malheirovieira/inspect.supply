@@ -31,7 +31,7 @@ Os valores exatos estão em [`tokens-referencia.xaml`](tokens-referencia.xaml), 
 | `Cor.Segmentado` | `#E9ECF1` | Módulo com o menu aberto; fundo do controle segmentado |
 | `Cor.Texto` | `#1A1D23` | Texto principal; também o fundo do aviso escuro |
 | `Cor.Perigo` | `#B42318` | "Remover", "Fechar sem salvar", "Fechar todas" |
-| `Cor.FecharHover` | `#C42B1C` | Hover do Fechar da janela interna (texto branco) |
+| `Cor.FecharHover` | `#C42B1C` | Não usado: os botões de fechar não ficam vermelhos (decisão de 01/12/2026) |
 | `Cor.MarcaDagua` | `#D3D8DF` | "SUPPLY" grande do Início |
 | `Cor.Overlay` | `#1A1D23` a 40% | Camada escura atrás da pesquisa e dos diálogos |
 
@@ -44,7 +44,7 @@ Não existe mais azul na interface.
 | `Raio.Controle` | 6 | Botões, campos, segmentado, botões dos módulos, itens do painel do menu |
 | `Raio.Lista` | 8 | Barra e cartão da pesquisa, itens da pesquisa, listas suspensas, teclas ("Ctrl K", "Esc") |
 | `Raio.Cartao` | 10 | Cartões, diálogos, painel dos menus, cartão do login, botão Voltar, aviso escuro |
-| `Raio.Janela` | 12 | Janelas internas (0 quando maximizadas) |
+| `Raio.Janela` | 12 | Reservado (as janelas internas viraram abas) |
 | `Raio.Pilula` | 999 | Selos ("Em breve", "Perfil: X") e o dia de hoje na agenda |
 
 ### 1.3 Tipografia
@@ -68,8 +68,8 @@ Tamanhos usados: 11, 12, 13, 14, 15 (padrão), 16, 17, 18, 19, 21, 26, 28, 30, 3
 | Diálogos (perfil, confirmação, nova data) | 16 | 4 | 0,16 |
 | Aviso escuro | 16 | 4 | 0,20 |
 | Pesquisa aberta | 32 | 12 | 0,18 |
-| Janela interna ativa | 44 | 18 | 0,24 |
-| Janela interna inativa | 14 | 4 | 0,10 |
+| (reservado) janela flutuante ativa | 44 | 18 | 0,24 |
+| (reservado) janela flutuante inativa | 14 | 4 | 0,10 |
 | Janela maximizada, cartões e tabelas | sem sombra (só a borda de 1 px) | | |
 
 ### 1.5 Ícones
@@ -89,7 +89,7 @@ Janela sem a borda do Windows (`WindowChrome`), com tamanho de referência 1366�
 │ Barra de módulos (48)  ⌂ Início  📅 Agenda │ Compras ▾ … Relatórios ▾ │ Parametrização ▾   🔔 │
 ├────────────────────────────────────────────────────────────────────────────┤
 │ Área de trabalho (fundo #F5F6F8): "SUPPLY" 128 Light no centro             │
-│   + janelas internas por cima (seção 3)                                    │
+│   ou a tela da aba ativa (seção 3)                                         │
 ├────────────────────────────────────────────────────────────────────────────┤
 │ Rodapé (36)  © 2026 Tecnologia da Informação EngeBag          Versão 0.1.1 │
 └────────────────────────────────────────────────────────────────────────────┘
@@ -136,7 +136,7 @@ Três colunas: as laterais têm a mesma largura (`*`), para a pesquisa ficar cen
     - descrição: 13 px, `#4B5260`;
     - hover: `Cor.Hover`.
   - Itens com tela pronta **não levam selo** e o nome fica em `Cor.Texto`.
-  - Clicar fora fecha o painel. Clicar num item fecha o painel e abre a tela numa janela interna.
+  - Clicar fora fecha o painel. Clicar num item fecha o painel e abre a tela numa aba.
 
 ### 2.3 Módulos e telas
 
@@ -180,7 +180,7 @@ Os textos são exatos.
 | Parametrização | Usuários e perfis | Quem acessa cada processo. | Em breve |
 | Parametrização | Parâmetros do sistema | Movimentos, séries e configurações. | Em breve |
 
-**Decisão de 01/12/2026:** as quatro telas "Pronta" são as Requisições que já funcionam contra a API. Elas abrem em janela interna e são redesenhadas no visual novo. As permissões continuam vindo do `/me`: quem não tem acesso a uma tela vê o item, mas não consegue abri-lo.
+**Decisão de 01/12/2026:** as quatro telas "Pronta" são as Requisições que já funcionam contra a API. Elas abrem em aba e são redesenhadas no visual novo. As permissões continuam vindo do `/me`: quem não tem acesso a uma tela vê o item, mas não consegue abri-lo.
 
 Agenda (descrição "Carregamentos, descargas e compromissos.") e Início abrem direto pela barra de módulos.
 
@@ -196,64 +196,53 @@ Agenda (descrição "Carregamentos, descargas e compromissos.") e Início abrem 
 
 ---
 
-## 3. Janelas internas
+## 3. Abas
 
-Cada tela abre numa janela própria **dentro** da área de trabalho, por cima do "SUPPLY". Não são janelas do Windows.
+**Decisão de 01/12/2026:** no lugar das janelas internas do protótipo (`Abas.dc.html`), cada tela aberta vira uma **aba** numa linha logo abaixo da barra de módulos. Exemplo: abrir a Agenda cria uma aba, abrir um cadastro cria outra e abrir o Pedido de compra cria mais uma.
 
-### 3.1 Aparência
+### 3.1 Linha de abas (44 px, fundo branco, borda inferior `Cor.Borda`, padding 0 12)
 
-- **Quadro:**
-  - fundo branco e `Raio.Janela`, com o conteúdo cortado pelo raio;
-  - borda de 1 px: `#C3CDDB` na ativa e `#D5DAE1` nas outras;
-  - sombra `Sombra.JanelaAtiva` na ativa e `Sombra.JanelaInativa` nas outras.
-- **Topo** (60 px, padding 0 10 0 14, espaço 10, borda inferior `Cor.Borda`):
-  - fundo branco na ativa e `#FAFBFC` nas outras;
-  - **Voltar**: 36×36, borda `#D5DAE1`, `Raio.Cartao`, fundo branco, ícone de 16 px com traço 1,4; hover com fundo `#F3F5F8` e borda `#C3CAD4`;
-  - ícone do módulo: 16 px em `Cor.Primaria`, numa área de 30×30;
-  - nome do módulo (12 px, `#5B6270`), que não aparece na Agenda, e, embaixo, o **título** (15 px, SemiBold, `Cor.Texto` na ativa e `#5B6270` nas outras, cortado com "…");
-  - **bolinha laranja** de 8 px quando há alterações não salvas, com a dica "Alterações não salvas";
-  - um espaço flexível e a divisória 1×22;
-  - **Minimizar**, **Maximizar/Restaurar** e **Fechar**:
-    - 40×36 cada, sem borda e ícone de 12 px `#3F4654`;
-    - hover sem fundo: só o ícone escurece para `Cor.Texto`, inclusive no Fechar, que não fica vermelho (decisão de 01/12/2026, no lugar do `#EEF1F5`/`#C42B1C` do protótipo);
-    - dicas: "Minimizar", "Maximizar" ou "Restaurar", e "Fechar (Ctrl+W)".
-- **Conteúdo:** fundo `Cor.Fundo`, com rolagem própria.
-- **Alça de redimensionar:** 18×18 no canto inferior direito, ícone de 10 px `#9AA2AF`, cursor ↘ e a dica "Arraste para redimensionar". Some quando a janela está maximizada.
-- **Maximizada:** ocupa a área de trabalho inteira, sem borda, sem raio e sem sombra.
+- Só aparece quando há pelo menos uma aba aberta.
+- **Chip da aba** (36 px de altura, padding 0 6 0 12, cantos de cima 6, 2 px entre chips):
+  - ícone do módulo (14 px), título (13 px, cortado com "…" a partir de 180 px), **bolinha laranja** de 7 px quando há alterações não salvas e o "×" de fechar (20×20, ícone de 10 px);
+  - **inativa:** sem fundo nem borda, texto `Cor.TextoSecundario`, ícone `Cor.TextoTerciario`; hover `Cor.Hover`;
+  - **ativa:** fundo `Cor.Fundo` (igual ao conteúdo), borda `Cor.Borda` em cima e dos lados, texto `Cor.Texto` SemiBold e ícone `Cor.Primaria`. Ela cobre a linha de baixo e "encosta" no conteúdo;
+  - o "×" não tem fundo no hover; só o ícone escurece;
+  - dica: o caminho "Módulo › Tela" (a Agenda é só "Agenda").
+- Abas que não cabem rolam na horizontal (roda do mouse), e a ativa sempre fica à vista.
+- **À direita:** o botão "N abas abertas ▾" (12 px) abre uma lista de 300 px:
+  - cada aba com ícone, caminho, bolinha de alteração e ✓ na ativa (clicar ativa a aba);
+  - "Fechar as outras abas" e "Fechar todas as abas" (texto `Cor.Perigo`).
 
-### 3.2 Comportamento
+### 3.2 Conteúdo da aba
 
-1. **Abrir:** pelo menu, pela pesquisa ou pelo botão Agenda. Se a tela **já estiver aberta**, a janela dela vem para a frente e é restaurada se estiver minimizada. Nunca abre uma cópia.
-2. **Posição inicial em cascata:** com `n` = número de janelas visíveis % 6, `x = 40 + 32·n`, `y = 24 + 28·n`, tamanho 1160×820, limitado à área disponível.
-3. **Limite de 12 janelas.** O valor fica em configuração, não na tela. Ao tentar abrir a 13ª, aparece o aviso "Limite de 12 janelas. Feche uma janela para abrir outra."
-4. **Ativar:** clicar em qualquer parte da janela a traz para a frente (`Panel.ZIndex` pela ordem) e a torna ativa.
-5. **Arrastar** pelo topo (`Thumb` ou Behavior): só com o botão esquerdo, nunca a partir de um botão, e não quando a janela está maximizada. Limites: `x ≥ 120 − largura` e `0 ≤ y ≤` altura da área − 60.
-6. **Redimensionar** pela alça: mínimo de 520×320.
-7. **Maximizar/Restaurar** pelo botão ou com **duplo clique no topo**, mas não num botão. Restaurar volta à posição e ao tamanho anteriores.
-8. **Minimizar:** a janela some e a ativa passa a ser a visível mais à frente. A janela minimizada volta quando é aberta de novo pelo menu ou pela pesquisa. **Não há barra de tarefas** (decisão de 01/12/2026).
-9. **Voltar** e **Fechar** fecham a janela. Depois, a ativa passa a ser a última do histórico de ativação que continua visível e, se não houver, a visível mais à frente. O histórico guarda até 20 entradas.
-10. **Alterações não salvas** (`IsDirty`): antes de fechar, aparece a confirmação (5.2).
-11. **Início** minimiza todas.
-12. **Atalhos:** Ctrl+W fecha a janela ativa e Ctrl+K abre a pesquisa.
-13. **Estado preservado:** minimizar ou trocar de janela não recria a View. Filtros, rolagem e seleção continuam como estavam.
+- Fundo `Cor.Fundo`. Sem aba ativa, aparece o "SUPPLY" do Início.
+- Cada aba mantém a sua tela viva: filtros, rolagem e seleção continuam como estavam ao trocar de aba.
 
-### 3.3 Aviso escuro
+### 3.3 Comportamento
 
-Aparece no canto inferior direito, 20 px acima do rodapé e à direita:
+1. **Abrir:** pelo menu, pela pesquisa ou pelo botão Agenda. Se a tela **já estiver aberta**, só ativa a aba dela. Nunca abre uma cópia.
+2. A aba nova entra no fim da linha e fica ativa. O módulo da aba ativa fica com o texto laranja na barra de módulos.
+3. **Limite de 12 abas.** Ao tentar abrir a 13ª, aparece o aviso escuro "Limite de 12 abas. Feche uma aba para abrir outra."
+4. **Fechar:** pelo "×", pelo **botão do meio do mouse** ou com **Ctrl+W**. Ao fechar a ativa, ativa a vizinha da esquerda; sem ela, a da direita; sem nenhuma, volta ao Início.
+5. **Alterações não salvas** (`Alterada`): antes de fechar, aparece a confirmação (5.2). "Fechar as outras" e "Fechar todas" fazem uma única pergunta listando as abas com alterações.
+6. **Início** desativa a aba atual e mostra o "SUPPLY"; as abas continuam abertas.
+7. **Atalhos:** Ctrl+W fecha a aba, Ctrl+Tab vai para a próxima, Ctrl+Shift+Tab para a anterior e Ctrl+K abre a pesquisa.
+
+### 3.4 Aviso escuro
+
+Aparece no canto inferior direito da área de conteúdo (20 px da direita, 16 px acima do rodapé):
 - fundo `Cor.Texto`, texto branco de 13 px, `Raio.Cartao` e `Sombra.Aviso`;
 - padding 10 10 10 14 e um botão "×" de 24×24 com a dica "Fechar aviso".
 
-Some quando o usuário abre ou ativa outra janela, ou depois de alguns segundos.
+Some depois de 5 segundos, ao trocar de aba ou pelo "×".
 
-### 3.4 Tela pendente (padrão das telas "Em breve")
+### 3.5 Tela pendente (padrão das telas "Em breve")
 
 - O conteúdo fica centralizado, com largura máxima de 1240 e padding 24 28.
-- Título de 26 px Normal e a descrição da tela (14 px, `#4B5260`).
+- Caminho "Módulo › Tela" (12 px), título de 26 px Normal e a descrição da tela (14 px, `#4B5260`).
 - Cartão com altura mínima de 360, fundo branco, **borda tracejada** de 1 px `#C9CED6` e `Raio.Cartao`, com o texto centralizado "Esta tela ainda não foi desenhada. O conteúdo do processo aparece aqui." (15 px, `#3F4654`).
-- **Só na compilação Debug:** botão "Simular uma alteração não salva" / "Salvar alterações", que liga e desliga o `IsDirty`. Com o `IsDirty` ligado, aparece o aviso amarelo "Esta janela tem alterações não salvas (bolinha laranja ao lado do nome). Ao fechar, o sistema pede confirmação."
-
----
-
+- **Só na compilação Debug:** botão "Simular uma alteração não salva" / "Salvar alterações", que liga e desliga a alteração da aba. Com ela ligada, aparece o aviso amarelo "Esta aba tem alterações não salvas (bolinha laranja ao lado do nome). Ao fechar, o sistema pede confirmação."
 ## 4. Pesquisa global (Ctrl+K)
 
 - Uma camada `Cor.Overlay` cobre **a janela inteira**, inclusive as barras. Clicar na camada fecha a pesquisa.
@@ -318,13 +307,13 @@ O diálogo tem 520 px, margem superior de 72, `Raio.Cartao`, borda `Cor.Borda` e
   - "Cancelar" (secundário, 36 px);
   - botão de perigo (fundo `Cor.Perigo`, texto branco SemiBold, 36 px).
 - **Textos para uma janela:**
-  - título: "Fechar a janela “‹título›”?";
-  - texto: "Esta janela tem alterações que ainda não foram salvas. Se fechar agora, elas serão perdidas.";
+  - título: "Fechar a aba “‹título›”?";
+  - texto: "Esta aba tem alterações que ainda não foram salvas. Se fechar agora, elas serão perdidas.";
   - botão: **Fechar sem salvar**.
-- **Textos para várias janelas:**
-  - título: "Fechar todas as janelas?";
-  - texto: "A janela “X” tem alterações não salvas." ou "N janelas têm alterações não salvas: A, B." seguido de "Se continuar, elas serão perdidas.";
-  - botão: **Fechar todas**.
+- **Textos para várias abas:**
+  - título: "Fechar as abas?";
+  - texto: "A aba “X” tem alterações não salvas." ou "N abas têm alterações não salvas: A, B." seguido de "Se continuar, elas serão perdidas.";
+  - botão: **Fechar mesmo assim**.
 - **Teclas:** Esc cancela e Enter **não** confirma, para evitar perda acidental.
 
 ---
@@ -403,14 +392,14 @@ Conteúdo com padding 24 28 28 e espaço 20.
 ## 8. Implementação em WPF (MVVM com CommunityToolkit.Mvvm)
 
 - **Temas:** `Themes/Tokens.xaml`, `Themes/Icons.xaml` e `Themes/Controls.xaml`, que traz os botões primário, secundário, de perigo e de ícone, TextBox, PasswordBox, ComboBox, ScrollBar fina, ToolTip e o selo pílula.
-- **Code-behind:** só o que for puramente visual, como arrastar, redimensionar e o foco. Todo o resto fica nos ViewModels, com `[ObservableProperty]` e `[RelayCommand]`.
+- **Code-behind:** só o que for puramente visual, como minimizar a janela, rolar a linha de abas e o foco. Todo o resto fica nos ViewModels, com `[ObservableProperty]` e `[RelayCommand]`.
 - **ViewModels e serviços:**
   - `ShellViewModel`: módulos, menu aberto, janelas, pesquisa, perfil e aviso;
-  - `JanelaViewModel`: `Id`, `Titulo`, `Modulo`, `Icone`, `X`, `Y`, `Largura`, `Altura`, `Maximizada`, `Minimizada`, `Ativa`, `ZOrdem`, `IsDirty` e `Conteudo`;
-  - `INavegacaoJanelas`: `Abrir`, `Fechar`, `Ativar`, `Minimizar`, `MinimizarTodas` e `AlternarMaximizar`. Tem as regras da seção 3.2 e testes de unidade;
+  - `AbaViewModel`: `Id`, `Titulo`, `ModuloId`, `ModuloNome`, `Icone`, `Caminho`, `Ativa`, `Alterada` e `Conteudo` (telas com alterações implementam `ITelaComAlteracoes`);
+  - `GerenciadorAbas`: `Abrir`, `Ativar`, `MostrarInicio`, `Proxima`, `Anterior`, `FecharAsync`, `FecharOutrasAsync` e `FecharTodasAsync`. Tem as regras da seção 3.3 e testes de unidade;
   - `CatalogoTelas`: a tabela da seção 2.3, com um `Func<object>` para cada tela pronta.
-- **Área de trabalho:** um `ItemsControl` com `Canvas` como painel. Os itens se ligam a `Canvas.Left`, `Canvas.Top` e `Panel.ZIndex`. As Views ficam vivas enquanto a janela existir.
-- **Arrastar e redimensionar:** `Thumb` (`DragDelta`) atualiza X, Y, Largura e Altura no ViewModel pelos comandos, e os limites ficam no serviço.
+- **Linha de abas:** `ItemsControl` horizontal dentro de um `ScrollViewer` com a barra escondida; clique, botão do meio e "×" por `InputBindings` e comandos.
+- **Conteúdo das abas:** um `ItemsControl` com `Grid` como painel e um `ContentControl` por aba, visível só na ativa, para as Views ficarem vivas.
 - **OverlayHost:** um `Grid` na raiz da janela, acima de tudo, com um retângulo `Cor.Overlay` e o conteúdo do modal (pesquisa, perfil ou confirmação). Ele cobre também as barras.
 - **Atalhos:** `InputBindings` na janela principal (Ctrl+K e Ctrl+W).
 - **Versão no rodapé:** lida do assembly (`AssemblyInformationalVersion`), sem o sufixo `+hash`.

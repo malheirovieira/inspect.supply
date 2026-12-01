@@ -18,7 +18,10 @@
 
     <Window.InputBindings>
         <KeyBinding Key="K" Modifiers="Control" Command="{Binding AbrirPesquisaCommand}" />
-        <KeyBinding Key="Escape" Command="{Binding Pesquisa.FecharCommand}" />
+        <KeyBinding Key="Escape" Command="{Binding EscCommand}" />
+        <KeyBinding Key="W" Modifiers="Control" Command="{Binding FecharAbaAtivaCommand}" />
+        <KeyBinding Key="Tab" Modifiers="Control" Command="{Binding ProximaAbaCommand}" />
+        <KeyBinding Key="Tab" Modifiers="Control+Shift" Command="{Binding AbaAnteriorCommand}" />
     </Window.InputBindings>
 
     <Window.Resources>
@@ -26,7 +29,7 @@
         <c:InverterBoolConverter x:Key="Inverter" />
         <c:DeslocamentoPainelConverter x:Key="DeslocamentoPainel" />
 
-        <!-- Telas na área de trabalho (na Fase 4 passam para janelas internas). -->
+        <!-- Conteúdo das abas. -->
         <DataTemplate DataType="{x:Type vm:TelaRequisicoesViewModel}">
             <v:ListPage Margin="{StaticResource Padding.Conteudo}" />
         </DataTemplate>
@@ -34,7 +37,7 @@
         <DataTemplate DataType="{x:Type vm:TelaPendenteViewModel}">
             <ScrollViewer VerticalScrollBarVisibility="Auto">
                 <StackPanel MaxWidth="{StaticResource Largura.ConteudoMaximo}" Margin="{StaticResource Padding.Conteudo}">
-                    <TextBlock Text="{Binding Modulo}" Style="{StaticResource Texto.Rodape}" Margin="{StaticResource Margem.Titulo}" />
+                    <TextBlock Text="{Binding Caminho}" Style="{StaticResource Texto.Rodape}" Margin="{StaticResource Margem.Titulo}" />
                     <TextBlock Text="{Binding Titulo}" FontSize="{StaticResource Fonte.Tamanho.TituloJanela}" />
                     <TextBlock Text="{Binding Descricao}" Style="{StaticResource Texto.Apoio}" Margin="{StaticResource Margem.Pequena}" />
                     <Grid MinHeight="{StaticResource Altura.CartaoPendente}" Margin="{StaticResource Margem.Secao}">
@@ -42,9 +45,17 @@
                                    StrokeDashArray="{StaticResource Traco.Tracejado}" StrokeThickness="1"
                                    RadiusX="{Binding Source={StaticResource Raio.Cartao}, Path=TopLeft}"
                                    RadiusY="{Binding Source={StaticResource Raio.Cartao}, Path=TopLeft}" />
-                        <TextBlock Text="Esta tela ainda não foi desenhada. O conteúdo do processo aparece aqui."
-                                   Foreground="{StaticResource Pincel.TextoSecundario}" TextWrapping="Wrap" TextAlignment="Center"
-                                   HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{StaticResource Padding.CartaoPendente}" />
+                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{StaticResource Padding.CartaoPendente}">
+                            <TextBlock Text="Esta tela ainda não foi desenhada. O conteúdo do processo aparece aqui."
+                                       Foreground="{StaticResource Pincel.TextoSecundario}" TextWrapping="Wrap" TextAlignment="Center" />
+                            <Border Style="{StaticResource Alerta.Aviso}" MaxWidth="{StaticResource Largura.AlertaPendente}" Margin="{StaticResource Margem.AlertaPendente}"
+                                    Visibility="{Binding Alterada, Converter={StaticResource Visible}}">
+                                <TextBlock TextWrapping="Wrap" TextAlignment="Center"
+                                           Text="Esta aba tem alterações não salvas (bolinha laranja ao lado do nome). Ao fechar, o sistema pede confirmação." />
+                            </Border>
+                            <Button Content="{Binding TextoSimulacao}" Command="{Binding AlternarAlteracaoCommand}" HorizontalAlignment="Center"
+                                    Margin="{StaticResource Margem.AlertaPendente}" Visibility="{Binding MostrarSimulacao, Converter={StaticResource Visible}}" />
+                        </StackPanel>
                     </Grid>
                 </StackPanel>
             </ScrollViewer>
@@ -71,6 +82,7 @@
             <Grid.RowDefinitions>
                 <RowDefinition Height="{Binding Source={StaticResource Altura.BarraTitulo}}" />
                 <RowDefinition Height="{Binding Source={StaticResource Altura.BarraModulos}}" />
+                <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
                 <RowDefinition Height="{Binding Source={StaticResource Altura.Rodape}}" />
             </Grid.RowDefinitions>
@@ -318,16 +330,132 @@
                 </Grid>
             </Border>
 
+            <!-- ===================== Linha de abas ===================== -->
+            <!-- Aparece quando há abas. Cada tela aberta é uma aba; a ativa "encosta" no conteúdo. -->
+            <Border Grid.Row="2" Height="{StaticResource Altura.LinhaAbas}" Background="{StaticResource Pincel.Superficie}"
+                    BorderBrush="{StaticResource Pincel.Borda}" BorderThickness="0,0,0,1" Padding="{StaticResource Padding.LinhaAbas}"
+                    Visibility="{Binding Abas.TemAbas, Converter={StaticResource Visible}}">
+                <DockPanel>
+                    <!-- "N abas abertas ▾" -->
+                    <Grid DockPanel.Dock="Right" VerticalAlignment="Center">
+                        <ToggleButton x:Name="ResumoAbas" Style="{StaticResource Botao.ResumoAbas}"
+                                      IsHitTestVisible="{Binding IsOpen, ElementName=ListaAbas, Converter={StaticResource Inverter}}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding Abas.Resumo}" VerticalAlignment="Center" />
+                                <c:Icone Geometria="{StaticResource Icone.SetaBaixo}" Tamanho="{StaticResource Tamanho.Seta}" Margin="{StaticResource Margem.TextoIcone}" />
+                            </StackPanel>
+                        </ToggleButton>
+                        <Popup x:Name="ListaAbas" PlacementTarget="{Binding ElementName=ResumoAbas}" Placement="Bottom" StaysOpen="False"
+                               IsOpen="{Binding IsChecked, ElementName=ResumoAbas, Mode=TwoWay}" AllowsTransparency="True" PopupAnimation="Fade"
+                               VerticalOffset="{StaticResource Deslocamento.PainelVertical}">
+                            <Popup.HorizontalOffset>
+                                <MultiBinding Converter="{StaticResource DeslocamentoPainel}">
+                                    <Binding Path="ActualWidth" ElementName="ResumoAbas" />
+                                    <Binding Source="{x:Static c:Constantes.Verdadeiro}" />
+                                    <Binding Source="{StaticResource Largura.ListaAbas}" />
+                                    <Binding Source="{StaticResource Margem.Sombra}" />
+                                </MultiBinding>
+                            </Popup.HorizontalOffset>
+                            <Border Style="{StaticResource Painel.Popup}" CornerRadius="{StaticResource Raio.Lista}" Width="{StaticResource Largura.ListaAbas}"
+                                    Padding="{StaticResource Padding.Popup}">
+                                <StackPanel>
+                                    <ItemsControl ItemsSource="{Binding Abas.Abas}" Focusable="False">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate DataType="{x:Type vm:AbaViewModel}">
+                                                <Button Style="{StaticResource Botao.ItemLista}" Click="OnItemListaAbas"
+                                                        Command="{Binding DataContext.AtivarAbaCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}">
+                                                    <DockPanel>
+                                                        <c:Icone DockPanel.Dock="Left" Geometria="{Binding Icone, Converter={StaticResource Recurso}}" Style="{StaticResource Aba.Icone}" />
+                                                        <TextBlock DockPanel.Dock="Right" Text="✓" Foreground="{StaticResource Pincel.Primaria}"
+                                                                   Visibility="{Binding Ativa, Converter={StaticResource Visible}}" />
+                                                        <Ellipse DockPanel.Dock="Right" Width="{StaticResource Tamanho.BolinhaAba}" Height="{StaticResource Tamanho.BolinhaAba}"
+                                                                 Fill="{StaticResource Pincel.Primaria}" Margin="{StaticResource Margem.IconeTexto}"
+                                                                 Visibility="{Binding Alterada, Converter={StaticResource Visible}}" />
+                                                        <TextBlock Text="{Binding Caminho}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                                    </DockPanel>
+                                                </Button>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <Separator Style="{StaticResource {x:Static MenuItem.SeparatorStyleKey}}" />
+                                    <Button Style="{StaticResource Botao.ItemLista}" Content="Fechar as outras abas" Click="OnItemListaAbas"
+                                            Command="{Binding FecharOutrasAbasCommand}" />
+                                    <Button Style="{StaticResource Botao.ItemLista}" Content="Fechar todas as abas" Click="OnItemListaAbas"
+                                            Command="{Binding FecharTodasAbasCommand}" Foreground="{StaticResource Pincel.Perigo}" />
+                                </StackPanel>
+                            </Border>
+                        </Popup>
+                    </Grid>
+
+                    <!-- Chips das abas (rolam na horizontal se não couberem) -->
+                    <ScrollViewer x:Name="RolagemAbas" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled"
+                                  PreviewMouseWheel="OnRodaAbas" Margin="{StaticResource Margem.RolagemAbas}">
+                        <ItemsControl x:Name="ChipsAbas" ItemsSource="{Binding Abas.Abas}" Focusable="False" VerticalAlignment="Bottom">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:AbaViewModel}">
+                                    <Border Style="{StaticResource Aba.Chip}" ToolTip="{Binding Caminho}">
+                                        <Border.InputBindings>
+                                            <MouseBinding MouseAction="LeftClick" CommandParameter="{Binding}"
+                                                          Command="{Binding DataContext.AtivarAbaCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
+                                            <MouseBinding MouseAction="MiddleClick" CommandParameter="{Binding}"
+                                                          Command="{Binding DataContext.FecharAbaCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
+                                        </Border.InputBindings>
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <c:Icone Geometria="{Binding Icone, Converter={StaticResource Recurso}}" Style="{StaticResource Aba.Icone}" />
+                                            <TextBlock Text="{Binding Titulo}" MaxWidth="{StaticResource Largura.MaxTituloAba}" TextTrimming="CharacterEllipsis"
+                                                       VerticalAlignment="Center" />
+                                            <Ellipse Width="{StaticResource Tamanho.BolinhaAba}" Height="{StaticResource Tamanho.BolinhaAba}" Fill="{StaticResource Pincel.Primaria}"
+                                                     Margin="{StaticResource Margem.BolinhaAba}" VerticalAlignment="Center" ToolTip="Alterações não salvas"
+                                                     Visibility="{Binding Alterada, Converter={StaticResource Visible}}" />
+                                            <Button Style="{StaticResource Botao.FecharAba}" ToolTip="Fechar (Ctrl+W)" CommandParameter="{Binding}"
+                                                    Command="{Binding DataContext.FecharAbaCommand, RelativeSource={RelativeSource AncestorType=Window}}">
+                                                <c:Icone Geometria="{StaticResource Icone.Fechar}" Tamanho="{StaticResource Tamanho.IconeFecharAba}" />
+                                            </Button>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+
             <!-- ===================== Área de trabalho ===================== -->
-            <Grid Grid.Row="2" ClipToBounds="True">
+            <!-- Sem aba ativa: "SUPPLY" no centro (Início). As telas ficam vivas ao trocar de aba. -->
+            <Grid Grid.Row="3" ClipToBounds="True">
                 <c:TextoEspacado Style="{StaticResource Texto.MarcaDagua}" />
-                <Border Background="{StaticResource Pincel.Fundo}" Visibility="{Binding TemConteudo, Converter={StaticResource Visible}}">
-                    <ContentControl Content="{Binding Conteudo}" Focusable="False" />
+                <ItemsControl ItemsSource="{Binding Abas.Abas}" Focusable="False" Background="{StaticResource Pincel.Fundo}"
+                              Visibility="{Binding Abas.TemAtiva, Converter={StaticResource Visible}}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <Grid />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type vm:AbaViewModel}">
+                            <ContentControl Content="{Binding Conteudo}" Focusable="False"
+                                            Visibility="{Binding Ativa, Converter={StaticResource Visible}}" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- Aviso escuro ("Limite de 12 abas...") -->
+                <Border Style="{StaticResource Aviso.Escuro}" Visibility="{Binding AvisoTexto, Converter={StaticResource Visible}}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{Binding AvisoTexto}" VerticalAlignment="Center" />
+                        <Button Style="{StaticResource Botao.FecharAviso}" Command="{Binding FecharAvisoCommand}" ToolTip="Fechar aviso">
+                            <c:Icone Geometria="{StaticResource Icone.Fechar}" Tamanho="{StaticResource Tamanho.IconeFecharAba}" />
+                        </Button>
+                    </StackPanel>
                 </Border>
             </Grid>
-
             <!-- ===================== Rodapé ===================== -->
-            <Border Grid.Row="3" Background="{StaticResource Pincel.Superficie}" BorderBrush="{StaticResource Pincel.Borda}" BorderThickness="0,1,0,0"
+            <Border Grid.Row="4" Background="{StaticResource Pincel.Superficie}" BorderBrush="{StaticResource Pincel.Borda}" BorderThickness="0,1,0,0"
                     Padding="{StaticResource Padding.Rodape}">
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -341,7 +469,7 @@
 
             <!-- ===================== Pesquisa global (Ctrl+K) ===================== -->
             <!-- Camada escura sobre a janela inteira, inclusive as barras; o cartão cai em cima da barra de pesquisa. -->
-            <Grid x:Name="CamadaPesquisa" Grid.RowSpan="4" DataContext="{Binding Pesquisa}"
+            <Grid x:Name="CamadaPesquisa" Grid.RowSpan="5" DataContext="{Binding Pesquisa}"
                   Visibility="{Binding Aberta, Converter={StaticResource Visible}}" IsVisibleChanged="OnPesquisaVisivel">
                 <Rectangle Fill="{StaticResource Pincel.Overlay}">
                     <Rectangle.InputBindings>
@@ -426,6 +554,39 @@
                             </StackPanel>
                         </ScrollViewer>
                     </DockPanel>
+                </Border>
+            </Grid>
+
+            <!-- ===================== Confirmação (fechar aba com alterações) ===================== -->
+            <Grid Grid.RowSpan="5" DataContext="{Binding Confirmacao}" Visibility="{Binding Converter={StaticResource Visible}}">
+                <Rectangle Fill="{StaticResource Pincel.Overlay}">
+                    <Rectangle.InputBindings>
+                        <MouseBinding MouseAction="LeftClick" Command="{Binding CancelarCommand}" />
+                    </Rectangle.InputBindings>
+                </Rectangle>
+                <Border Style="{StaticResource Cartao.Dialogo}" Width="{StaticResource Largura.Confirmacao}" Margin="{StaticResource Margem.Confirmacao}">
+                    <StackPanel>
+                        <DockPanel Margin="{StaticResource Padding.CorpoConfirmacao}">
+                            <Border DockPanel.Dock="Left" Width="{StaticResource Tamanho.IconeConfirmacao}" Height="{StaticResource Tamanho.IconeConfirmacao}"
+                                    CornerRadius="{StaticResource Raio.Pilula}" Background="{StaticResource Pincel.AvisoFundo}" VerticalAlignment="Top"
+                                    Margin="{StaticResource Margem.IconeConfirmacao}">
+                                <c:Icone Geometria="{StaticResource Icone.Aviso}" Tamanho="{StaticResource Tamanho.IconeAviso}" Foreground="{StaticResource Pincel.AvisoTexto}"
+                                         HorizontalAlignment="Center" />
+                            </Border>
+                            <StackPanel>
+                                <TextBlock Text="{Binding Titulo}" FontSize="{StaticResource Fonte.Tamanho.TituloDialogo}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding Texto}" Style="{StaticResource Texto.Apoio}" Foreground="{StaticResource Pincel.TextoSecundario}"
+                                           Margin="{StaticResource Margem.TextoConfirmacao}" />
+                            </StackPanel>
+                        </DockPanel>
+                        <Border Padding="{StaticResource Padding.RodapeConfirmacao}" Background="{StaticResource Pincel.SuperficieSuave}"
+                                BorderBrush="{StaticResource Pincel.Borda}" BorderThickness="0,1,0,0" CornerRadius="{StaticResource Raio.CartaoInferior}">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Button Content="Cancelar" Command="{Binding CancelarCommand}" Margin="{StaticResource Margem.EntreBotoes}" />
+                                <Button Style="{StaticResource Botao.Perigo}" Content="{Binding Botao}" Command="{Binding ConfirmarCommand}" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
                 </Border>
             </Grid>
         </Grid>
