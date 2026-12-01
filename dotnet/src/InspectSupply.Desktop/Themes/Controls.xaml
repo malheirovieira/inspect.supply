@@ -22,16 +22,16 @@
 
     <Style x:Key="Texto.Marca" TargetType="c:TextoEspacado">
         <Setter Property="FontSize" Value="{StaticResource Fonte.Tamanho.Marca}" />
-        <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="Espacamento" Value="{StaticResource Espacamento.Marca}" />
+        <Setter Property="FontWeight" Value="{StaticResource Peso.Logo}" />
+        <Setter Property="Espacamento" Value="{StaticResource Espacamento.Logo}" />
         <Setter Property="Foreground" Value="{StaticResource Pincel.Primaria}" />
         <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
     <Style x:Key="Texto.MarcaDagua" TargetType="c:TextoEspacado">
         <Setter Property="Texto" Value="SUPPLY" />
         <Setter Property="FontSize" Value="{StaticResource Fonte.Tamanho.MarcaDagua}" />
-        <Setter Property="FontWeight" Value="Light" />
-        <Setter Property="Espacamento" Value="-30" />
+        <Setter Property="FontWeight" Value="{StaticResource Peso.Logo}" />
+        <Setter Property="Espacamento" Value="{StaticResource Espacamento.Logo}" />
         <Setter Property="Foreground" Value="{StaticResource Pincel.MarcaDagua}" />
         <Setter Property="HorizontalAlignment" Value="Center" />
         <Setter Property="VerticalAlignment" Value="Center" />
@@ -1170,8 +1170,8 @@
     <Style x:Key="Texto.MarcaLogin" TargetType="c:TextoEspacado">
         <Setter Property="Texto" Value="SUPPLY" />
         <Setter Property="FontSize" Value="{StaticResource Fonte.Tamanho.MarcaLogin}" />
-        <Setter Property="FontWeight" Value="Bold" />
-        <Setter Property="Espacamento" Value="{StaticResource Espacamento.MarcaLogin}" />
+        <Setter Property="FontWeight" Value="{StaticResource Peso.Logo}" />
+        <Setter Property="Espacamento" Value="{StaticResource Espacamento.Logo}" />
         <Setter Property="Foreground" Value="{StaticResource Pincel.Primaria}" />
         <Setter Property="VerticalAlignment" Value="Center" />
     </Style>

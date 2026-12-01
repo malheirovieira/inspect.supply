@@ -49,6 +49,8 @@ Não existe mais azul na interface.
 
 ### 1.3 Tipografia
 
+- **Marca "SUPPLY"** (decisão de 01/12/2026): o mesmo padrão em todo lugar, na barra de título, no login, no centro do Início e nas janelas de filtro e perfil. É sempre Segoe UI **Bold** (`Peso.Logo`) com as letras juntas (`Espacamento.Logo` = -40). Só a cor e o tamanho mudam conforme o lugar.
+
 Fonte **Segoe UI**, com um visual leve.
 
 | Protótipo (CSS) | WPF |

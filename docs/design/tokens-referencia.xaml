@@ -116,6 +116,9 @@
   <sys:Int32 x:Key="Espacamento.Marca">60</sys:Int32>                <!-- "SUPPLY" na barra, dias da semana -->
   <sys:Int32 x:Key="Espacamento.Maiusculas">80</sys:Int32>           <!-- nome do módulo no painel -->
   <sys:Int32 x:Key="Espacamento.Grupo">100</sys:Int32>               <!-- grupos da pesquisa -->
+  <!-- Marca "SUPPLY": o mesmo padrão em todo lugar (barra, login, Início, janelas): Bold e letras juntas (pedido de 01/12/2026). -->
+  <sys:Int32 x:Key="Espacamento.Logo">-40</sys:Int32>
+  <FontWeight x:Key="Peso.Logo">Bold</FontWeight>
 
   <!-- ============ Medidas ============ -->
   <sys:Double x:Key="Altura.BarraTitulo">44</sys:Double>           <!-- barra compacta no estilo do TOTVS RM (01/12/2026) -->
