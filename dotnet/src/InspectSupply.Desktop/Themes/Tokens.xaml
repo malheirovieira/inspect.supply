@@ -378,4 +378,5 @@
   <sys:Double x:Key="Tamanho.FecharPerfil">40</sys:Double>
   <sys:Double x:Key="Altura.BotaoFoto">40</sys:Double>
   <sys:Double x:Key="Tamanho.IconeBotao">14</sys:Double>
+  <sys:Double x:Key="Tamanho.BotaoFerramenta">32</sys:Double>     <!-- botões de ferramenta (pesquisar, limpar, filtro): menores e discretos -->
 </ResourceDictionary>

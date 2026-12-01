@@ -19,6 +19,19 @@ public static class Ui
     public static string? GetPlaceholder(DependencyObject d) => (string?)d.GetValue(PlaceholderProperty);
     public static void SetPlaceholder(DependencyObject d, string? value) => d.SetValue(PlaceholderProperty, value);
 
+    // Contorno dos campos ao passar o mouse e com foco (a busca usa cinza; os demais, laranja no foco).
+    public static readonly DependencyProperty BordaHoverProperty =
+        DependencyProperty.RegisterAttached("BordaHover", typeof(System.Windows.Media.Brush), typeof(Ui), new FrameworkPropertyMetadata(null));
+
+    public static System.Windows.Media.Brush? GetBordaHover(DependencyObject d) => (System.Windows.Media.Brush?)d.GetValue(BordaHoverProperty);
+    public static void SetBordaHover(DependencyObject d, System.Windows.Media.Brush? value) => d.SetValue(BordaHoverProperty, value);
+
+    public static readonly DependencyProperty BordaFocoProperty =
+        DependencyProperty.RegisterAttached("BordaFoco", typeof(System.Windows.Media.Brush), typeof(Ui), new FrameworkPropertyMetadata(null));
+
+    public static System.Windows.Media.Brush? GetBordaFoco(DependencyObject d) => (System.Windows.Media.Brush?)d.GetValue(BordaFocoProperty);
+    public static void SetBordaFoco(DependencyObject d, System.Windows.Media.Brush? value) => d.SetValue(BordaFocoProperty, value);
+
     public static readonly DependencyProperty AtivoProperty =
         DependencyProperty.RegisterAttached("Ativo", typeof(bool), typeof(Ui), new FrameworkPropertyMetadata(false));
 
