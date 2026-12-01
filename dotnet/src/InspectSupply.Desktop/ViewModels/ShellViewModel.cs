@@ -25,7 +25,9 @@ public sealed partial class ShellViewModel : ObservableObject
     {
         _api = api;
         var me = api.Me ?? throw new InvalidOperationException("Sem sessão.");
-        _boasVindas = $"Bem-vindo de volta, {me.DisplayName}";
+        _nomeUsuario = me.DisplayName;
+        _foto = me.AvatarUrl;
+        Empresa = me.CompanyName;
         Versao = $"Versão {VersaoDoApp()}";
 
         // O menu mostra o que a pessoa pode abrir; a API confere tudo de novo em cada ação.
@@ -37,8 +39,19 @@ public sealed partial class ShellViewModel : ObservableObject
             _ => true,
         };
         Modulos = CatalogoTelas.Modulos.Select(m => new ModuloMenuViewModel(m, Permitida, AbrirTela)).ToList();
-        foreach (var modulo in Modulos) modulo.Abriu += FecharOutrosMenus;
+        _moduloSelecionado = Modulos[0];
+        Modulos[0].Selecionado = true;
         Pesquisa = CriarPesquisa();
+
+        // Ações rápidas: telas de uso diário e as recentes (reabrem pelo id da aba).
+        _reabrir[Agenda] = AbrirAgenda;
+        foreach (var item in Modulos.SelectMany(m => m.Itens))
+            _reabrir[$"{item.Modulo.Id}/{item.Nome}"] = () => { if (item.AbrirCommand.CanExecute(null)) item.AbrirCommand.Execute(null); };
+        var compras = Modulos[0];
+        AcoesAbrir = [.. new[] { CatalogoTelas.Requisicoes, "Cotação", "Pedido de compra" }
+            .Select(nome => $"{compras.Id}/{nome}")
+            .Select(id => new AcaoRapida(id, id[(compras.Id.Length + 1)..], compras.Nome, compras.Icone, _reabrir[id])),
+            new AcaoRapida(Agenda, "Agenda", "Agenda", "Icone.Agenda", AbrirAgenda)];
 
         Abas = new GerenciadorAbas(ConfirmarFechamentoAsync);
         Abas.Aviso += MostrarAviso;
@@ -47,7 +60,85 @@ public sealed partial class ShellViewModel : ObservableObject
             if (e.PropertyName != nameof(GerenciadorAbas.Ativa)) return;
             ModuloAtivo = Abas.Ativa?.ModuloId ?? Inicio;
             AvisoTexto = null;
+            if (Abas.Ativa is { } aba) LembrarRecente(aba);
         };
+    }
+
+    // ---- Ações rápidas e telas recentes ----
+
+    public const int MaxRecentes = 8;
+    private readonly Dictionary<string, Action> _reabrir = [];
+
+    public IReadOnlyList<AcaoRapida> AcoesAbrir { get; }
+    public ObservableCollection<AcaoRapida> Recentes { get; } = [];
+    public bool SemRecentes => Recentes.Count == 0;
+
+    private void LembrarRecente(AbaViewModel aba)
+    {
+        if (!_reabrir.TryGetValue(aba.Id, out var abrir)) return;
+        if (Recentes.FirstOrDefault(r => r.Id == aba.Id) is { } existente) Recentes.Remove(existente);
+        Recentes.Insert(0, new AcaoRapida(aba.Id, aba.Titulo, aba.ModuloNome ?? "", aba.Icone, abrir));
+        while (Recentes.Count > MaxRecentes) Recentes.RemoveAt(Recentes.Count - 1);
+        OnPropertyChanged(nameof(SemRecentes));
+    }
+
+    // ---- Barra lateral (Ações rápidas e Ajuda): um painel aberto por vez ----
+
+    public const string PainelAcoes = "acoes";
+    public const string PainelAjuda = "ajuda";
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(AcoesAberto), nameof(AjudaAberto), nameof(PainelAberto))]
+    private string? _painelLateral;
+
+    public bool AcoesAberto => PainelLateral == PainelAcoes;
+    public bool AjudaAberto => PainelLateral == PainelAjuda;
+    public bool PainelAberto => PainelLateral is not null;
+
+    [RelayCommand]
+    private void AlternarPainel(string? painel) => PainelLateral = PainelLateral == painel ? null : painel;
+
+    [RelayCommand]
+    private void FecharPainel() => PainelLateral = null;
+
+    // ---- Faixa de ícones (estilo TOTVS RM) ----
+
+    // Módulo cuja faixa está à vista.
+    [ObservableProperty]
+    private ModuloMenuViewModel _moduloSelecionado;
+
+    // Fixa: a faixa fica sempre aberta. Recolhida: o clique num módulo mostra a faixa por
+    // cima do conteúdo (flutuante) até escolher uma tela ou clicar fora.
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(DicaFaixa))]
+    private bool _faixaFixa = true;
+
+    [ObservableProperty]
+    private bool _faixaFlutuante;
+
+    public string DicaFaixa => FaixaFixa ? "Recolher a faixa de ícones" : "Fixar a faixa de ícones";
+
+    partial void OnModuloSelecionadoChanged(ModuloMenuViewModel? oldValue, ModuloMenuViewModel newValue)
+    {
+        if (oldValue is not null) oldValue.Selecionado = false;
+        newValue.Selecionado = true;
+    }
+
+    [RelayCommand]
+    private void SelecionarModulo(ModuloMenuViewModel? modulo)
+    {
+        if (modulo is null) return;
+        if (!FaixaFixa) FaixaFlutuante = !(FaixaFlutuante && ReferenceEquals(modulo, ModuloSelecionado));
+        ModuloSelecionado = modulo;
+    }
+
+    // Botão ^ e dois cliques no nome de um módulo: recolhe ou fixa a faixa.
+    [RelayCommand]
+    private void AlternarFaixa(ModuloMenuViewModel? modulo)
+    {
+        if (modulo is not null) ModuloSelecionado = modulo;
+        FaixaFixa = !FaixaFixa;
+        FaixaFlutuante = false;
     }
 
     // Telas do catálogo (mais Início e Agenda) e as requisições da API.
@@ -65,7 +156,7 @@ public sealed partial class ShellViewModel : ObservableObject
             telas.Add(tela);
             porNome[item.Nome] = tela;
         }
-        var sugestoes = new[] { agenda, porNome["Solicitação de compra"], porNome["Pedido de compra"], porNome["Aprovação de compras"] };
+        var sugestoes = new[] { agenda, porNome[CatalogoTelas.Requisicoes], porNome["Pedido de compra"], porNome["Aprovação de compras"] };
 
         async Task<IReadOnlyList<ResultadoPesquisa>> BuscarRequisicoes(string termo, CancellationToken cancelar)
         {
@@ -77,8 +168,19 @@ public sealed partial class ShellViewModel : ObservableObject
         return new PesquisaViewModel(telas, sugestoes, BuscarRequisicoes);
     }
 
+    // Barra de título: empresa (só mostra; a troca fica para depois) e o usuário.
+    public string Empresa { get; }
+
     [ObservableProperty]
-    private string _boasVindas;
+    [NotifyPropertyChangedFor(nameof(Iniciais))]
+    private string _nomeUsuario;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(TemFoto))]
+    private string? _foto;
+
+    public bool TemFoto => !string.IsNullOrWhiteSpace(Foto);
+    public string Iniciais => Domain.Perfil.Perfil.Iniciais(NomeUsuario);
 
     // "Meu perfil" é uma janela própria do Windows: a View a abre. Ela também fornece a
     // escolha do arquivo da foto.
@@ -122,21 +224,8 @@ public sealed partial class ShellViewModel : ObservableObject
     public string NaoLidosTexto => NaoLidos > 9 ? "9+" : NaoLidos.ToString();
     public bool SemAvisos => Avisos.Count == 0;
 
-    partial void OnModuloAtivoChanged(string value)
-    {
-        foreach (var modulo in Modulos) modulo.Ativo = modulo.Id == value;
-    }
-
-    private void FecharOutrosMenus(ModuloMenuViewModel aberto)
-    {
-        foreach (var modulo in Modulos)
-            if (!ReferenceEquals(modulo, aberto)) modulo.MenuAberto = false;
-    }
-
-    private void FecharMenus()
-    {
-        foreach (var modulo in Modulos) modulo.MenuAberto = false;
-    }
+    // Ao escolher uma tela (ou abrir a pesquisa/perfil), a faixa flutuante se recolhe.
+    private void FecharMenus() => FaixaFlutuante = false;
 
     // ---- Navegação ----
 
@@ -206,6 +295,19 @@ public sealed partial class ShellViewModel : ObservableObject
         if (Abas.Ativa is { } aba) await Abas.FecharAsync(aba);
     }
 
+
+    // Menu do botão direito numa aba: fechar as outras ou as da direita.
+    [RelayCommand]
+    private async Task FecharOutrasAbasAsync(AbaViewModel? aba)
+    {
+        if (aba is not null) await Abas.FecharOutrasAsync(aba);
+    }
+
+    [RelayCommand]
+    private async Task FecharAbasDireitaAsync(AbaViewModel? aba)
+    {
+        if (aba is not null) await Abas.FecharDireitaAsync(aba);
+    }
 
     // × no fim da linha de abas: fecha todas (uma confirmação só para as alteradas).
     [RelayCommand]
@@ -287,7 +389,7 @@ public sealed partial class ShellViewModel : ObservableObject
             (nome, foto, remover) => _api.SaveProfileAsync(nome, foto, remover),
             (nova, atual) => _api.ChangePasswordAsync(nova, atual),
             () => EscolherFoto());
-        perfil.Salvou += r => BoasVindas = $"Bem-vindo de volta, {r.DisplayName}";
+        perfil.Salvou += r => { NomeUsuario = r.DisplayName; Foto = r.AvatarUrl; };
         perfil.PediuSair += () => { perfil.FecharCommand.Execute(null); SairCommand.Execute(null); };
         PediuJanelaPerfil?.Invoke(perfil);
     }

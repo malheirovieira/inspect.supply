@@ -30,6 +30,16 @@ public static class Perfil
     }
 
     // Nome mostrado no sistema: o de exibição, ou o legal quando vazio.
+    // Iniciais do círculo do usuário: primeira letra do primeiro e do último nome
+    // ("Gabriel Malheiro" -> "GM"; "Ana" -> "A"; vazio -> "?").
+    public static string Iniciais(string? nome)
+    {
+        var partes = (nome ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        if (partes.Length == 0) return "?";
+        var primeira = char.ToUpperInvariant(partes[0][0]).ToString();
+        return partes.Length == 1 ? primeira : primeira + char.ToUpperInvariant(partes[^1][0]);
+    }
+
     public static string NomeEfetivo(string nomeLegal, string? nomeExibicao) =>
         string.IsNullOrWhiteSpace(nomeExibicao) ? nomeLegal.Trim() : nomeExibicao.Trim();
 

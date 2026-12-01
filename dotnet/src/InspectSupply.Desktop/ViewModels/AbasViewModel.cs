@@ -162,6 +162,9 @@ public sealed partial class GerenciadorAbas : ObservableObject
     public Task<bool> FecharOutrasAsync(AbaViewModel manter) =>
         FecharVariasAsync(Abas.Where(a => !ReferenceEquals(a, manter)).ToList(), varias: true);
 
+    public Task<bool> FecharDireitaAsync(AbaViewModel referencia) =>
+        FecharVariasAsync(Abas.Skip(Abas.IndexOf(referencia) + 1).ToList(), varias: true);
+
     public Task<bool> FecharTodasAsync() => FecharVariasAsync(Abas.ToList(), varias: true);
 
     private async Task<bool> FecharVariasAsync(IReadOnlyList<AbaViewModel> fechar, bool varias)

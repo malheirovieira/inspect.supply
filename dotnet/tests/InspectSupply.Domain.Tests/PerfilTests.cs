@@ -5,6 +5,15 @@ namespace InspectSupply.Domain.Tests;
 public class PerfilTests
 {
     [Theory]
+    [InlineData("Gabriel Malheiro", "GM")]
+    [InlineData("  ana  maria souza ", "AS")]
+    [InlineData("Ana", "A")]
+    [InlineData("", "?")]
+    [InlineData(null, "?")]
+    public void Iniciais_do_circulo_usam_primeiro_e_ultimo_nome(string? nome, string esperado) =>
+        Assert.Equal(esperado, P.Iniciais(nome));
+
+    [Theory]
     [InlineData("  Maria   Souza ", "Maria Souza")]
     [InlineData("", null)]
     [InlineData("   ", null)]

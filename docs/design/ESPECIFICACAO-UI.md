@@ -78,118 +78,77 @@ São ícones de traço fino (estilo Lucide), em grade 16×16, com traço 1,2, po
 
 ---
 
-## 2. Janela principal
+## 2. Janela principal (estilo TOTVS RM, decisão de 01/12/2026)
 
-Janela sem a borda do Windows (`WindowChrome`), com tamanho de referência 1366×1100 e tamanho mínimo sugerido de 1280×720.
+As barras foram compactadas. O menu suspenso dos módulos deu lugar a uma **faixa de ícones**, e uma **barra lateral** à direita traz Ações rápidas e Ajuda. A janela tem 6 linhas: barra de título, abas dos módulos, faixa, abas abertas com a barra de caminho, área de trabalho com a barra lateral, e rodapé.
 
-```
-┌────────────────────────────────────────────────────────────────────────────┐
-│ Barra de título (62)  SUPPLY    [ 🔍 Pesquisar        Ctrl K ]   Bem-vindo de volta, Nome ▾ │ ─ ✕ │
-├────────────────────────────────────────────────────────────────────────────┤
-│ Barra de módulos (48)  ⌂ Início  📅 Agenda │ Compras ▾ … Relatórios ▾ │ Parametrização ▾   🔔 │
-├────────────────────────────────────────────────────────────────────────────┤
-│ Área de trabalho (fundo #F5F6F8): "SUPPLY" 128 Light no centro             │
-│   ou a tela da aba ativa (seção 3)                                         │
-├────────────────────────────────────────────────────────────────────────────┤
-│ Rodapé (36)  © 2026 Tecnologia da Informação EngeBag          Versão 0.1.1 │
-└────────────────────────────────────────────────────────────────────────────┘
-```
+### 2.1 Barra de título (44 px, fundo branco, borda inferior `Cor.Borda`, padding 0 4 0 14)
 
-### 2.1 Barra de título (62 px, fundo branco, borda inferior `Cor.Borda`)
+- **À esquerda:**
+  - "SUPPLY" (`Texto.Marca`), seguido de uma divisória;
+  - a **empresa** da conta: ícone `Icone.Empresa`, o nome da empresa (13 px) e ▾. Por enquanto só mostra o nome; a dica diz que a troca de empresa chega numa próxima versão.
+- **No centro:** a barra de pesquisa (420×30), com "Pesquisar telas e requisições..." e a tecla "Ctrl K". Abre a pesquisa global.
+- **À direita:**
+  - o sino (30×30, bolinha laranja quando há não lidos);
+  - o usuário: círculo de 22 px com a foto ou as iniciais (fundo `Cor.PrimariaClara`, texto `Cor.PrimariaEscura`), o nome de exibição e ▾. Abre o Meu perfil;
+  - uma divisória, depois Minimizar, Maximizar/Restaurar e Fechar (44×44).
+- A barra arrasta a janela.
 
-Três colunas: as laterais têm a mesma largura (`*`), para a pesquisa ficar centralizada. O padding é 0 12 0 24 e o espaço entre as colunas é 16. A barra inteira arrasta a janela (`WindowChrome.CaptionHeight`). Os botões ficam com `IsHitTestVisibleInChrome`.
+### 2.2 Abas dos módulos (34 px, fundo branco, borda inferior `Cor.Borda`)
 
-- **Esquerda:** "SUPPLY", 16 px, SemiBold, `CharacterSpacing` 60, `Cor.Primaria`.
-- **Centro, barra de pesquisa** (480×40):
-  - fundo `Cor.Fundo`, borda de 1 px `Cor.BordaPesquisa` e `Raio.Lista`;
-  - padding 0 8 0 14;
-  - lupa de 15 px (`#5B6270`) e "Pesquisar" (15 px, `Cor.Placeholder`);
-  - tecla "Ctrl K" à direita (12 px, fundo branco, borda `Cor.Borda`, `Raio.Lista`, padding 3 7);
-  - hover: borda `#DCE0E5`; clicar nela ou apertar Ctrl+K abre a pesquisa global (seção 4).
-- **Direita:**
-  - botão de texto "Bem-vindo de volta, ‹nome›" (14 px, altura 40, padding 0 10, `Raio.Controle`), com uma seta ▾ de 12 px e hover `Cor.Hover`; abre o "Meu perfil" (5.1);
-  - divisória de 1×22 (`Cor.Borda`, margem 0 6);
-  - **Minimizar, Maximizar/Restaurar e Fechar**, de 44×44, com ícone de 12 px `#5B6270`. O ícone de Maximizar vira Restaurar com a janela maximizada, e o Fechar fecha o app. **Decisão de 01/12/2026:** o hover não tem fundo; só o ícone escurece para `Cor.Texto`. O Fechar **não** fica vermelho.
-- Não existe avatar nem foto na barra.
+- **Início** e **Agenda** (texto de 13 px, ícone de 13): abrem direto e ficam laranja quando estão à vista. Depois deles vem uma divisória.
+- Depois vêm os módulos: Compras, Estoque, Logística, Recebimento, Cadastros e Relatórios; uma divisória separa Parametrização.
+  - O módulo selecionado fica como uma aba: fundo `Cor.SuperficieSuave`, contorno `Cor.Borda` e cantos 4 4 0 0, encostado na faixa.
+  - Ao passar o mouse, o fundo muda para `Cor.Hover`.
+- O **^** no fim da linha e os **dois cliques** no nome de um módulo recolhem ou fixam a faixa.
+  - Com a faixa recolhida, o ícone vira ˅.
+  - Nesse modo, clicar num módulo mostra a faixa por cima do conteúdo, com sombra. Ela some ao escolher uma tela ou clicar fora.
 
-### 2.2 Barra de módulos (48 px, fundo branco, borda inferior `Cor.Borda`)
+### 2.3 Faixa de ícones e telas
 
-- Padding 0 12 0 16. À esquerda há um espaço vazio de 40 px, igual ao do sino, para os itens ficarem centralizados.
-- **Itens centralizados**, com 2 px de espaço entre eles:
-  - Botão: altura 36, padding 0 12, `Raio.Controle`, ícone 15 + texto 15 px, espaço 8.
-  - Ordem: **Início**, **Agenda**, divisória, **Compras ▾**, **Estoque ▾**, **Logística ▾**, **Recebimento ▾**, **Cadastros ▾**, **Relatórios ▾**, divisória, **Parametrização ▾**.
-  - As divisórias têm 1×22, `Cor.Borda` e margem 0 8.
-  - A seta ▾ tem 10 px. Com o menu aberto, ela vira ▴.
-- **Estados:**
-  - normal: texto `Cor.Texto`, sem fundo;
-  - hover: `Cor.Hover`;
-  - **menu aberto**: fundo `Cor.Segmentado`;
-  - **ativo** (módulo da janela ativa, ou Início quando não há janela visível): **só o texto em `Cor.Primaria`, SemiBold, sem caixa nem fundo**.
-- **Direita:** o sino de notificações (40×40, ícone de 17 px). Clicar nele mostra os avisos que a API já envia.
-- **Painel do menu** (`Popup`):
-  - 600 px de largura, 16 px abaixo do botão, ou seja, abaixo da linha da barra de módulos (decisão de 01/12/2026: no protótipo ficava a 44 px do topo e encostava na barra); fundo branco, borda `Cor.Borda`, `Raio.Cartao` e sombra de menu;
-  - Relatórios e Parametrização se alinham pela **direita** do botão; os demais, pela esquerda;
-  - **cabeçalho** (padding 18 24 14, borda inferior): o nome do módulo em maiúsculas (12 px, SemiBold, `CharacterSpacing` 80, `#4B5260`) e a descrição (14 px, `#3F4654`);
-  - **itens** em 2 colunas, com 4 px de espaço e padding 10 12 14. Cada item tem padding 12 e `Raio.Controle`:
-    - nome: 15 px, `#2E3440`;
-    - selo "Em breve": pílula de 12 px, padding 2 8, fundo `#EEF0F3`, texto `#3F4654`;
-    - descrição: 13 px, `#4B5260`;
-    - hover: `Cor.Hover`.
-  - Itens com tela pronta **não levam selo** e o nome fica em `Cor.Texto`.
-  - Clicar fora fecha o painel. Clicar num item fecha o painel e abre a tela numa aba.
+- **Faixa:** 96 px, fundo `Cor.SuperficieSuave`, borda inferior `Cor.Borda`.
+- **Grupos:** cada grupo tem uma divisória à direita e o nome embaixo (11 px, `Cor.TextoTerciario`).
+- **Botões:** ícone de 18 px em cima e nome embaixo (12 px, até 2 linhas, largura de 58 a 110).
+  - A dica mostra a descrição da tela e, quando houver, "(Em breve)" ou "(Sem acesso)".
+  - "Sem acesso" fica desabilitado.
 
-### 2.3 Módulos e telas
+| Módulo | Grupo | Telas |
+|---|---|---|
+| Compras | Movimentos | Requisições ✓, Cotação, Pedido de compra ✓ |
+| Compras | Controle | Aprovação de compras ✓, Acompanhamento de entregas |
+| Estoque | Movimentos | Movimentações, Correção de lote |
+| Estoque | Controle | Situação de estoque, Inventário |
+| Logística | Planejamento | Planejamento de carga, Agendamento |
+| Logística | Operação | Checklist de carregamento, Expedição |
+| Recebimento | Movimentos | Conferência física ✓, Descarga |
+| Cadastros | Cadastros | Fornecedores, Produtos e materiais, Clientes, Transportadoras e cidades |
+| Relatórios | Relatórios | Compras por fornecedor, Posição de estoque, Recebimentos do período, Cargas expedidas |
+| Parametrização | Acesso | Usuários e perfis |
+| Parametrização | Sistema | Parâmetros do sistema |
 
-Os textos são exatos.
+✓ = tela pronta (as listas de Requisições). "Solicitação de compra" passou a se chamar **Requisições**.
 
-| Módulo (ícone) | Descrição do módulo |
-|---|---|
-| Compras (`Icone.Compras`) | Solicitações, cotações, pedidos e aprovações de compra. |
-| Estoque (`Icone.Estoque`) | Saldos, lotes, movimentações e ajustes de estoque. |
-| Logística (`Icone.Logistica`) | Planejamento, carregamento e saída das cargas. |
-| Recebimento (`Icone.Recebimento`) | Conferência e descarga dos materiais recebidos. |
-| Cadastros (`Icone.Cadastros`) | Fornecedores, produtos, clientes e transportadoras. |
-| Relatórios (`Icone.Relatorios`) | Compras, estoque, recebimentos e cargas. |
-| Parametrização (`Icone.Parametrizacao`) | Usuários, perfis de acesso e parâmetros do sistema. |
+### 2.4 Área de trabalho, barra lateral e Início
 
-| Módulo | Tela | Descrição | Situação |
-|---|---|---|---|
-| Compras | Solicitação de compra | Pedidos de material feitos pelas áreas. | **Pronta**: Requisições |
-| Compras | Cotação | Cotações com fornecedores e comparação de preços. | Em breve |
-| Compras | Pedido de compra | Emissão e acompanhamento dos pedidos. | **Pronta**: Fila de compras |
-| Compras | Aprovação de compras | Aprovação de solicitações e pedidos por alçada. | **Pronta**: Aprovações |
-| Compras | Acompanhamento de entregas | Prazos de entrega e pendências por fornecedor. | Em breve |
-| Estoque | Situação de estoque | Saldos por cliente e lote ainda não expedidos. | Em breve |
-| Estoque | Movimentações | Entradas, saídas e transferências entre locais. | Em breve |
-| Estoque | Inventário | Contagem física e acerto de saldos. | Em breve |
-| Estoque | Correção de lote | Ajustes nos dados de um lote. | Em breve |
-| Logística | Planejamento de carga | Montagem das cargas por transportadora e data. | Em breve |
-| Logística | Agendamento | Agenda de carregamentos e descarregamentos. | Em breve |
-| Logística | Checklist de carregamento | Inspeção do caminhão antes de carregar. | Em breve |
-| Logística | Expedição | Conferência dos volumes e saída da carga. | Em breve |
-| Recebimento | Conferência física | Quantidade recebida conferida com o pedido de compra. | **Pronta**: Recebimento |
-| Recebimento | Descarga | Preparo e conferência do descarregamento. | Em breve |
-| Cadastros | Fornecedores | Dados, contatos e condições de pagamento. | Em breve |
-| Cadastros | Produtos e materiais | Itens comprados, unidades e grupos. | Em breve |
-| Cadastros | Clientes | Dados e locais de entrega dos clientes. | Em breve |
-| Cadastros | Transportadoras e cidades | Cidades atendidas por transportadora. | Em breve |
-| Relatórios | Compras por fornecedor | Valores e quantidades compradas por período. | Em breve |
-| Relatórios | Posição de estoque | Saldos por produto, lote e local. | Em breve |
-| Relatórios | Recebimentos do período | Materiais recebidos e divergências de conferência. | Em breve |
-| Relatórios | Cargas expedidas | Saídas por transportadora e data. | Em breve |
-| Parametrização | Usuários e perfis | Quem acessa cada processo. | Em breve |
-| Parametrização | Parâmetros do sistema | Movimentos, séries e configurações. | Em breve |
+- Sem aba ativa, "SUPPLY" aparece no centro (Início).
+- **Barra lateral** (24 px, borda esquerda `Cor.Borda`): abas verticais **Ações rápidas** e **Ajuda**, com texto de 12 px girado e ‹.
+  - A aba do painel aberto fica com fundo `Cor.PrimariaClara` e texto `Cor.PrimariaEscura`.
+  - Clicar de novo, ou no › do cabeçalho do painel, fecha o painel.
+- **Painel** (250 px, branco, borda esquerda): cabeçalho de 34 px com o título SemiBold de 13 px e ›. O corpo rola. Seções em maiúsculas de 11 px, `Cor.TextoTerciario`.
+  - **Ações rápidas:**
+    - ABRIR: Requisições, Cotação e Pedido de compra (Compras) e Agenda, cada um com o ícone do módulo, o nome e o módulo em cinza à direita;
+    - TELAS RECENTES: as últimas 8 telas visitadas, a mais recente primeiro. Sem nenhuma: "As telas que você visitar aparecem aqui.".
+  - **Ajuda:**
+    - ATALHOS DE TECLADO: Pesquisar telas Ctrl+K · Incluir registro Insert · Editar registro Enter · Excluir registro Delete · Atualizar a lista F5 · Fechar a aba Ctrl+W;
+    - DICAS (com marcador): botão direito na aba; agrupar arrastando o título da coluna; arrastar a borda do título; dois cliques no módulo.
+- **Botão direito numa aba:** Fechar, Fechar as outras, Fechar as da direita e Fechar todas.
+- **Teclas na grade de Requisições:**
+  - Insert inclui (quando a tela tem inclusão);
+  - Enter abre;
+  - Delete exclui, só o próprio rascunho e depois de confirmar.
 
-**Decisão de 01/12/2026:** as quatro telas "Pronta" são as Requisições que já funcionam contra a API. Elas abrem em aba e são redesenhadas no visual novo. As permissões continuam vindo do `/me`: quem não tem acesso a uma tela vê o item, mas não consegue abri-lo.
+### 2.5 Rodapé (28 px, fundo branco, borda superior `Cor.Borda`, 12 px, `#5B6270`, padding 0 16)
 
-Agenda (descrição "Carregamentos, descargas e compromissos.") e Início abrem direto pela barra de módulos.
-
-### 2.4 Área de trabalho e Início
-
-- O fundo é `Cor.Fundo`, com "SUPPLY" no centro (128 px, Light, espaçamento -30, `Cor.MarcaDagua`). O texto não reage ao mouse.
-- **Início** minimiza todas as janelas. Sem janela visível, o módulo ativo é "Início".
-
-### 2.5 Rodapé (36 px, fundo branco, borda superior `Cor.Borda`, 12 px, `#5B6270`, padding 0 16)
 
 - À esquerda, "© 2026 Tecnologia da Informação EngeBag", cortado com "…" se faltar espaço.
 - À direita, "Versão 0.1.1". O número vem da **versão do assembly** (`<Version>` no `.csproj`), nunca escrito na tela.

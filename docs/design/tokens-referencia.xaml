@@ -118,9 +118,9 @@
   <sys:Int32 x:Key="Espacamento.Grupo">100</sys:Int32>               <!-- grupos da pesquisa -->
 
   <!-- ============ Medidas ============ -->
-  <sys:Double x:Key="Altura.BarraTitulo">62</sys:Double>
-  <sys:Double x:Key="Altura.BarraModulos">48</sys:Double>
-  <sys:Double x:Key="Altura.Rodape">36</sys:Double>
+  <sys:Double x:Key="Altura.BarraTitulo">44</sys:Double>           <!-- barra compacta no estilo do TOTVS RM (01/12/2026) -->
+  <sys:Double x:Key="Altura.BarraModulos">34</sys:Double>
+  <sys:Double x:Key="Altura.Rodape">28</sys:Double>
   <sys:Double x:Key="Altura.TopoJanela">60</sys:Double>
   <sys:Double x:Key="Altura.BotaoModulo">36</sys:Double>
   <sys:Double x:Key="Altura.Botao">36</sys:Double>                   <!-- diálogos e janelas -->
@@ -131,8 +131,8 @@
   <sys:Double x:Key="Altura.ItemPesquisa">36</sys:Double>
   <sys:Double x:Key="Altura.TopoPesquisa">44</sys:Double>
   <sys:Double x:Key="Altura.MaxResultados">420</sys:Double>
-  <sys:Double x:Key="Altura.Pesquisa">40</sys:Double>
-  <sys:Double x:Key="Largura.Pesquisa">480</sys:Double>
+  <sys:Double x:Key="Altura.Pesquisa">30</sys:Double>
+  <sys:Double x:Key="Largura.Pesquisa">420</sys:Double>
   <sys:Double x:Key="Largura.PainelMenu">600</sys:Double>
   <sys:Double x:Key="Largura.Perfil">520</sys:Double>
   <sys:Double x:Key="Largura.Confirmacao">440</sys:Double>
@@ -222,7 +222,7 @@
   <sys:Double x:Key="Janela.AlturaInicial">860</sys:Double>
 
   <!-- ============ Pesquisa global ============ -->
-  <Thickness x:Key="Margem.CartaoPesquisa">12,9,0,0</Thickness>      <!-- sobre a barra: 9 do topo, centro deslocado como a barra -->
+  <Thickness x:Key="Margem.CartaoPesquisa">0,7,0,0</Thickness>       <!-- sobre a barra: 7 do topo, centralizado como a barra -->
   <Thickness x:Key="Padding.TopoPesquisa">16,0,12,0</Thickness>
   <Thickness x:Key="Padding.Resultados">8,4,8,8</Thickness>
   <Thickness x:Key="Padding.GrupoPesquisa">10,12,10,6</Thickness>
@@ -377,4 +377,41 @@
   <Thickness x:Key="Margem.LinkRodape">7,0</Thickness>
   <Thickness x:Key="Margem.Idioma">0,10,0,0</Thickness>
   <Thickness x:Key="Margem.SetaIdioma">6,0,0,0</Thickness>
+
+  <!-- ============ Faixa de ícones e barra lateral (estilo TOTVS RM, pedido de 01/12/2026) ============ -->
+  <sys:Double x:Key="Altura.AbaModulo">28</sys:Double>
+  <sys:Double x:Key="Altura.Faixa">96</sys:Double>
+  <sys:Double x:Key="Largura.MinBotaoFaixa">58</sys:Double>
+  <sys:Double x:Key="Largura.MaxBotaoFaixa">110</sys:Double>
+  <sys:Double x:Key="Tamanho.IconeFaixa">18</sys:Double>
+  <sys:Double x:Key="Tamanho.IconeModulo">13</sys:Double>
+  <sys:Double x:Key="Tamanho.BotaoTitulo">30</sys:Double>
+  <sys:Double x:Key="Tamanho.Avatar">22</sys:Double>
+  <sys:Double x:Key="Fonte.Tamanho.Avatar">9</sys:Double>
+  <sys:Double x:Key="Largura.BarraLateral">24</sys:Double>
+  <sys:Double x:Key="Largura.PainelLateral">250</sys:Double>
+  <sys:Double x:Key="Altura.ItemLateral">26</sys:Double>
+  <CornerRadius x:Key="Raio.AbaModulo">4,4,0,0</CornerRadius>
+  <CornerRadius x:Key="Raio.AbaLateral">0,4,4,0</CornerRadius>
+  <Thickness x:Key="Padding.BarraTituloCompacta">14,0,4,0</Thickness>
+  <Thickness x:Key="Padding.BarraModulosCompacta">8,0,8,0</Thickness>
+  <Thickness x:Key="Padding.AbaModulo">10,0</Thickness>
+  <Thickness x:Key="Borda.AbaModulo">1,1,1,0</Thickness>
+  <Thickness x:Key="Margem.AbaModulo">0,0,2,-1</Thickness>          <!-- -1 encosta a aba selecionada na faixa -->
+  <Thickness x:Key="Padding.Faixa">4,4,4,2</Thickness>
+  <Thickness x:Key="Padding.GrupoFaixa">6,0</Thickness>
+  <Thickness x:Key="Padding.BotaoFaixa">6,4</Thickness>
+  <Thickness x:Key="Margem.IconeFaixa">0,0,0,4</Thickness>
+  <Thickness x:Key="Margem.NomeGrupoFaixa">0,2,0,0</Thickness>
+  <Thickness x:Key="Margem.EmpresaTitulo">0,0,6,0</Thickness>
+  <Thickness x:Key="Padding.AbaLateral">0,12</Thickness>
+  <Thickness x:Key="Margem.AbaLateral">0,8,0,0</Thickness>
+  <Thickness x:Key="Padding.CabecalhoLateral">14,0,6,0</Thickness>
+  <Thickness x:Key="Padding.CorpoLateral">14,10,12,14</Thickness>
+  <Thickness x:Key="Margem.SecaoLateral">0,14,0,6</Thickness>
+  <Thickness x:Key="Margem.PrimeiraSecaoLateral">0,0,0,6</Thickness>
+  <Thickness x:Key="Padding.ItemLateral">4,0</Thickness>
+  <Thickness x:Key="Margem.ItemDica">0,0,0,6</Thickness>
+  <Thickness x:Key="Margem.Marcador">0,0,6,0</Thickness>
+  <Thickness x:Key="Padding.TeclaLateral">5,0</Thickness>
 </ResourceDictionary>

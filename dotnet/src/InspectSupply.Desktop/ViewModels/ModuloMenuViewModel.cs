@@ -5,26 +5,31 @@ using InspectSupply.Desktop.Views;
 
 namespace InspectSupply.Desktop.ViewModels;
 
-// Item do painel de um módulo. "Selo" é o texto da pílula ("Em breve", "Sem acesso")
-// ou null quando a tela está pronta e liberada para a pessoa.
+// Botão da faixa de ícones de um módulo. "Selo" é "Em breve" ou "Sem acesso", ou null
+// quando a tela está pronta e liberada para a pessoa.
 public sealed partial class TelaItemViewModel(ModuloMenuViewModel modulo, TelaCatalogo tela, bool permitida, Action<TelaItemViewModel> abrir)
     : ObservableObject
 {
     public ModuloMenuViewModel Modulo { get; } = modulo;
     public string Nome => tela.Nome;
     public string Descricao => tela.Descricao;
+    public string Grupo => tela.Grupo;
+    public string Icone => tela.Icone;
     public ListMode? Lista => tela.Lista;
     public bool Pronta => tela.Lista is not null;
     public bool Habilitada => !Pronta || permitida;
     public string? Selo => !Pronta ? "Em breve" : permitida ? null : "Sem acesso";
     public bool TemSelo => Selo is not null;
+    public string Dica => Selo is { } selo ? $"{Descricao} ({selo})" : Descricao;
 
     [RelayCommand(CanExecute = nameof(Habilitada))]
     private void Abrir() => abrir(this);
 }
 
-// Módulo da barra (Compras, Estoque...). Só um painel fica aberto por vez: ao abrir,
-// avisa a janela principal (Abriu), que fecha os outros.
+// Grupo da faixa ("Movimentos", "Controle"): botões grandes com o nome do grupo embaixo.
+public sealed record GrupoFaixa(string Nome, IReadOnlyList<TelaItemViewModel> Itens);
+
+// Módulo da barra (Compras, Estoque...). O selecionado mostra a sua faixa de ícones.
 public sealed partial class ModuloMenuViewModel : ObservableObject
 {
     public ModuloMenuViewModel(ModuloCatalogo modulo, Func<ListMode, bool> permitida, Action<TelaItemViewModel> abrir)
@@ -33,29 +38,30 @@ public sealed partial class ModuloMenuViewModel : ObservableObject
         Nome = modulo.Nome;
         Descricao = modulo.Descricao;
         Icone = modulo.Icone;
-        AlinharDireita = modulo.AlinharDireita;
         SepararAntes = modulo.SepararAntes;
         Itens = modulo.Telas.Select(t => new TelaItemViewModel(this, t, t.Lista is { } l && permitida(l), abrir)).ToList();
+        Grupos = Itens.GroupBy(i => i.Grupo).Select(g => new GrupoFaixa(g.Key, g.ToList())).ToList();
     }
 
     public string Id { get; }
     public string Nome { get; }
     public string Descricao { get; }
     public string Icone { get; }
-    public bool AlinharDireita { get; }
     public bool SepararAntes { get; }
     public IReadOnlyList<TelaItemViewModel> Itens { get; }
+    public IReadOnlyList<GrupoFaixa> Grupos { get; }
 
-    public event Action<ModuloMenuViewModel>? Abriu;
-
+    // Módulo cuja faixa está à vista.
     [ObservableProperty]
-    private bool _menuAberto;
+    private bool _selecionado;
+}
 
-    [ObservableProperty]
-    private bool _ativo;
-
-    partial void OnMenuAbertoChanged(bool value)
-    {
-        if (value) Abriu?.Invoke(this);
-    }
+// Item do painel "Ações rápidas" (Abrir e Telas recentes): ícone, nome e módulo à direita.
+public sealed class AcaoRapida(string id, string nome, string detalhe, string icone, Action abrir)
+{
+    public string Id { get; } = id;
+    public string Nome { get; } = nome;
+    public string Detalhe { get; } = detalhe;
+    public string Icone { get; } = icone;
+    public IRelayCommand AbrirCommand { get; } = new RelayCommand(abrir);
 }

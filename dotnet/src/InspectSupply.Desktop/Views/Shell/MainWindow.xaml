@@ -55,6 +55,57 @@
                 </StackPanel>
             </Grid>
         </DataTemplate>
+
+        <!-- Faixa de ícones do módulo selecionado: grupos com botões grandes e o nome do grupo embaixo. -->
+        <DataTemplate x:Key="Faixa" DataType="{x:Type vm:ModuloMenuViewModel}">
+            <ItemsControl ItemsSource="{Binding Grupos}" Focusable="False">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type vm:GrupoFaixa}">
+                        <Border BorderBrush="{StaticResource Pincel.Borda}" BorderThickness="0,0,1,0" Padding="{StaticResource Padding.GrupoFaixa}">
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Bottom" Text="{Binding Nome}" Style="{StaticResource Texto.GrupoFaixa}" />
+                                <ItemsControl ItemsSource="{Binding Itens}" Focusable="False">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Orientation="Horizontal" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="{x:Type vm:TelaItemViewModel}">
+                                            <Button Style="{StaticResource Botao.Faixa}" Command="{Binding AbrirCommand}" ToolTip="{Binding Dica}"
+                                                    ToolTipService.ShowOnDisabled="True">
+                                                <StackPanel>
+                                                    <c:Icone Geometria="{Binding Icone, Converter={StaticResource Recurso}}" Tamanho="{StaticResource Tamanho.IconeFaixa}"
+                                                             HorizontalAlignment="Center" Margin="{StaticResource Margem.IconeFaixa}" />
+                                                    <TextBlock Text="{Binding Nome}" Style="{StaticResource Texto.BotaoFaixa}" />
+                                                </StackPanel>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </DockPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </DataTemplate>
+
+        <!-- Item das Ações rápidas: ícone, nome e o módulo em cinza à direita. -->
+        <DataTemplate x:Key="ItemAcao" DataType="{x:Type vm:AcaoRapida}">
+            <Button Style="{StaticResource Botao.ItemLateral}" Command="{Binding AbrirCommand}">
+                <DockPanel>
+                    <c:Icone DockPanel.Dock="Left" Geometria="{Binding Icone, Converter={StaticResource Recurso}}" Tamanho="{StaticResource Tamanho.IconeModulo}"
+                             Foreground="{StaticResource Pincel.TextoSecundario}" Margin="{StaticResource Margem.IconeTexto}" />
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding Detalhe}" Style="{StaticResource Texto.DetalheLateral}" />
+                    <TextBlock Text="{Binding Nome}" Style="{StaticResource Texto.Lateral}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                </DockPanel>
+            </Button>
+        </DataTemplate>
     </Window.Resources>
 
     <!-- Contorno discreto de 1px com a janela restaurada (pedido da usuária, 01/12/2026).
@@ -78,13 +129,15 @@
                 <RowDefinition Height="{Binding Source={StaticResource Altura.BarraTitulo}}" />
                 <RowDefinition Height="{Binding Source={StaticResource Altura.BarraModulos}}" />
                 <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
                 <RowDefinition Height="{Binding Source={StaticResource Altura.Rodape}}" />
             </Grid.RowDefinitions>
 
-            <!-- ===================== Barra de título ===================== -->
+            <!-- ===================== Barra de título (compacta, estilo TOTVS RM) ===================== -->
+            <!-- SUPPLY | empresa ▾ ......... [ pesquisa  Ctrl K ] ......... sino  (GM) Nome ▾ | _ □ × -->
             <Border Grid.Row="0" Background="{StaticResource Pincel.Superficie}" BorderBrush="{StaticResource Pincel.Borda}" BorderThickness="0,0,0,1"
-                    Padding="{StaticResource Padding.BarraTitulo}">
+                    Padding="{StaticResource Padding.BarraTituloCompacta}">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
@@ -92,26 +145,102 @@
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
 
-                    <c:TextoEspacado Grid.Column="0" Texto="SUPPLY" Style="{StaticResource Texto.Marca}" HorizontalAlignment="Left" />
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                        <c:TextoEspacado Texto="SUPPLY" Style="{StaticResource Texto.Marca}" />
+                        <Border Style="{StaticResource Divisoria.Vertical}" Margin="{StaticResource Margem.Divisoria}" />
+                        <!-- Empresa da conta: por enquanto só mostra (decisão de 01/12/2026). -->
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" ToolTip="Empresa da sua conta. A troca de empresa chega numa próxima versão."
+                                    TextElement.FontSize="{StaticResource Fonte.Tamanho.Pequeno}">
+                            <c:Icone Geometria="{StaticResource Icone.Empresa}" Tamanho="{StaticResource Tamanho.IconeBarra}"
+                                     Foreground="{StaticResource Pincel.TextoSecundario}" Margin="{StaticResource Margem.IconeTexto}" />
+                            <TextBlock Text="{Binding Empresa}" VerticalAlignment="Center" Margin="{StaticResource Margem.EmpresaTitulo}" />
+                            <c:Icone Geometria="{StaticResource Icone.SetaBaixo}" Tamanho="{StaticResource Tamanho.Seta}" Foreground="{StaticResource Pincel.TextoSecundario}" />
+                        </StackPanel>
+                    </StackPanel>
 
                     <Button Grid.Column="1" Style="{StaticResource Botao.Pesquisa}" Command="{Binding AbrirPesquisaCommand}"
                             WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="Pesquisar (Ctrl+K)" Margin="{StaticResource Margem.Divisoria}">
                         <DockPanel>
-                            <c:Icone DockPanel.Dock="Left" Geometria="{StaticResource Icone.Pesquisa}" Tamanho="{StaticResource Tamanho.IconePesquisa}"
+                            <c:Icone DockPanel.Dock="Left" Geometria="{StaticResource Icone.Pesquisa}" Tamanho="{StaticResource Tamanho.IconeBarra}"
                                      Foreground="{StaticResource Pincel.TextoTerciario}" Margin="{StaticResource Margem.IconeTexto}" />
-                            <Border DockPanel.Dock="Right" Style="{StaticResource Tecla}">
+                            <Border DockPanel.Dock="Right" Style="{StaticResource Tecla.Lateral}">
                                 <TextBlock Text="Ctrl K" />
                             </Border>
-                            <TextBlock Text="Pesquisar" Style="{StaticResource Texto.Placeholder}" />
+                            <TextBlock Text="Pesquisar telas e requisições..." Style="{StaticResource Texto.Placeholder}" FontSize="{StaticResource Fonte.Tamanho.Pequeno}" />
                         </DockPanel>
                     </Button>
 
                     <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                        <Button x:Name="BotaoPerfil" Style="{StaticResource Botao.Texto}" Command="{Binding AbrirPerfilCommand}" WindowChrome.IsHitTestVisibleInChrome="True"
-                                ToolTip="Meu perfil">
+                        <!-- Sino de avisos -->
+                        <Grid VerticalAlignment="Center">
+                            <ToggleButton x:Name="Sino" Style="{StaticResource Botao.IconeTitulo}" ToolTip="Notificações" WindowChrome.IsHitTestVisibleInChrome="True"
+                                          IsChecked="{Binding AvisosAbertos, Mode=TwoWay}"
+                                          IsHitTestVisible="{Binding IsOpen, ElementName=PainelAvisos, Converter={StaticResource Inverter}}">
+                                <c:Icone Geometria="{StaticResource Icone.Notificacoes}" Tamanho="{StaticResource Tamanho.IconePesquisa}" />
+                            </ToggleButton>
+                            <Ellipse Width="{StaticResource Tamanho.Bolinha}" Height="{StaticResource Tamanho.Bolinha}" Fill="{StaticResource Pincel.Primaria}"
+                                     HorizontalAlignment="Right" VerticalAlignment="Top" IsHitTestVisible="False"
+                                     Visibility="{Binding TemNaoLidos, Converter={StaticResource Visible}}" ToolTip="{Binding NaoLidosTexto}" />
+
+                            <Popup x:Name="PainelAvisos" PlacementTarget="{Binding ElementName=Sino}" Placement="Bottom"
+                                   IsOpen="{Binding AvisosAbertos, Mode=TwoWay}" StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade"
+                                   VerticalOffset="{StaticResource Distancia.PainelMenu}">
+                                <Popup.HorizontalOffset>
+                                    <MultiBinding Converter="{StaticResource DeslocamentoPainel}">
+                                        <Binding Path="ActualWidth" ElementName="Sino" />
+                                        <Binding Source="{x:Static c:Constantes.Verdadeiro}" />
+                                        <Binding Source="{StaticResource Largura.Avisos}" />
+                                    </MultiBinding>
+                                </Popup.HorizontalOffset>
+                                <Border Style="{StaticResource Painel.Popup}" Width="{StaticResource Largura.Avisos}" MaxHeight="{StaticResource Altura.MaxAvisos}">
+                                    <DockPanel>
+                                        <c:TextoEspacado DockPanel.Dock="Top" Texto="Notificações" Style="{StaticResource Texto.TituloMenu}"
+                                                         HorizontalAlignment="Left" Margin="{StaticResource Padding.CabecalhoAvisos}" />
+                                        <TextBlock DockPanel.Dock="Top" Text="Nenhum aviso por aqui." Style="{StaticResource Texto.Apoio}"
+                                                   Margin="{StaticResource Padding.Avisos}" Visibility="{Binding SemAvisos, Converter={StaticResource Visible}}" />
+                                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                            <ItemsControl ItemsSource="{Binding Avisos}" Focusable="False">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Button Style="{StaticResource Botao.ItemMenu}" HorizontalContentAlignment="Stretch"
+                                                                Command="{Binding DataContext.AbrirAvisoCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                                CommandParameter="{Binding}">
+                                                            <StackPanel>
+                                                                <DockPanel>
+                                                                    <Ellipse DockPanel.Dock="Left" Width="{StaticResource Tamanho.Bolinha}" Height="{StaticResource Tamanho.Bolinha}"
+                                                                             Fill="{StaticResource Pincel.Primaria}" Margin="{StaticResource Margem.IconeTexto}" VerticalAlignment="Center"
+                                                                             Visibility="{Binding Read, Converter={StaticResource Visible}, ConverterParameter=invert}" />
+                                                                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="{StaticResource Fonte.Tamanho.Apoio}" TextWrapping="Wrap" />
+                                                                </DockPanel>
+                                                                <TextBlock Text="{Binding Message}" Style="{StaticResource Texto.ItemMenuDescricao}" />
+                                                                <TextBlock Text="{Binding CreatedAt, Converter={StaticResource When}}" Style="{StaticResource Texto.Rodape}" Margin="{StaticResource Margem.DescricaoMenu}" />
+                                                            </StackPanel>
+                                                        </Button>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </ScrollViewer>
+                                    </DockPanel>
+                                </Border>
+                            </Popup>
+                        </Grid>
+
+                        <!-- Usuário: círculo com a foto ou as iniciais, nome e ▾ (abre o Meu perfil). -->
+                        <Button x:Name="BotaoPerfil" Style="{StaticResource Botao.TextoTitulo}" Command="{Binding AbrirPerfilCommand}"
+                                WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="Meu perfil" Margin="{StaticResource Margem.Divisoria}">
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="{Binding BoasVindas}" VerticalAlignment="Center" />
-                                <c:Icone Geometria="{StaticResource Icone.SetaBaixo}" Tamanho="{StaticResource Tamanho.IconeBarra}"
+                                <Border Style="{StaticResource Circulo.Avatar}">
+                                    <Grid>
+                                        <TextBlock Text="{Binding Iniciais}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        <Ellipse Visibility="{Binding TemFoto, Converter={StaticResource Visible}}">
+                                            <Ellipse.Fill>
+                                                <ImageBrush ImageSource="{Binding Foto, Converter={StaticResource Imagem}}" Stretch="UniformToFill" />
+                                            </Ellipse.Fill>
+                                        </Ellipse>
+                                    </Grid>
+                                </Border>
+                                <TextBlock Text="{Binding NomeUsuario}" VerticalAlignment="Center" />
+                                <c:Icone Geometria="{StaticResource Icone.SetaBaixo}" Tamanho="{StaticResource Tamanho.Seta}"
                                          Foreground="{StaticResource Pincel.TextoSecundario}" Margin="{StaticResource Margem.TextoIcone}" />
                             </StackPanel>
                         </Button>
@@ -148,32 +277,44 @@
                 </Grid>
             </Border>
 
-            <!-- ===================== Barra de módulos ===================== -->
-            <Border Grid.Row="1" Background="{StaticResource Pincel.Superficie}" BorderBrush="{StaticResource Pincel.Borda}" BorderThickness="0,0,0,1"
-                    Padding="{StaticResource Padding.BarraModulos}">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="{Binding Source={StaticResource Tamanho.Sino}}" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
+            <!-- ===================== Abas dos módulos ===================== -->
+            <!-- Início e Agenda abrem direto; os módulos mostram a sua faixa de ícones. Dois
+                 cliques no nome de um módulo (ou o ^ à direita) recolhem ou fixam a faixa. -->
+            <Border x:Name="LinhaModulos" Grid.Row="1" Background="{StaticResource Pincel.Superficie}" BorderBrush="{StaticResource Pincel.Borda}"
+                    BorderThickness="0,0,0,1" Padding="{StaticResource Padding.BarraModulosCompacta}">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource Botao.IconeTitulo}" VerticalAlignment="Center" ToolTip="{Binding DicaFaixa}"
+                            Command="{Binding AlternarFaixaCommand}">
+                        <c:Icone Tamanho="{StaticResource Tamanho.IconeBarra}">
+                            <c:Icone.Style>
+                                <Style TargetType="c:Icone" BasedOn="{StaticResource {x:Type c:Icone}}">
+                                    <Setter Property="Geometria" Value="{StaticResource Icone.SetaCima}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding FaixaFixa}" Value="False">
+                                            <Setter Property="Geometria" Value="{StaticResource Icone.SetaBaixo}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </c:Icone.Style>
+                        </c:Icone>
+                    </Button>
 
-                    <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                        <Button Style="{StaticResource Botao.Modulo}" Command="{Binding AbrirInicioCommand}" c:Ui.Ativo="{Binding InicioAtivo}">
+                    <StackPanel Orientation="Horizontal">
+                        <Button Style="{StaticResource Botao.AbaModulo}" Command="{Binding AbrirInicioCommand}" c:Ui.Ativo="{Binding InicioAtivo}">
                             <StackPanel Orientation="Horizontal">
-                                <c:Icone Geometria="{StaticResource Icone.Inicio}" Tamanho="{StaticResource Icone.TamanhoModulo}" Margin="{StaticResource Margem.IconeTexto}" />
+                                <c:Icone Geometria="{StaticResource Icone.Inicio}" Tamanho="{StaticResource Tamanho.IconeModulo}" Margin="{StaticResource Margem.Tecla}" />
                                 <TextBlock Text="Início" />
                             </StackPanel>
                         </Button>
-                        <Button Style="{StaticResource Botao.Modulo}" Command="{Binding AbrirAgendaCommand}" c:Ui.Ativo="{Binding AgendaAtivo}">
+                        <Button Style="{StaticResource Botao.AbaModulo}" Command="{Binding AbrirAgendaCommand}" c:Ui.Ativo="{Binding AgendaAtivo}">
                             <StackPanel Orientation="Horizontal">
-                                <c:Icone Geometria="{StaticResource Icone.Agenda}" Tamanho="{StaticResource Icone.TamanhoModulo}" Margin="{StaticResource Margem.IconeTexto}" />
+                                <c:Icone Geometria="{StaticResource Icone.Agenda}" Tamanho="{StaticResource Tamanho.IconeModulo}" Margin="{StaticResource Margem.Tecla}" />
                                 <TextBlock Text="Agenda" />
                             </StackPanel>
                         </Button>
                         <Border Style="{StaticResource Divisoria.Vertical}" />
 
-                        <ItemsControl ItemsSource="{Binding Modulos}" Focusable="False">
+                        <ItemsControl ItemsSource="{Binding Modulos}" Focusable="False" VerticalAlignment="Stretch">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
                                     <StackPanel Orientation="Horizontal" />
@@ -184,142 +325,41 @@
                                     <StackPanel Orientation="Horizontal">
                                         <Border Style="{StaticResource Divisoria.Vertical}"
                                                 Visibility="{Binding SepararAntes, Converter={StaticResource Visible}}" />
-                                        <Grid>
-                                            <ToggleButton x:Name="Botao" Style="{StaticResource Botao.ModuloMenu}" c:Ui.Ativo="{Binding Ativo}"
-                                                          IsChecked="{Binding MenuAberto, Mode=TwoWay}"
-                                                          IsHitTestVisible="{Binding IsOpen, ElementName=Painel, Converter={StaticResource Inverter}}">
-                                                <StackPanel Orientation="Horizontal">
-                                                    <c:Icone Geometria="{Binding Icone, Converter={StaticResource Recurso}}" Tamanho="{StaticResource Icone.TamanhoModulo}"
-                                                             Margin="{StaticResource Margem.IconeTexto}" />
-                                                    <TextBlock Text="{Binding Nome}" />
-                                                    <c:Icone x:Name="Seta" Geometria="{StaticResource Icone.SetaBaixo}" Tamanho="{StaticResource Tamanho.Seta}"
-                                                             Margin="{StaticResource Margem.TextoIcone}" />
-                                                </StackPanel>
-                                            </ToggleButton>
-
-                                            <Popup x:Name="Painel" PlacementTarget="{Binding ElementName=Botao}" Placement="Bottom"
-                                                   IsOpen="{Binding MenuAberto, Mode=TwoWay}" StaysOpen="False" AllowsTransparency="True"
-                                                   PopupAnimation="Fade" VerticalOffset="{StaticResource Deslocamento.PainelVertical}">
-                                                <Popup.HorizontalOffset>
-                                                    <MultiBinding Converter="{StaticResource DeslocamentoPainel}">
-                                                        <Binding Path="ActualWidth" ElementName="Botao" />
-                                                        <Binding Path="AlinharDireita" />
-                                                        <Binding Source="{StaticResource Largura.PainelMenu}" />
-                                                    </MultiBinding>
-                                                </Popup.HorizontalOffset>
-                                                <Border Style="{StaticResource Painel.Popup}" Width="{StaticResource Largura.PainelMenu}">
-                                                    <DockPanel>
-                                                        <Border DockPanel.Dock="Top" Padding="{StaticResource Padding.CabecalhoMenu}"
-                                                                BorderBrush="{StaticResource Pincel.Borda}" BorderThickness="0,0,0,1">
-                                                            <StackPanel>
-                                                                <c:TextoEspacado Texto="{Binding Nome}" Style="{StaticResource Texto.TituloMenu}" HorizontalAlignment="Left" />
-                                                                <TextBlock Text="{Binding Descricao}" Style="{StaticResource Texto.DescricaoMenu}" />
-                                                            </StackPanel>
-                                                        </Border>
-                                                        <ItemsControl ItemsSource="{Binding Itens}" Margin="{StaticResource Padding.ListaMenu}" Focusable="False">
-                                                            <ItemsControl.ItemsPanel>
-                                                                <ItemsPanelTemplate>
-                                                                    <UniformGrid Columns="2" />
-                                                                </ItemsPanelTemplate>
-                                                            </ItemsControl.ItemsPanel>
-                                                            <ItemsControl.ItemTemplate>
-                                                                <DataTemplate DataType="{x:Type vm:TelaItemViewModel}">
-                                                                    <Button Style="{StaticResource Botao.ItemMenu}" Command="{Binding AbrirCommand}">
-                                                                        <StackPanel>
-                                                                            <WrapPanel>
-                                                                                <TextBlock x:Name="Nome" Text="{Binding Nome}" FontSize="{StaticResource Fonte.Tamanho.Padrao}"
-                                                                                           Foreground="{StaticResource Pincel.TextoMenu}" VerticalAlignment="Center" />
-                                                                                <Border Style="{StaticResource Selo}" Margin="{StaticResource Margem.Selo}"
-                                                                                        Visibility="{Binding TemSelo, Converter={StaticResource Visible}}">
-                                                                                    <TextBlock Text="{Binding Selo}" />
-                                                                                </Border>
-                                                                            </WrapPanel>
-                                                                            <TextBlock Text="{Binding Descricao}" Style="{StaticResource Texto.ItemMenuDescricao}" />
-                                                                        </StackPanel>
-                                                                    </Button>
-                                                                    <DataTemplate.Triggers>
-                                                                        <DataTrigger Binding="{Binding TemSelo}" Value="False">
-                                                                            <Setter TargetName="Nome" Property="Foreground" Value="{StaticResource Pincel.Texto}" />
-                                                                        </DataTrigger>
-                                                                    </DataTemplate.Triggers>
-                                                                </DataTemplate>
-                                                            </ItemsControl.ItemTemplate>
-                                                        </ItemsControl>
-                                                    </DockPanel>
-                                                </Border>
-                                            </Popup>
-                                        </Grid>
+                                        <Border Style="{StaticResource Aba.ModuloFaixa}" c:Ui.Ativo="{Binding Selecionado}" ToolTip="{Binding Descricao}">
+                                            <Border.InputBindings>
+                                                <MouseBinding MouseAction="LeftClick" CommandParameter="{Binding}"
+                                                              Command="{Binding DataContext.SelecionarModuloCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
+                                                <MouseBinding MouseAction="LeftDoubleClick" CommandParameter="{Binding}"
+                                                              Command="{Binding DataContext.AlternarFaixaCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
+                                            </Border.InputBindings>
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <c:Icone Geometria="{Binding Icone, Converter={StaticResource Recurso}}" Tamanho="{StaticResource Tamanho.IconeModulo}"
+                                                         Margin="{StaticResource Margem.Tecla}" />
+                                                <TextBlock Text="{Binding Nome}" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </Border>
                                     </StackPanel>
-                                    <DataTemplate.Triggers>
-                                        <DataTrigger Binding="{Binding MenuAberto}" Value="True">
-                                            <Setter TargetName="Seta" Property="Geometria" Value="{StaticResource Icone.SetaCima}" />
-                                        </DataTrigger>
-                                    </DataTemplate.Triggers>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
                     </StackPanel>
-
-                    <!-- Sino de avisos -->
-                    <Grid Grid.Column="2" VerticalAlignment="Center">
-                        <ToggleButton x:Name="Sino" Style="{StaticResource Botao.Sino}" ToolTip="Notificações"
-                                      IsChecked="{Binding AvisosAbertos, Mode=TwoWay}"
-                                      IsHitTestVisible="{Binding IsOpen, ElementName=PainelAvisos, Converter={StaticResource Inverter}}">
-                            <c:Icone Geometria="{StaticResource Icone.Notificacoes}" Tamanho="{StaticResource Tamanho.IconeSino}" />
-                        </ToggleButton>
-                        <Ellipse Width="{StaticResource Tamanho.Bolinha}" Height="{StaticResource Tamanho.Bolinha}" Fill="{StaticResource Pincel.Primaria}"
-                                 HorizontalAlignment="Right" VerticalAlignment="Top" Margin="{StaticResource Margem.Divisoria}" IsHitTestVisible="False"
-                                 Visibility="{Binding TemNaoLidos, Converter={StaticResource Visible}}" ToolTip="{Binding NaoLidosTexto}" />
-
-                        <Popup x:Name="PainelAvisos" PlacementTarget="{Binding ElementName=Sino}" Placement="Bottom"
-                               IsOpen="{Binding AvisosAbertos, Mode=TwoWay}" StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade"
-                               VerticalOffset="{StaticResource Deslocamento.PainelVertical}">
-                            <Popup.HorizontalOffset>
-                                <MultiBinding Converter="{StaticResource DeslocamentoPainel}">
-                                    <Binding Path="ActualWidth" ElementName="Sino" />
-                                    <Binding Source="{x:Static c:Constantes.Verdadeiro}" />
-                                    <Binding Source="{StaticResource Largura.Avisos}" />
-                                </MultiBinding>
-                            </Popup.HorizontalOffset>
-                            <Border Style="{StaticResource Painel.Popup}" Width="{StaticResource Largura.Avisos}" MaxHeight="{StaticResource Altura.MaxAvisos}">
-                                <DockPanel>
-                                    <c:TextoEspacado DockPanel.Dock="Top" Texto="Notificações" Style="{StaticResource Texto.TituloMenu}"
-                                                     HorizontalAlignment="Left" Margin="{StaticResource Padding.CabecalhoAvisos}" />
-                                    <TextBlock DockPanel.Dock="Top" Text="Nenhum aviso por aqui." Style="{StaticResource Texto.Apoio}"
-                                               Margin="{StaticResource Padding.Avisos}" Visibility="{Binding SemAvisos, Converter={StaticResource Visible}}" />
-                                    <ScrollViewer VerticalScrollBarVisibility="Auto">
-                                        <ItemsControl ItemsSource="{Binding Avisos}" Focusable="False">
-                                            <ItemsControl.ItemTemplate>
-                                                <DataTemplate>
-                                                    <Button Style="{StaticResource Botao.ItemMenu}" HorizontalContentAlignment="Stretch"
-                                                            Command="{Binding DataContext.AbrirAvisoCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                                            CommandParameter="{Binding}">
-                                                        <StackPanel>
-                                                            <DockPanel>
-                                                                <Ellipse DockPanel.Dock="Left" Width="{StaticResource Tamanho.Bolinha}" Height="{StaticResource Tamanho.Bolinha}"
-                                                                         Fill="{StaticResource Pincel.Primaria}" Margin="{StaticResource Margem.IconeTexto}" VerticalAlignment="Center"
-                                                                         Visibility="{Binding Read, Converter={StaticResource Visible}, ConverterParameter=invert}" />
-                                                                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="{StaticResource Fonte.Tamanho.Apoio}" TextWrapping="Wrap" />
-                                                            </DockPanel>
-                                                            <TextBlock Text="{Binding Message}" Style="{StaticResource Texto.ItemMenuDescricao}" />
-                                                            <TextBlock Text="{Binding CreatedAt, Converter={StaticResource When}}" Style="{StaticResource Texto.Rodape}" Margin="{StaticResource Margem.DescricaoMenu}" />
-                                                        </StackPanel>
-                                                    </Button>
-                                                </DataTemplate>
-                                            </ItemsControl.ItemTemplate>
-                                        </ItemsControl>
-                                    </ScrollViewer>
-                                </DockPanel>
-                            </Border>
-                        </Popup>
-                    </Grid>
-                </Grid>
+                </DockPanel>
             </Border>
 
+            <!-- ===================== Faixa de ícones ===================== -->
+            <!-- Fixa: ocupa a linha. Recolhida: aparece por cima do conteúdo ao clicar num módulo. -->
+            <Border Grid.Row="2" Style="{StaticResource Faixa.Fundo}" Visibility="{Binding FaixaFixa, Converter={StaticResource Visible}}">
+                <ContentControl Content="{Binding ModuloSelecionado}" ContentTemplate="{StaticResource Faixa}" Focusable="False" />
+            </Border>
+            <Popup Grid.Row="2" PlacementTarget="{Binding ElementName=LinhaModulos}" Placement="Bottom" StaysOpen="False" AllowsTransparency="True"
+                   PopupAnimation="Fade" IsOpen="{Binding FaixaFlutuante, Mode=TwoWay}">
+                <Border Style="{StaticResource Faixa.Fundo}" Width="{Binding ActualWidth, ElementName=LinhaModulos}" Effect="{StaticResource Sombra.Menu}">
+                    <ContentControl Content="{Binding ModuloSelecionado}" ContentTemplate="{StaticResource Faixa}" Focusable="False" />
+                </Border>
+            </Popup>
+
             <!-- ===================== Linha de abas + barra de caminho ===================== -->
-            <!-- Estilo do Inspect: linha cinza com as abas; a ativa é branca e encosta na barra de
-                 caminho (Voltar, Atualizar e "Módulo › Tela"). Só aparecem quando há abas. -->
-            <StackPanel Grid.Row="2" Visibility="{Binding Abas.TemAbas, Converter={StaticResource Visible}}">
+            <StackPanel Grid.Row="3" Visibility="{Binding Abas.TemAbas, Converter={StaticResource Visible}}">
                 <Border Height="{StaticResource Altura.LinhaAbas}" Background="{StaticResource Pincel.Segmentado}"
                         BorderBrush="{StaticResource Pincel.Borda}" BorderThickness="0,0,0,1" Padding="{StaticResource Padding.LinhaAbas}">
                     <DockPanel>
@@ -328,7 +368,6 @@
                                 ToolTip="Fechar todas as abas" Command="{Binding FecharTodasAbasCommand}">
                             <c:Icone Geometria="{StaticResource Icone.Fechar}" Tamanho="{StaticResource Tamanho.IconeAba}" />
                         </Button>
-                        <!-- Chips das abas (rolam na horizontal se não couberem) -->
                         <ScrollViewer x:Name="RolagemAbas" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled"
                                       PreviewMouseWheel="OnRodaAbas" Margin="{StaticResource Margem.RolagemAbas}">
                             <ItemsControl x:Name="ChipsAbas" ItemsSource="{Binding Abas.Abas}" Focusable="False" VerticalAlignment="Bottom">
@@ -339,13 +378,27 @@
                                 </ItemsControl.ItemsPanel>
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate DataType="{x:Type vm:AbaViewModel}">
-                                        <Border Style="{StaticResource Aba.Chip}" ToolTip="{Binding Caminho}">
+                                        <Border Style="{StaticResource Aba.Chip}" ToolTip="{Binding Caminho}"
+                                                Tag="{Binding DataContext, RelativeSource={RelativeSource AncestorType=Window}}">
                                             <Border.InputBindings>
                                                 <MouseBinding MouseAction="LeftClick" CommandParameter="{Binding}"
                                                               Command="{Binding DataContext.AtivarAbaCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
                                                 <MouseBinding MouseAction="MiddleClick" CommandParameter="{Binding}"
                                                               Command="{Binding DataContext.FecharAbaCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
                                             </Border.InputBindings>
+                                            <!-- Botão direito: fechar esta, as outras ou as da direita. -->
+                                            <Border.ContextMenu>
+                                                <ContextMenu DataContext="{Binding PlacementTarget.Tag, RelativeSource={RelativeSource Self}}">
+                                                    <MenuItem Header="Fechar" Command="{Binding FecharAbaCommand}"
+                                                              CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                                                    <MenuItem Header="Fechar as outras" Command="{Binding FecharOutrasAbasCommand}"
+                                                              CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                                                    <MenuItem Header="Fechar as da direita" Command="{Binding FecharAbasDireitaCommand}"
+                                                              CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                                                    <Separator />
+                                                    <MenuItem Header="Fechar todas" Command="{Binding FecharTodasAbasCommand}" />
+                                                </ContextMenu>
+                                            </Border.ContextMenu>
                                             <DockPanel VerticalAlignment="Center">
                                                 <Button DockPanel.Dock="Right" Style="{StaticResource Botao.FecharAba}" ToolTip="Fechar (Ctrl+W)" CommandParameter="{Binding}"
                                                         Command="{Binding DataContext.FecharAbaCommand, RelativeSource={RelativeSource AncestorType=Window}}">
@@ -388,37 +441,150 @@
                     </DockPanel>
                 </Border>
             </StackPanel>
-            <!-- ===================== Área de trabalho ===================== -->
-            <!-- Sem aba ativa: "SUPPLY" no centro (Início). As telas ficam vivas ao trocar de aba. -->
-            <Grid Grid.Row="3" ClipToBounds="True">
-                <c:TextoEspacado Style="{StaticResource Texto.MarcaDagua}" />
-                <ItemsControl ItemsSource="{Binding Abas.Abas}" Focusable="False" Background="{StaticResource Pincel.Superficie}"
-                              Visibility="{Binding Abas.TemAtiva, Converter={StaticResource Visible}}">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <Grid />
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate DataType="{x:Type vm:AbaViewModel}">
-                            <ContentControl Content="{Binding Conteudo}" Focusable="False"
-                                            Visibility="{Binding Ativa, Converter={StaticResource Visible}}" />
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
 
-                <!-- Aviso escuro ("Limite de 12 abas...") -->
-                <Border Style="{StaticResource Aviso.Escuro}" Visibility="{Binding AvisoTexto, Converter={StaticResource Visible}}">
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="{Binding AvisoTexto}" VerticalAlignment="Center" />
-                        <Button Style="{StaticResource Botao.FecharAviso}" Command="{Binding FecharAvisoCommand}" ToolTip="Fechar aviso">
-                            <c:Icone Geometria="{StaticResource Icone.Fechar}" Tamanho="{StaticResource Tamanho.IconeFecharAba}" />
+            <!-- ===================== Área de trabalho + barra lateral ===================== -->
+            <Grid Grid.Row="4">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Sem aba ativa: "SUPPLY" no centro (Início). As telas ficam vivas ao trocar de aba. -->
+                <Grid Grid.Column="0" ClipToBounds="True">
+                    <c:TextoEspacado Style="{StaticResource Texto.MarcaDagua}" />
+                    <ItemsControl ItemsSource="{Binding Abas.Abas}" Focusable="False" Background="{StaticResource Pincel.Superficie}"
+                                  Visibility="{Binding Abas.TemAtiva, Converter={StaticResource Visible}}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <Grid />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:AbaViewModel}">
+                                <ContentControl Content="{Binding Conteudo}" Focusable="False"
+                                                Visibility="{Binding Ativa, Converter={StaticResource Visible}}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <!-- Aviso escuro ("Limite de 12 abas...") -->
+                    <Border Style="{StaticResource Aviso.Escuro}" Visibility="{Binding AvisoTexto, Converter={StaticResource Visible}}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{Binding AvisoTexto}" VerticalAlignment="Center" />
+                            <Button Style="{StaticResource Botao.FecharAviso}" Command="{Binding FecharAvisoCommand}" ToolTip="Fechar aviso">
+                                <c:Icone Geometria="{StaticResource Icone.Fechar}" Tamanho="{StaticResource Tamanho.IconeFecharAba}" />
+                            </Button>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!-- Painel lateral aberto: Ações rápidas ou Ajuda. -->
+                <Border Grid.Column="1" Width="{StaticResource Largura.PainelLateral}" Background="{StaticResource Pincel.Superficie}"
+                        BorderBrush="{StaticResource Pincel.Borda}" BorderThickness="1,0,0,0"
+                        Visibility="{Binding PainelAberto, Converter={StaticResource Visible}}">
+                    <DockPanel>
+                        <Border DockPanel.Dock="Top" Height="{StaticResource Altura.BarraModulos}" Padding="{StaticResource Padding.CabecalhoLateral}"
+                                BorderBrush="{StaticResource Pincel.Borda}" BorderThickness="0,0,0,1">
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Style="{StaticResource Botao.IconeTitulo}" ToolTip="Recolher o painel" Command="{Binding FecharPainelCommand}">
+                                    <c:Icone Geometria="{StaticResource Icone.SetaDireita}" Tamanho="{StaticResource Tamanho.IconeBarra}" />
+                                </Button>
+                                <TextBlock VerticalAlignment="Center" FontWeight="SemiBold" FontSize="{StaticResource Fonte.Tamanho.Pequeno}">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Text" Value="Ações rápidas" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding AjudaAberto}" Value="True">
+                                                    <Setter Property="Text" Value="Ajuda" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </DockPanel>
+                        </Border>
+
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="{StaticResource Padding.CorpoLateral}">
+                            <Grid>
+                                <!-- Ações rápidas -->
+                                <StackPanel Visibility="{Binding AcoesAberto, Converter={StaticResource Visible}}">
+                                    <c:TextoEspacado Texto="Abrir" Style="{StaticResource Texto.SecaoLateral}" Margin="{StaticResource Margem.PrimeiraSecaoLateral}" />
+                                    <ItemsControl ItemsSource="{Binding AcoesAbrir}" ItemTemplate="{StaticResource ItemAcao}" Focusable="False" />
+                                    <c:TextoEspacado Texto="Telas recentes" Style="{StaticResource Texto.SecaoLateral}" />
+                                    <TextBlock Text="As telas que você visitar aparecem aqui." Style="{StaticResource Texto.Lateral}"
+                                               Visibility="{Binding SemRecentes, Converter={StaticResource Visible}}" />
+                                    <ItemsControl ItemsSource="{Binding Recentes}" ItemTemplate="{StaticResource ItemAcao}" Focusable="False" />
+                                </StackPanel>
+
+                                <!-- Ajuda: atalhos de teclado e dicas -->
+                                <StackPanel Visibility="{Binding AjudaAberto, Converter={StaticResource Visible}}">
+                                    <c:TextoEspacado Texto="Atalhos de teclado" Style="{StaticResource Texto.SecaoLateral}" Margin="{StaticResource Margem.PrimeiraSecaoLateral}" />
+                                    <ItemsControl Focusable="False">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate DataType="{x:Type vm:Atalho}">
+                                                <DockPanel Height="{StaticResource Altura.ItemLateral}">
+                                                    <Border DockPanel.Dock="Right" Style="{StaticResource Tecla.Lateral}">
+                                                        <TextBlock Text="{Binding Tecla}" />
+                                                    </Border>
+                                                    <TextBlock Text="{Binding Acao}" Style="{StaticResource Texto.Lateral}" />
+                                                </DockPanel>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                        <ItemsControl.ItemsSource>
+                                            <x:Static Member="vm:Ajuda.Atalhos" />
+                                        </ItemsControl.ItemsSource>
+                                    </ItemsControl>
+                                    <c:TextoEspacado Texto="Dicas" Style="{StaticResource Texto.SecaoLateral}" />
+                                    <ItemsControl Focusable="False" ItemsSource="{x:Static vm:Ajuda.Dicas}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <DockPanel Margin="{StaticResource Margem.ItemDica}">
+                                                    <TextBlock DockPanel.Dock="Left" Text="•" Style="{StaticResource Texto.Lateral}" VerticalAlignment="Top"
+                                                               Margin="{StaticResource Margem.Marcador}" />
+                                                    <TextBlock Text="{Binding}" Style="{StaticResource Texto.Lateral}" />
+                                                </DockPanel>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Grid>
+                        </ScrollViewer>
+                    </DockPanel>
+                </Border>
+
+                <!-- Barra lateral: abas verticais "Ações rápidas" e "Ajuda". -->
+                <Border Grid.Column="2" Width="{StaticResource Largura.BarraLateral}" Background="{StaticResource Pincel.Superficie}"
+                        BorderBrush="{StaticResource Pincel.Borda}" BorderThickness="1,0,0,0">
+                    <StackPanel>
+                        <Button Style="{StaticResource Botao.AbaLateral}" c:Ui.Ativo="{Binding AcoesAberto}" Command="{Binding AlternarPainelCommand}"
+                                CommandParameter="{x:Static vm:ShellViewModel.PainelAcoes}" ToolTip="Ações rápidas">
+                            <StackPanel>
+                                <TextBlock Text="Ações rápidas">
+                                    <TextBlock.LayoutTransform>
+                                        <RotateTransform Angle="90" />
+                                    </TextBlock.LayoutTransform>
+                                </TextBlock>
+                                <c:Icone Geometria="{StaticResource Icone.SetaEsquerda}" Tamanho="{StaticResource Tamanho.Seta}" Margin="{StaticResource Margem.Pequena}" />
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource Botao.AbaLateral}" c:Ui.Ativo="{Binding AjudaAberto}" Command="{Binding AlternarPainelCommand}"
+                                CommandParameter="{x:Static vm:ShellViewModel.PainelAjuda}" ToolTip="Ajuda">
+                            <StackPanel>
+                                <TextBlock Text="Ajuda">
+                                    <TextBlock.LayoutTransform>
+                                        <RotateTransform Angle="90" />
+                                    </TextBlock.LayoutTransform>
+                                </TextBlock>
+                                <c:Icone Geometria="{StaticResource Icone.SetaEsquerda}" Tamanho="{StaticResource Tamanho.Seta}" Margin="{StaticResource Margem.Pequena}" />
+                            </StackPanel>
                         </Button>
                     </StackPanel>
                 </Border>
             </Grid>
+
             <!-- ===================== Rodapé ===================== -->
-            <Border Grid.Row="4" Background="{StaticResource Pincel.Superficie}" BorderBrush="{StaticResource Pincel.Borda}" BorderThickness="0,1,0,0"
+            <Border Grid.Row="5" Background="{StaticResource Pincel.Superficie}" BorderBrush="{StaticResource Pincel.Borda}" BorderThickness="0,1,0,0"
                     Padding="{StaticResource Padding.Rodape}">
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -432,7 +598,7 @@
 
             <!-- ===================== Pesquisa global (Ctrl+K) ===================== -->
             <!-- Camada escura sobre a janela inteira, inclusive as barras; o cartão cai em cima da barra de pesquisa. -->
-            <Grid x:Name="CamadaPesquisa" Grid.RowSpan="5" DataContext="{Binding Pesquisa}"
+            <Grid x:Name="CamadaPesquisa" Grid.RowSpan="6" DataContext="{Binding Pesquisa}"
                   Visibility="{Binding Aberta, Converter={StaticResource Visible}}" IsVisibleChanged="OnPesquisaVisivel">
                 <Rectangle Fill="{StaticResource Pincel.Overlay}">
                     <Rectangle.InputBindings>
@@ -521,7 +687,7 @@
             </Grid>
 
             <!-- ===================== Confirmação (fechar aba com alterações) ===================== -->
-            <Grid Grid.RowSpan="5" DataContext="{Binding Confirmacao}" Visibility="{Binding Converter={StaticResource Visible}}">
+            <Grid Grid.RowSpan="6" DataContext="{Binding Confirmacao}" Visibility="{Binding Converter={StaticResource Visible}}">
                 <Rectangle Fill="{StaticResource Pincel.Overlay}">
                     <Rectangle.InputBindings>
                         <MouseBinding MouseAction="LeftClick" Command="{Binding CancelarCommand}" />

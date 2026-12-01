@@ -142,6 +142,19 @@ public class AbasTests
     }
 
     [Fact]
+    public async Task Fechar_as_da_direita_mantem_a_aba_e_as_anteriores()
+    {
+        var (g, _) = Criar();
+        g.Abrir("a", () => Aba("a"));
+        var b = g.Abrir("b", () => Aba("b"))!;
+        g.Abrir("c", () => Aba("c"));
+        g.Abrir("d", () => Aba("d"));
+        await g.FecharDireitaAsync(b);
+        Assert.Equal(["a", "b"], Ids(g));
+        Assert.Same(b, g.Ativa);
+    }
+
+    [Fact]
     public void Alteracao_na_tela_acende_a_bolinha_da_aba()
     {
         var tela = new TelaPendenteViewModel("Pedido de compra", "Compras", "");

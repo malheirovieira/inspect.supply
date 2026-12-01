@@ -122,11 +122,32 @@ public partial class ListPage : UserControl
 
     private void OnSearchKey(object sender, KeyEventArgs e) { if (e.Key == Key.Enter) _ = ReloadAsync(); }
 
+    // Teclas da grade (painel Ajuda): Enter edita, Insert inclui, Delete exclui.
     private void OnGridKey(object sender, KeyEventArgs e)
     {
-        if (e.Key != Key.Enter) return;
-        e.Handled = true;
-        OpenSelected();
+        switch (e.Key)
+        {
+            case Key.Enter: e.Handled = true; OpenSelected(); break;
+            case Key.Insert when NewButton.Visibility == Visibility.Visible: e.Handled = true; OnNew(sender, e); break;
+            case Key.Delete: e.Handled = true; _ = DeleteSelectedAsync(); break;
+        }
+    }
+
+    // Só o rascunho da própria pessoa pode ser excluído (a API confere de novo).
+    private async Task DeleteSelectedAsync()
+    {
+        if (Table.SelectedItem is not RequisitionRowView view) return;
+        var owner = Window.GetWindow(this);
+        if (view.Row.Status != "RASCUNHO" || !view.Row.Mine)
+        {
+            MessageBox.Show(owner, "Só os seus rascunhos podem ser excluídos.", "Excluir", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        if (MessageBox.Show(owner, "Excluir este rascunho? Os itens e as fotos também serão apagados.", "Excluir rascunho",
+                MessageBoxButton.OKCancel, MessageBoxImage.Warning) != MessageBoxResult.OK) return;
+        var result = await ApiClient.Current.DeleteAsync($"/requisicoes/{view.Row.Id}");
+        if (!result.Ok) MessageBox.Show(owner, result.Message ?? "Não foi possível excluir.", "Excluir", MessageBoxButton.OK, MessageBoxImage.Warning);
+        await ReloadAsync();
     }
 
     private void OnOpen(object sender, MouseButtonEventArgs e) => OpenSelected();

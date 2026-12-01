@@ -1284,4 +1284,179 @@
         <Setter Property="FontSize" Value="{StaticResource Fonte.Tamanho.Marca}" />
         <Setter Property="Margin" Value="{StaticResource Margem.BotaoEntrar}" />
     </Style>
+
+    <!-- ===================== Faixa de ícones e barra lateral (estilo TOTVS RM, 01/12/2026) ===================== -->
+    <!-- Abas dos módulos (Início, Agenda, Compras...): texto de 13 px; Ui.Ativo = laranja (Início/Agenda abertos). -->
+    <Style x:Key="Botao.AbaModulo" TargetType="ButtonBase" BasedOn="{StaticResource Botao.Base}">
+        <Setter Property="Height" Value="{StaticResource Altura.AbaModulo}" />
+        <Setter Property="Padding" Value="{StaticResource Padding.AbaModulo}" />
+        <Setter Property="Margin" Value="{StaticResource Margem.AbaModulo}" />
+        <Setter Property="VerticalAlignment" Value="Bottom" />
+        <Setter Property="FontSize" Value="{StaticResource Fonte.Tamanho.Pequeno}" />
+        <Setter Property="BorderThickness" Value="{StaticResource Borda.AbaModulo}" />
+        <Setter Property="c:Ui.Raio" Value="{StaticResource Raio.AbaModulo}" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{StaticResource Pincel.Hover}" />
+            </Trigger>
+            <Trigger Property="c:Ui.Ativo" Value="True">
+                <Setter Property="Foreground" Value="{StaticResource Pincel.Primaria}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <!-- Aba de módulo com faixa (Border, para aceitar clique e dois cliques). Ui.Ativo =
+         selecionada: fundo da faixa e contorno, encostada nela. -->
+    <Style x:Key="Aba.ModuloFaixa" TargetType="Border">
+        <Setter Property="Height" Value="{StaticResource Altura.AbaModulo}" />
+        <Setter Property="Padding" Value="{StaticResource Padding.AbaModulo}" />
+        <Setter Property="Margin" Value="{StaticResource Margem.AbaModulo}" />
+        <Setter Property="VerticalAlignment" Value="Bottom" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="{StaticResource Borda.AbaModulo}" />
+        <Setter Property="CornerRadius" Value="{StaticResource Raio.AbaModulo}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="TextElement.FontSize" Value="{StaticResource Fonte.Tamanho.Pequeno}" />
+        <Setter Property="TextElement.Foreground" Value="{StaticResource Pincel.Texto}" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{StaticResource Pincel.Hover}" />
+            </Trigger>
+            <Trigger Property="c:Ui.Ativo" Value="True">
+                <Setter Property="Background" Value="{StaticResource Pincel.SuperficieSuave}" />
+                <Setter Property="BorderBrush" Value="{StaticResource Pincel.Borda}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- Botão grande da faixa: ícone em cima e nome embaixo (até 2 linhas). -->
+    <Style x:Key="Botao.Faixa" TargetType="Button" BasedOn="{StaticResource Botao.Base}">
+        <Setter Property="Height" Value="NaN" />
+        <Setter Property="MinWidth" Value="{StaticResource Largura.MinBotaoFaixa}" />
+        <Setter Property="MaxWidth" Value="{StaticResource Largura.MaxBotaoFaixa}" />
+        <Setter Property="Padding" Value="{StaticResource Padding.BotaoFaixa}" />
+        <Setter Property="VerticalAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Top" />
+        <Setter Property="FontSize" Value="{StaticResource Fonte.Tamanho.Etiqueta}" />
+        <Setter Property="c:Ui.Raio" Value="{StaticResource Raio.Tela}" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{StaticResource Pincel.Hover}" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+                <Setter Property="Background" Value="{StaticResource Pincel.Segmentado}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="Texto.BotaoFaixa" TargetType="TextBlock">
+        <Setter Property="TextAlignment" Value="Center" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+    <Style x:Key="Texto.GrupoFaixa" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{StaticResource Fonte.Tamanho.Mini}" />
+        <Setter Property="Foreground" Value="{StaticResource Pincel.TextoTerciario}" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="Margin" Value="{StaticResource Margem.NomeGrupoFaixa}" />
+    </Style>
+
+    <!-- Botões só de ícone da barra de título (sino, recolher a faixa): 30x30, sem fundo. -->
+    <Style x:Key="Botao.IconeTitulo" TargetType="ButtonBase" BasedOn="{StaticResource Botao.Base}">
+        <Setter Property="Width" Value="{StaticResource Tamanho.BotaoTitulo}" />
+        <Setter Property="Height" Value="{StaticResource Tamanho.BotaoTitulo}" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Foreground" Value="{StaticResource Pincel.TextoSecundario}" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Foreground" Value="{StaticResource Pincel.Texto}" />
+            </Trigger>
+            <Trigger Property="ToggleButton.IsChecked" Value="True">
+                <Setter Property="Foreground" Value="{StaticResource Pincel.Primaria}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <!-- Empresa e usuário na barra de título (texto de 13 px, hover cinza). -->
+    <Style x:Key="Botao.TextoTitulo" TargetType="Button" BasedOn="{StaticResource Botao.Base}">
+        <Setter Property="Height" Value="{StaticResource Tamanho.BotaoTitulo}" />
+        <Setter Property="Padding" Value="{StaticResource Padding.Selo}" />
+        <Setter Property="FontSize" Value="{StaticResource Fonte.Tamanho.Pequeno}" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{StaticResource Pincel.Hover}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="Circulo.Avatar" TargetType="Border">
+        <Setter Property="Width" Value="{StaticResource Tamanho.Avatar}" />
+        <Setter Property="Height" Value="{StaticResource Tamanho.Avatar}" />
+        <Setter Property="CornerRadius" Value="{StaticResource Raio.Pilula}" />
+        <Setter Property="Background" Value="{StaticResource Pincel.PrimariaClara}" />
+        <Setter Property="TextElement.Foreground" Value="{StaticResource Pincel.PrimariaEscura}" />
+        <Setter Property="TextElement.FontSize" Value="{StaticResource Fonte.Tamanho.Avatar}" />
+        <Setter Property="TextElement.FontWeight" Value="Bold" />
+        <Setter Property="Margin" Value="{StaticResource Margem.IconeTexto}" />
+        <Setter Property="ClipToBounds" Value="True" />
+    </Style>
+
+    <!-- Abas verticais da barra lateral (Ações rápidas, Ajuda). Ui.Ativo = painel aberto. -->
+    <Style x:Key="Botao.AbaLateral" TargetType="Button" BasedOn="{StaticResource Botao.Base}">
+        <Setter Property="Width" Value="{StaticResource Largura.BarraLateral}" />
+        <Setter Property="Height" Value="NaN" />
+        <Setter Property="Padding" Value="{StaticResource Padding.AbaLateral}" />
+        <Setter Property="Margin" Value="{StaticResource Margem.AbaLateral}" />
+        <Setter Property="FontSize" Value="{StaticResource Fonte.Tamanho.Etiqueta}" />
+        <Setter Property="c:Ui.Raio" Value="{StaticResource Raio.AbaLateral}" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{StaticResource Pincel.Hover}" />
+            </Trigger>
+            <Trigger Property="c:Ui.Ativo" Value="True">
+                <Setter Property="Background" Value="{StaticResource Pincel.PrimariaClara}" />
+                <Setter Property="Foreground" Value="{StaticResource Pincel.PrimariaEscura}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="Botao.ItemLateral" TargetType="Button" BasedOn="{StaticResource Botao.Base}">
+        <Setter Property="Height" Value="{StaticResource Altura.ItemLateral}" />
+        <Setter Property="Padding" Value="{StaticResource Padding.ItemLateral}" />
+        <Setter Property="FontSize" Value="{StaticResource Fonte.Tamanho.Pequeno}" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{StaticResource Pincel.Hover}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="Texto.SecaoLateral" TargetType="c:TextoEspacado">
+        <Setter Property="FontSize" Value="{StaticResource Fonte.Tamanho.Mini}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Espacamento" Value="{StaticResource Espacamento.Maiusculas}" />
+        <Setter Property="Maiusculas" Value="True" />
+        <Setter Property="Foreground" Value="{StaticResource Pincel.TextoTerciario}" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="Margin" Value="{StaticResource Margem.SecaoLateral}" />
+    </Style>
+    <Style x:Key="Texto.Lateral" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{StaticResource Fonte.Tamanho.Pequeno}" />
+        <Setter Property="Foreground" Value="{StaticResource Pincel.Texto}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style x:Key="Texto.DetalheLateral" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{StaticResource Fonte.Tamanho.Mini}" />
+        <Setter Property="Foreground" Value="{StaticResource Pincel.Inativo}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style x:Key="Tecla.Lateral" TargetType="Border" BasedOn="{StaticResource Tecla.Pequena}">
+        <Setter Property="Padding" Value="{StaticResource Padding.TeclaLateral}" />
+        <Setter Property="TextElement.FontSize" Value="{StaticResource Fonte.Tamanho.Mini}" />
+    </Style>
+    <!-- Fundo da faixa de ícones (fixa ou flutuante). -->
+    <Style x:Key="Faixa.Fundo" TargetType="Border">
+        <Setter Property="Height" Value="{StaticResource Altura.Faixa}" />
+        <Setter Property="Padding" Value="{StaticResource Padding.Faixa}" />
+        <Setter Property="Background" Value="{StaticResource Pincel.SuperficieSuave}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Pincel.Borda}" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
+    </Style>
 </ResourceDictionary>
