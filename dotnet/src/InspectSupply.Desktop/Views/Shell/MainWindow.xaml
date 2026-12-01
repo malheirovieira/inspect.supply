@@ -189,6 +189,8 @@
                                                     <Run Text="{Binding Nome, Mode=OneWay}" />
                                                 </TextBlock>
                                                 <TextBlock Text="{Binding Cnpj}" Style="{StaticResource Texto.Rodape}" Margin="{StaticResource Margem.Pequena}" />
+                                                <TextBlock Text="{Binding TextoSemEmpresa}" Style="{StaticResource Texto.Dica}" Margin="{StaticResource Margem.Pequena}"
+                                                           Visibility="{Binding SemEmpresas, Converter={StaticResource Visible}}" />
                                             </StackPanel>
                                         </Border>
 
@@ -240,6 +242,14 @@
                                                     </DataTemplate>
                                                 </ItemsControl.ItemTemplate>
                                             </ItemsControl>
+
+                                            <Button Style="{StaticResource Botao.ResultadoPesquisa}" Command="{Binding NovaEmpresaCommand}"
+                                                    ToolTip="{Binding DicaEditar}" ToolTipService.ShowOnDisabled="True" ToolTipService.IsEnabled="{Binding PodeEditar, Converter={StaticResource Inverter}}">
+                                                <DockPanel>
+                                                    <c:Icone DockPanel.Dock="Left" Geometria="{StaticResource Icone.Mais}" Margin="{StaticResource Margem.IconePesquisa}" />
+                                                    <TextBlock Text="Cadastrar empresa" Foreground="{StaticResource Pincel.Texto}" VerticalAlignment="Center" />
+                                                </DockPanel>
+                                            </Button>
 
                                             <Button Style="{StaticResource Botao.ResultadoPesquisa}" Command="{Binding DadosGrupoCommand}"
                                                     ToolTip="{Binding DicaEditar}" ToolTipService.ShowOnDisabled="True" ToolTipService.IsEnabled="{Binding PodeEditar, Converter={StaticResource Inverter}}">

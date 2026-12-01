@@ -152,4 +152,53 @@ public class EmpresaTests
         Assert.Equal("Outra empresa do grupo já usa esta sigla.", vm.Erros["sigla"]);
         Assert.False(fechou);
     }
+
+    [Fact]
+    public async Task Cadastrar_empresa_sugere_o_proximo_codigo()
+    {
+        var vm = new Api().Criar();
+        await vm.CarregarAsync();
+        int? sugerido = null;
+        vm.PediuNovaEmpresa += c => sugerido = c;
+        vm.Aberto = true;
+        vm.NovaEmpresaCommand.Execute(null);
+        Assert.Equal(3, sugerido);
+        Assert.False(vm.Aberto);
+    }
+
+    [Fact]
+    public async Task Sem_empresas_avisa_e_a_primeira_recebe_o_codigo_1()
+    {
+        var vm = new EmpresaMenuViewModel(new EmpresaMenuViewModel.Api(
+            () => Task.FromResult<EmpresasResponse?>(new EmpresasResponse("Grupo EngeBag", null, [], true)),
+            id => Task.FromResult(ActionResult.Success(id))), "Grupo EngeBag");
+        await vm.CarregarAsync();
+        Assert.True(vm.SemEmpresas);
+        Assert.Equal("Nenhuma empresa cadastrada no grupo. Use “Cadastrar empresa”.", vm.TextoSemEmpresa);
+        Assert.Equal(1, vm.ProximoCodigo);
+        Assert.False(vm.DadosEmpresaCommand.CanExecute(null));
+        Assert.True(vm.NovaEmpresaCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public async Task Nova_empresa_abre_vazia_com_o_codigo_e_envia_os_dados()
+    {
+        object? enviado = null;
+        var carregou = false;
+        var vm = new CadastroEmpresaViewModel(false, new CadastroEmpresaViewModel.Api(
+            () => { carregou = true; return Task.FromResult<object?>(null); },
+            d => { enviado = d; return Task.FromResult(ActionResult.Success(Guid.NewGuid())); }), codigoSugerido: 3);
+        await vm.CarregarAsync();
+        Assert.False(carregou);
+        Assert.Null(vm.Erro);
+        Assert.Equal("Nova empresa", vm.Titulo);
+        Assert.Equal("Cadastrar empresa", vm.TextoSalvar);
+        Assert.Equal("3", vm.Codigo);
+
+        vm.RazaoSocial = "Bag Cleaner Higienização Ltda"; vm.Nome = "Bag Cleaner"; vm.Sigla = "bag";
+        await vm.SalvarCommand.ExecuteAsync(null);
+        var salvo = Assert.IsType<EmpresaDados>(enviado);
+        Assert.Equal(3, salvo.Codigo);
+        Assert.Equal("BAG", salvo.Sigla);
+    }
 }

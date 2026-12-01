@@ -11,7 +11,8 @@ namespace InspectSupply.Api.Endpoints;
 // Botão da empresa na barra (decisões de 01/12/2026):
 // - GET /empresas: as empresas do grupo que a pessoa acessa e a selecionada;
 // - PUT /me/empresa: troca a empresa selecionada (filtra as listas de requisições);
-// - GET/PUT /empresas/{id} e /grupo: dados da empresa e do grupo, só para ADMIN.
+// - POST /empresas, GET/PUT /empresas/{id} e /grupo: cadastrar empresa e dados da empresa
+//   e do grupo, só para ADMIN.
 // O grupo (companyId) vem SEMPRE da sessão; a empresa é conferida contra ele.
 public static class EmpresasEndpoints
 {
@@ -66,8 +67,59 @@ public static class EmpresasEndpoints
         return new EmpresasResponse(s.CompanyName, await SelecionadaAsync(conn, s, acessiveis), acessiveis, Admin(s));
     }
 
+    // Código, sigla e nome fantasia não se repetem dentro do grupo (id: a própria empresa, na edição).
+    private static async Task<Dictionary<string, string>> RepetidosAsync(IDbConnection conn, Guid companyId, EmpresaDados d, Guid id)
+    {
+        var erros = new Dictionary<string, string>();
+        async Task<bool> Existe(string condicao, object valor) => await conn.ExecuteScalarAsync<bool>(
+            $"select exists (select 1 from public.business_units where company_id = @companyId and {condicao} and id <> @id)",
+            new { companyId, valor, id });
+        if (await Existe("code = @valor", d.Codigo!)) erros["codigo"] = "Outra empresa do grupo já usa este código.";
+        if (await Existe("prefix = @valor", d.Sigla)) erros["sigla"] = "Outra empresa do grupo já usa esta sigla.";
+        if (await Existe("lower(name) = lower(@valor)", d.NomeFantasia)) erros["nomeFantasia"] = "Outra empresa do grupo já usa este nome fantasia.";
+        return erros;
+    }
+
     public static void MapEmpresas(this WebApplication app)
     {
+        // Cadastrar empresa no grupo (só ADMIN). Entra ativa; as alçadas começam em zero.
+        app.MapPost("/empresas", async (EmpresaDados input, HttpContext http, NpgsqlDataSource db, CancellationToken ct) =>
+        {
+            var s = http.GetSession();
+            if (!Admin(s)) return Results.Ok(ActionResult.Fail("Só administradores cadastram empresas."));
+            var lido = C.ValidarEmpresa(input);
+            if (!lido.Ok) return Results.Ok(ActionResult.Fail("Confira os campos destacados.", lido.Erros));
+            var d = lido.Valor!;
+
+            await using var conn = await db.OpenConnectionAsync(ct);
+            var erros = await RepetidosAsync(conn, s.CompanyId, d, Guid.Empty);
+            if (erros.Count > 0) return Results.Ok(ActionResult.Fail("Confira os campos destacados.", erros));
+            try
+            {
+                var id = await conn.ExecuteScalarAsync<Guid>(
+                    """
+                    insert into public.business_units
+                      (company_id, code, legal_name, name, prefix, cnpj, state_registration, address_zip, address_street, address_number,
+                       address_district, address_city, address_state, contact_phone, contact_email)
+                    values
+                      (@companyId, @Codigo, @RazaoSocial, @NomeFantasia, @Sigla, @Cnpj, @InscricaoEstadual, @Cep, @Rua, @Numero,
+                       @Bairro, @Cidade, @Uf, @Telefone, @Email)
+                    returning id
+                    """,
+                    new
+                    {
+                        companyId = s.CompanyId, d.Codigo, d.RazaoSocial, d.NomeFantasia, d.Sigla, d.Cnpj, d.InscricaoEstadual,
+                        d.Endereco.Cep, d.Endereco.Rua, d.Endereco.Numero, d.Endereco.Bairro, d.Endereco.Cidade, d.Endereco.Uf,
+                        d.Telefone, d.Email,
+                    });
+                return Results.Ok(ActionResult.Success(id, "Empresa cadastrada."));
+            }
+            catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.UniqueViolation)
+            {
+                return Results.Ok(ActionResult.Fail("Já existe outra empresa do grupo com este nome, código ou sigla."));
+            }
+        }).RequireSupplySession();
+
         app.MapGet("/empresas", async (HttpContext http, NpgsqlDataSource db, CancellationToken ct) =>
         {
             await using var conn = await db.OpenConnectionAsync(ct);
@@ -116,16 +168,7 @@ public static class EmpresasEndpoints
                 "select exists (select 1 from public.business_units where id = @id and company_id = @companyId)", new { id, companyId = s.CompanyId });
             if (!existe) return Results.NotFound();
 
-            // Código e sigla não se repetem dentro do grupo.
-            var erros = new Dictionary<string, string>();
-            if (await conn.ExecuteScalarAsync<bool>(
-                    "select exists (select 1 from public.business_units where company_id = @companyId and code = @code and id <> @id)",
-                    new { companyId = s.CompanyId, code = d.Codigo, id }))
-                erros["codigo"] = "Outra empresa do grupo já usa este código.";
-            if (await conn.ExecuteScalarAsync<bool>(
-                    "select exists (select 1 from public.business_units where company_id = @companyId and prefix = @prefix and id <> @id)",
-                    new { companyId = s.CompanyId, prefix = d.Sigla, id }))
-                erros["sigla"] = "Outra empresa do grupo já usa esta sigla.";
+            var erros = await RepetidosAsync(conn, s.CompanyId, d, id);
             if (erros.Count > 0) return Results.Ok(ActionResult.Fail("Confira os campos destacados.", erros));
 
             try

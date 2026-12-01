@@ -38,6 +38,8 @@ public sealed partial class EmpresaMenuViewModel : ObservableObject
     public event Action? Trocou;
     public event Action<Guid>? PediuDadosEmpresa;
     public event Action? PediuDadosGrupo;
+    // Cadastrar empresa: leva o próximo código livre como sugestão.
+    public event Action<int>? PediuNovaEmpresa;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Nome), nameof(Codigo), nameof(TemCodigo), nameof(Cnpj), nameof(TemEmpresa))]
@@ -49,7 +51,7 @@ public sealed partial class EmpresaMenuViewModel : ObservableObject
     private string _grupo;
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(DadosEmpresaCommand), nameof(DadosGrupoCommand))]
+    [NotifyCanExecuteChangedFor(nameof(DadosEmpresaCommand), nameof(DadosGrupoCommand), nameof(NovaEmpresaCommand))]
     [NotifyPropertyChangedFor(nameof(DicaEditar))]
     private bool _podeEditar;
 
@@ -69,6 +71,12 @@ public sealed partial class EmpresaMenuViewModel : ObservableObject
     public string Cnpj => Selecionada?.Cnpj is { } c ? $"CNPJ {C.FormatarCnpj(c)}" : "";
     public string DicaEditar => PodeEditar ? "" : "Só administradores alteram os dados.";
     public bool VariasEmpresas => Empresas.Count > 1;
+    public bool SemEmpresas => Empresas.Count == 0;
+    public string TextoSemEmpresa => PodeEditar
+        ? "Nenhuma empresa cadastrada no grupo. Use “Cadastrar empresa”."
+        : "Nenhuma empresa liberada para você. Fale com o administrador.";
+    // Próximo código livre: o maior usado + 1 (1 se ainda não há).
+    public int ProximoCodigo => Empresas.Select(e => e.Empresa.Codigo ?? 0).DefaultIfEmpty(0).Max() + 1;
 
     partial void OnAbertoChanged(bool value)
     {
@@ -86,6 +94,8 @@ public sealed partial class EmpresaMenuViewModel : ObservableObject
         Empresas.Clear();
         foreach (var e in r.Empresas) Empresas.Add(new EmpresaOpcao(e, e.Id == r.SelecionadaId));
         OnPropertyChanged(nameof(VariasEmpresas));
+        OnPropertyChanged(nameof(SemEmpresas));
+        OnPropertyChanged(nameof(TextoSemEmpresa));
     }
 
     [RelayCommand]
@@ -121,6 +131,13 @@ public sealed partial class EmpresaMenuViewModel : ObservableObject
     private bool PodeEditarEmpresa() => PodeEditar && Selecionada is not null;
 
     [RelayCommand(CanExecute = nameof(PodeEditar))]
+    private void NovaEmpresa()
+    {
+        Aberto = false;
+        PediuNovaEmpresa?.Invoke(ProximoCodigo);
+    }
+
+    [RelayCommand(CanExecute = nameof(PodeEditar))]
     private void DadosGrupo()
     {
         Aberto = false;
@@ -136,18 +153,25 @@ public sealed partial class CadastroEmpresaViewModel : ObservableObject
 
     private readonly Api _api;
 
-    public CadastroEmpresaViewModel(bool grupo, Api api)
+    // codigoSugerido: só na inclusão ("Cadastrar empresa"); o formulário abre vazio com ele.
+    public CadastroEmpresaViewModel(bool grupo, Api api, int? codigoSugerido = null)
     {
         EhGrupo = grupo;
         _api = api;
+        Nova = !grupo && codigoSugerido is not null;
+        if (Nova) _codigo = codigoSugerido!.Value.ToString();
     }
 
     public bool EhGrupo { get; }
     public bool EhEmpresa => !EhGrupo;
-    public string Titulo => EhGrupo ? "Grupo empresarial" : "Dados da empresa";
+    public bool Nova { get; }
+    public string Titulo => EhGrupo ? "Grupo empresarial" : Nova ? "Nova empresa" : "Dados da empresa";
     public string Subtitulo => EhGrupo
         ? "Dados do grupo que reúne as empresas desta conta."
-        : "A razão social aparece no topo do SUPPLY. A sigla numera as requisições novas (ex.: ENG-0042/26).";
+        : Nova
+            ? "Cadastre uma empresa do grupo. A sigla numera as requisições dela (ex.: ENG-0042/26)."
+            : "A razão social aparece no topo do SUPPLY. A sigla numera as requisições novas (ex.: ENG-0042/26).";
+    public string TextoSalvar => Nova ? "Cadastrar empresa" : "Salvar alterações";
 
     public event Action? Fechou;
     public event Action? Salvou;
@@ -180,6 +204,7 @@ public sealed partial class CadastroEmpresaViewModel : ObservableObject
 
     public async Task CarregarAsync()
     {
+        if (Nova) { Carregando = false; return; }
         Carregando = true;
         var dados = await _api.Carregar();
         Carregando = false;

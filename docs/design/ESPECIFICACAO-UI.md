@@ -84,9 +84,9 @@ São ícones de traço fino (estilo Lucide), em grade 16×16, com traço 1,2, po
 
 As barras foram compactadas. O menu suspenso dos módulos deu lugar a uma **faixa de ícones**, e uma **barra lateral** à direita traz Ações rápidas e Ajuda. A janela tem 6 linhas: barra de título, abas dos módulos, faixa, abas abertas com a barra de caminho, área de trabalho com a barra lateral, e rodapé.
 
-### 2.1 Barra de título (44 px, fundo preto neutro `Cor.BarraTitulo` #171717, modo noturno, padding 0 4 0 14)
+### 2.1 Barra de título (44 px, fundo cinza-chumbo `Cor.BarraTitulo` #2B2B2E, como a barra de endereço do navegador no modo escuro, padding 0 4 0 14)
 
-Decisão de 01/12/2026: a barra de cima é escura para separar o cabeçalho da área de trabalho. Os tons são neutros, sem azul. Os textos ficam em `Cor.TextoBarra` (#EDEDED) e os ícones e botões da janela em `Cor.TextoBarraApoio` (#A3A3A3), que fica branco no hover. O hover dos botões de texto usa `Cor.HoverBarra`. A pesquisa tem fundo `Cor.PesquisaBarra` com borda `Cor.BordaPesquisaBarra`, e as divisórias também usam essa cor. A marca segue em laranja. Os menus que abrem da barra (empresa e notificações) continuam brancos. Os estilos são os `*Escura`/`*Escuro` do Controls.xaml.
+Decisão de 01/12/2026: a barra de cima é escura para separar o cabeçalho da área de trabalho. Os tons são neutros, sem azul. Os textos ficam em `Cor.TextoBarra` (#E8E8EA) e os ícones e botões da janela em `Cor.TextoBarraApoio` (#B1B1B6), que fica branco no hover. O hover dos botões de texto usa `Cor.HoverBarra`. A pesquisa fica mais escura que a barra, como o campo de endereço: fundo `Cor.PesquisaBarra` (#1E1E20) com borda `Cor.BordaPesquisaBarra`, e as divisórias também usam essa cor. A marca segue em laranja. Os menus que abrem da barra (empresa e notificações) continuam brancos. Os estilos são os `*Escura`/`*Escuro` do Controls.xaml.
 
 - **À esquerda:**
   - "SUPPLY" (`Texto.Marca`), seguido de uma divisória;
@@ -96,7 +96,9 @@ Decisão de 01/12/2026: a barra de cima é escura para separar o cabeçalho da �
     - **Opções** (linhas de 36 px como os resultados da pesquisa):
       - **Alterar dados da empresa**: abre a janela "Dados da empresa";
       - **Alterar empresa selecionada**: abre, no próprio menu, a lista das empresas do grupo que a pessoa acessa, com o código em laranja, a razão social e ✓ na atual. Escolher outra grava a escolha no usuário, fecha o menu e recarrega as listas abertas;
+      - **Cadastrar empresa** (só ADMIN): abre a janela "Nova empresa", vazia e com o próximo código livre já sugerido. Salvar faz `POST /empresas`, com as mesmas validações e checagem de código, sigla e nome fantasia repetidos. A empresa entra ativa, e o menu recarrega;
       - **Alterar grupo empresarial**: abre a janela "Grupo empresarial".
+    - **Sem nenhuma empresa:** o cabeçalho mostra o nome do grupo e o aviso "Nenhuma empresa cadastrada no grupo. Use “Cadastrar empresa”." Para quem não é ADMIN, o aviso é "Nenhuma empresa liberada para você. Fale com o administrador."
     - **Rodapé:** "Grupo empresarial: ‹nome›".
     - **Permissão:** só ADMIN altera os dados. Para os outros, as duas opções de alterar ficam desabilitadas, com a dica "Só administradores alteram os dados.". Trocar a empresa selecionada vale para todos.
     - **Efeito da empresa selecionada:** as listas de requisições (Requisições, Aprovação, Pedido de compra e Conferência) mostram só essa empresa, e a nova requisição já vem com ela. A escolha fica em `users.selected_business_unit_id`. Se a pessoa perder o acesso a ela, vale a primeira empresa acessível.

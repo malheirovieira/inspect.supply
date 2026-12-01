@@ -93,20 +93,20 @@ public partial class MainWindow : Window, IAbreRequisicao
         _perfil.Show();
     }
 
-    // "Dados da empresa" e "Grupo empresarial": uma janela de cada (pedir de novo traz a aberta).
-    private readonly Dictionary<bool, Dialogos.CadastroEmpresaWindow> _cadastros = [];
+    // "Dados da empresa", "Nova empresa" e "Grupo empresarial": uma janela de cada (pedir de novo traz a aberta).
+    private readonly Dictionary<string, Dialogos.CadastroEmpresaWindow> _cadastros = [];
 
     private void AbrirJanelaCadastro(CadastroEmpresaViewModel cadastro)
     {
-        if (_cadastros.TryGetValue(cadastro.EhGrupo, out var aberta))
+        if (_cadastros.TryGetValue(cadastro.Titulo, out var aberta))
         {
             if (aberta.WindowState == WindowState.Minimized) aberta.WindowState = WindowState.Normal;
             aberta.Activate();
             return;
         }
         var janela = new Dialogos.CadastroEmpresaWindow(cadastro) { Owner = this };
-        _cadastros[cadastro.EhGrupo] = janela;
-        janela.Closed += (_, _) => _cadastros.Remove(cadastro.EhGrupo);
+        _cadastros[cadastro.Titulo] = janela;
+        janela.Closed += (_, _) => _cadastros.Remove(cadastro.Titulo);
         janela.Show();
     }
 

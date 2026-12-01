@@ -149,6 +149,9 @@ public sealed partial class ShellViewModel : ObservableObject
         menu.PediuDadosEmpresa += id => AbrirCadastro(new CadastroEmpresaViewModel(false, new CadastroEmpresaViewModel.Api(
             () => Ler(() => _api.GetAsync<EmpresaDados>($"/empresas/{id}")),
             dados => Gravar(() => _api.PutAsync($"/empresas/{id}", dados)))));
+        menu.PediuNovaEmpresa += codigo => AbrirCadastro(new CadastroEmpresaViewModel(false, new CadastroEmpresaViewModel.Api(
+            () => Task.FromResult<object?>(null),
+            dados => Gravar(() => _api.PostAsync("/empresas", dados))), codigo));
         menu.PediuDadosGrupo += () => AbrirCadastro(new CadastroEmpresaViewModel(true, new CadastroEmpresaViewModel.Api(
             () => Ler(() => _api.GetAsync<GrupoDados>("/grupo")),
             dados => Gravar(() => _api.PutAsync("/grupo", dados)))));

@@ -53,7 +53,7 @@
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                         <Button Content="Cancelar" Command="{Binding FecharCommand}" Height="{StaticResource Altura.CampoPerfil}"
                                 Margin="{StaticResource Margem.EntreBotoes}" />
-                        <Button Style="{StaticResource Botao.Primario}" Content="Salvar alterações" Command="{Binding SalvarCommand}"
+                        <Button Style="{StaticResource Botao.Primario}" Content="{Binding TextoSalvar}" Command="{Binding SalvarCommand}"
                                 Height="{StaticResource Altura.CampoPerfil}" IsDefault="True" />
                     </StackPanel>
                     <TextBlock Text="{Binding Erro}" Style="{StaticResource Texto.Erro}" VerticalAlignment="Center" Margin="0" />

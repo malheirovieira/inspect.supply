@@ -56,4 +56,5 @@
   <Geometry x:Key="Icone.Inventario">M3.5 2.5 h9 v11 h-9 z M5.3 6 l1 1 l1.8 -2 M9.5 6.2 h1.5 M5.3 10 l1 1 l1.8 -2 M9.5 10.2 h1.5</Geometry>
   <Geometry x:Key="Icone.Editar">M10.5 2.5 l3 3 l-7.5 7.5 H3 v-3 z M9 4 l3 3</Geometry>
   <Geometry x:Key="Icone.Marcado">M3.5 8.3 l2.9 2.9 l6.1 -6.4</Geometry>
+  <Geometry x:Key="Icone.Mais">M8 3 v10 M3 8 h10</Geometry>
 </ResourceDictionary>
