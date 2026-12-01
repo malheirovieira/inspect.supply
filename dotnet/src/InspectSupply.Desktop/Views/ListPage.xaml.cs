@@ -56,15 +56,14 @@ public partial class ListPage : UserControl
     private void Configure(ListMode mode)
     {
         _mode = mode;
-        var (title, description, statuses) = mode switch
+        var (_, _, statuses) = mode switch
         {
             ListMode.Approvals => ("Aprovação de compras", "Requisições que aguardam a sua aprovação como gestor ou diretor do setor.", (IReadOnlyList<string>)[]),
             ListMode.PurchaseQueue => ("Pedido de compra", "Compre as requisições aprovadas e acompanhe a previsão de chegada.", Purchase.QueueStatuses),
             ListMode.ReceiptQueue => ("Conferência física", "Registre a entrada dos materiais e confira com o pedido.", Receipt.QueueStatuses),
             _ => ("Solicitação de compra", "Peça os itens que sua área precisa e acompanhe o andamento.", Status.All),
         };
-        Title.Text = title;
-        Description.Text = description;
+
 
         var options = new List<StatusOption> { new(null, mode == ListMode.Requisitions ? "Todos os status" : "Todos da fila") };
         options.AddRange(statuses.Select(s => new StatusOption(s, Status.Label(s))));

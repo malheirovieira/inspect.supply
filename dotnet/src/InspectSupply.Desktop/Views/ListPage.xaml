@@ -2,23 +2,9 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:c="clr-namespace:InspectSupply.Desktop.Controles">
-    <!-- Lista de Requisições no estilo das telas do Inspect: cabeçalho com título, resumo e o
-         botão principal; cartão com a barra de filtros (campos preenchidos) e a tabela. -->
+    <!-- Lista de Requisições: abre direto no cartão com a barra de filtros (sem título nem
+         descrição, pedido de 01/12/2026). Nas telas de cadastro, a inclusão fica no fim da barra. -->
     <DockPanel>
-        <Grid DockPanel.Dock="Top" Margin="{StaticResource Margem.CabecalhoTela}">
-            <StackPanel>
-                <TextBlock x:Name="Title" Style="{StaticResource Texto.TituloTela}" />
-                <TextBlock x:Name="Description" Style="{StaticResource Texto.Apoio}" Margin="{StaticResource Margem.Pequena}" />
-            </StackPanel>
-            <Button x:Name="NewButton" Style="{StaticResource Botao.Primario}" HorizontalAlignment="Right" VerticalAlignment="Center"
-                    Click="OnNew" Visibility="Collapsed">
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="+" FontSize="{StaticResource Fonte.Tamanho.Marca}" Margin="{StaticResource Margem.IconeTexto}" VerticalAlignment="Center" />
-                    <TextBlock Text="Nova requisição" VerticalAlignment="Center" />
-                </StackPanel>
-            </Button>
-        </Grid>
-
         <Border Style="{StaticResource Cartao}">
             <DockPanel>
                 <!-- Barra de filtros -->
@@ -30,6 +16,12 @@
                             </Button>
                             <Button Style="{StaticResource Botao.IconePrimario}" ToolTip="Pesquisar" Click="OnRefresh">
                                 <c:Icone Geometria="{StaticResource Icone.Pesquisa}" Tamanho="{StaticResource Tamanho.IconePesquisa}" />
+                            </Button>
+                            <Button x:Name="NewButton" Style="{StaticResource Botao.Inclusao}" Click="OnNew" Visibility="Collapsed">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="+" FontSize="{StaticResource Fonte.Tamanho.Marca}" Margin="{StaticResource Margem.IconeTexto}" VerticalAlignment="Center" />
+                                    <TextBlock Text="Nova requisição" VerticalAlignment="Center" />
+                                </StackPanel>
                             </Button>
                         </StackPanel>
                         <StackPanel Orientation="Horizontal">

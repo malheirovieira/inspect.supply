@@ -127,7 +127,7 @@ Três colunas: as laterais têm a mesma largura (`*`), para a pesquisa ficar cen
   - **ativo** (módulo da janela ativa, ou Início quando não há janela visível): **só o texto em `Cor.Primaria`, SemiBold, sem caixa nem fundo**.
 - **Direita:** o sino de notificações (40×40, ícone de 17 px). Clicar nele mostra os avisos que a API já envia.
 - **Painel do menu** (`Popup`):
-  - 600 px de largura, a 44 px abaixo do topo do botão; fundo branco, borda `Cor.Borda`, `Raio.Cartao` e sombra de menu;
+  - 600 px de largura, 16 px abaixo do botão, ou seja, abaixo da linha da barra de módulos (decisão de 01/12/2026: no protótipo ficava a 44 px do topo e encostava na barra); fundo branco, borda `Cor.Borda`, `Raio.Cartao` e sombra de menu;
   - Relatórios e Parametrização se alinham pela **direita** do botão; os demais, pela esquerda;
   - **cabeçalho** (padding 18 24 14, borda inferior): o nome do módulo em maiúsculas (12 px, SemiBold, `CharacterSpacing` 80, `#4B5260`) e a descrição (14 px, `#3F4654`);
   - **itens** em 2 colunas, com 4 px de espaço e padding 10 12 14. Cada item tem padding 12 e `Raio.Controle`:
@@ -220,13 +220,13 @@ Agenda (descrição "Carregamentos, descargas e compromissos.") e Início abrem 
   - **Voltar** (←, 30×30): volta para a aba ativada antes, ou para o Início, pulando abas já fechadas. Fica cinza (`Cor.Desabilitado`) quando não há para onde voltar;
   - **Atualizar** (⟳, 30×30, também **F5**): recarrega os dados da tela;
   - campo cinza (`Cor.Fundo`, 28 px, `Raio.Controle`, 13 px) com "Módulo › **Tela**": o módulo em `Cor.TextoSecundario` e a tela em `Cor.Texto` SemiBold.
-- **Conteúdo** com fundo branco e padding 24. Sem aba ativa, aparece o "SUPPLY" do Início.
-- **Telas de lista** (modelo do Inspect):
-  - cabeçalho com o título (26 px), um resumo (14 px) e o botão primário à direita ("+ Nova requisição");
-  - cartão (borda `Cor.Borda`, `Raio.Cartao`) com a **barra de filtros** (padding 24 28, linha embaixo): busca com lupa (380 px), "Exibir" + lista (200 px), ambos **preenchidos** (fundo `Cor.Hover`, sem contorno, 36 px); à direita, "limpar" (× com contorno, 36×36) e **pesquisar** (lupa, laranja, 36×36);
-  - **estado vazio:** ícone num quadrado cinza de 46 px (`Raio.Cartao`), título de 15 px SemiBold e texto de 14 px centralizados.
-  - O título da tela é o mesmo nome da aba e do menu.
-- Cada aba mantém a sua tela viva: filtros, rolagem e seleção continuam como estavam ao trocar de aba.
+- **Conteúdo** com fundo branco e **margem de 8 px**: a tela ocupa quase toda a área. Sem aba ativa, aparece o "SUPPLY" do Início.
+- **Decisão de 01/12/2026:** as telas **não têm título nem descrição** (o nome já está na aba e na barra de caminho). Abrem direto na filtragem. Cantos quase retos (`Raio.Tela` = 2) no cartão, nos campos e nos botões do conteúdo.
+- **Telas de lista:**
+  - cartão (borda `Cor.Borda`, `Raio.Tela`) ocupando a área, com a **barra de filtros** no topo (padding 12 16, linha embaixo): busca com lupa (380 px), "Exibir" + lista (200 px), ambos **preenchidos** (fundo `Cor.Hover`, sem contorno, 36 px); à direita, "limpar" (× com contorno, 36×36), **pesquisar** (lupa, laranja, 36×36) e, **nas telas de cadastro**, o botão de inclusão (laranja, 36 px, por exemplo "+ Nova requisição");
+  - abaixo, a tabela;
+  - **estado vazio:** ícone num quadrado cinza de 46 px, título de 15 px SemiBold e texto de 14 px centralizados.
+- **Telas pendentes:** só o cartão tracejado ocupando a área, com a frase "Esta tela ainda não foi desenhada...".- Cada aba mantém a sua tela viva: filtros, rolagem e seleção continuam como estavam ao trocar de aba.
 ### 3.3 Comportamento
 
 1. **Abrir:** pelo menu, pela pesquisa ou pelo botão Agenda. Se a tela **já estiver aberta**, só ativa a aba dela. Nunca abre uma cópia.

@@ -217,7 +217,7 @@
   <sys:Double x:Key="Tamanho.IconeSino">17</sys:Double>
   <sys:Double x:Key="Tamanho.IconePesquisa">15</sys:Double>
   <DoubleCollection x:Key="Traco.Tracejado">4 3</DoubleCollection>
-  <sys:Double x:Key="Deslocamento.PainelVertical">-4</sys:Double>    <!-- 8 abaixo do botão, menos a margem de 12 da sombra -->
+  <sys:Double x:Key="Deslocamento.PainelVertical">16</sys:Double>    <!-- painel 16 abaixo do botão, abaixo da linha da barra de módulos (pedido de 01/12/2026) -->
   <sys:Double x:Key="Janela.LarguraInicial">1366</sys:Double>       <!-- tamanho ao restaurar a janela principal -->
   <sys:Double x:Key="Janela.AlturaInicial">860</sys:Double>
 
@@ -284,9 +284,9 @@
   <Thickness x:Key="Padding.CampoCaminho">12,0</Thickness>
   <Thickness x:Key="Margem.CampoCaminho">8,0,0,0</Thickness>
   <Thickness x:Key="Margem.SetaCaminho">6,0</Thickness>
-  <Thickness x:Key="Padding.Tela">24,24,24,24</Thickness>
+  <Thickness x:Key="Padding.Tela">8</Thickness>                  <!-- conteúdo das abas ocupa quase toda a área (pedido de 01/12/2026) -->
   <Thickness x:Key="Margem.CabecalhoTela">0,0,0,24</Thickness>
-  <Thickness x:Key="Padding.BarraFiltros">28,24</Thickness>
+  <Thickness x:Key="Padding.BarraFiltros">16,12</Thickness>
   <Thickness x:Key="Padding.CampoBusca">38,0,12,0</Thickness>
   <Thickness x:Key="Margem.IconeBusca">14,0,0,0</Thickness>
   <Thickness x:Key="Margem.RotuloFiltro">10,0,8,0</Thickness>
@@ -297,4 +297,7 @@
   <sys:Double x:Key="Tamanho.IconeVazio">46</sys:Double>
   <Thickness x:Key="Margem.TituloVazio">0,16,0,8</Thickness>
   <sys:Double x:Key="Largura.TextoVazio">400</sys:Double>
+  <CornerRadius x:Key="Raio.Tela">2</CornerRadius>              <!-- cantos quase retos no conteúdo das abas: cartão, campos e botões (pedido de 01/12/2026) -->
+  <sys:Double x:Key="Raio.TelaValor">2</sys:Double>
+  <Thickness x:Key="Padding.BotaoInclusao">14,0</Thickness>
 </ResourceDictionary>

@@ -510,7 +510,7 @@
         <Setter Property="Background" Value="{StaticResource Pincel.Superficie}" />
         <Setter Property="BorderBrush" Value="{StaticResource Pincel.Borda}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="{StaticResource Raio.Cartao}" />
+        <Setter Property="CornerRadius" Value="{StaticResource Raio.Tela}" />
     </Style>
     <!-- Campo preenchido (cinza, sem contorno) da barra de filtros. -->
     <Style x:Key="Campo.Preenchido" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
@@ -518,6 +518,7 @@
         <Setter Property="BorderBrush" Value="{StaticResource Pincel.Hover}" />
         <Setter Property="MinHeight" Value="{StaticResource Altura.CampoFiltro}" />
         <Setter Property="FontSize" Value="{StaticResource Fonte.Tamanho.Apoio}" />
+        <Setter Property="c:Ui.Raio" Value="{StaticResource Raio.Tela}" />
     </Style>
     <Style x:Key="Campo.Busca" TargetType="TextBox" BasedOn="{StaticResource Campo.Preenchido}">
         <Setter Property="Padding" Value="{StaticResource Padding.CampoBusca}" />
@@ -526,6 +527,7 @@
         <Setter Property="Background" Value="{StaticResource Pincel.Hover}" />
         <Setter Property="BorderBrush" Value="{StaticResource Pincel.Hover}" />
         <Setter Property="MinHeight" Value="{StaticResource Altura.CampoFiltro}" />
+        <Setter Property="c:Ui.Raio" Value="{StaticResource Raio.Tela}" />
     </Style>
     <Style x:Key="Texto.RotuloFiltro" TargetType="TextBlock">
         <Setter Property="FontSize" Value="{StaticResource Fonte.Tamanho.Apoio}" />
@@ -540,18 +542,27 @@
         <Setter Property="Padding" Value="0" />
         <Setter Property="Margin" Value="{StaticResource Margem.BotaoFiltro}" />
         <Setter Property="Foreground" Value="{StaticResource Pincel.TextoSecundario}" />
+        <Setter Property="c:Ui.Raio" Value="{StaticResource Raio.Tela}" />
     </Style>
     <Style x:Key="Botao.IconePrimario" TargetType="Button" BasedOn="{StaticResource Botao.Primario}">
         <Setter Property="Width" Value="{StaticResource Altura.CampoFiltro}" />
         <Setter Property="Height" Value="{StaticResource Altura.CampoFiltro}" />
         <Setter Property="Padding" Value="0" />
         <Setter Property="Margin" Value="{StaticResource Margem.BotaoFiltro}" />
+        <Setter Property="c:Ui.Raio" Value="{StaticResource Raio.Tela}" />
+    </Style>
+    <!-- Inclusão nas telas de cadastro ("+ Nova requisição"), no fim da barra de filtros. -->
+    <Style x:Key="Botao.Inclusao" TargetType="Button" BasedOn="{StaticResource Botao.Primario}">
+        <Setter Property="Height" Value="{StaticResource Altura.CampoFiltro}" />
+        <Setter Property="Padding" Value="{StaticResource Padding.BotaoInclusao}" />
+        <Setter Property="Margin" Value="{StaticResource Margem.BotaoFiltro}" />
+        <Setter Property="c:Ui.Raio" Value="{StaticResource Raio.Tela}" />
     </Style>
     <!-- Ícone do estado vazio: quadrado cinza com cantos arredondados. -->
     <Style x:Key="Vazio.Icone" TargetType="Border">
         <Setter Property="Width" Value="{StaticResource Tamanho.IconeVazio}" />
         <Setter Property="Height" Value="{StaticResource Tamanho.IconeVazio}" />
-        <Setter Property="CornerRadius" Value="{StaticResource Raio.Cartao}" />
+        <Setter Property="CornerRadius" Value="{StaticResource Raio.Tela}" />
         <Setter Property="Background" Value="{StaticResource Pincel.Hover}" />
         <Setter Property="HorizontalAlignment" Value="Center" />
         <Setter Property="TextElement.Foreground" Value="{StaticResource Pincel.TextoSecundario}" />
@@ -776,12 +787,14 @@
         <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+        <Setter Property="c:Ui.Raio" Value="{StaticResource Raio.Controle}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ComboBox">
                     <Grid>
                         <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{StaticResource Raio.Controle}" SnapsToDevicePixels="True" />
+                                BorderThickness="{TemplateBinding BorderThickness}" SnapsToDevicePixels="True"
+                                CornerRadius="{Binding (c:Ui.Raio), RelativeSource={RelativeSource TemplatedParent}}" />
                         <ContentPresenter Margin="{TemplateBinding Padding}" IsHitTestVisible="False" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
                                           Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
                                           ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}"

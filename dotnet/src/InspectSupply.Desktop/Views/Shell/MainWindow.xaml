@@ -35,30 +35,24 @@
             <v:ListPage Margin="{StaticResource Padding.Tela}" />
         </DataTemplate>
 
+        <!-- Tela pendente: só o cartão tracejado ocupando a área (sem título nem descrição). -->
         <DataTemplate DataType="{x:Type vm:TelaPendenteViewModel}">
-            <ScrollViewer VerticalScrollBarVisibility="Auto">
-                <StackPanel Margin="{StaticResource Padding.Tela}">
-                    <TextBlock Text="{Binding Titulo}" Style="{StaticResource Texto.TituloTela}" />
-                    <TextBlock Text="{Binding Descricao}" Style="{StaticResource Texto.Apoio}" Margin="{StaticResource Margem.Pequena}" />
-                    <Grid MinHeight="{StaticResource Altura.CartaoPendente}" Margin="{StaticResource Margem.Secao}">
-                        <Rectangle Fill="{StaticResource Pincel.Superficie}" Stroke="{StaticResource Pincel.BordaCampo}"
-                                   StrokeDashArray="{StaticResource Traco.Tracejado}" StrokeThickness="1"
-                                   RadiusX="{Binding Source={StaticResource Raio.Cartao}, Path=TopLeft}"
-                                   RadiusY="{Binding Source={StaticResource Raio.Cartao}, Path=TopLeft}" />
-                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{StaticResource Padding.CartaoPendente}">
-                            <TextBlock Text="Esta tela ainda não foi desenhada. O conteúdo do processo aparece aqui."
-                                       Foreground="{StaticResource Pincel.TextoSecundario}" TextWrapping="Wrap" TextAlignment="Center" />
-                            <Border Style="{StaticResource Alerta.Aviso}" MaxWidth="{StaticResource Largura.AlertaPendente}" Margin="{StaticResource Margem.AlertaPendente}"
-                                    Visibility="{Binding Alterada, Converter={StaticResource Visible}}">
-                                <TextBlock TextWrapping="Wrap" TextAlignment="Center"
-                                           Text="Esta aba tem alterações não salvas (bolinha laranja ao lado do nome). Ao fechar, o sistema pede confirmação." />
-                            </Border>
-                            <Button Content="{Binding TextoSimulacao}" Command="{Binding AlternarAlteracaoCommand}" HorizontalAlignment="Center"
-                                    Margin="{StaticResource Margem.AlertaPendente}" Visibility="{Binding MostrarSimulacao, Converter={StaticResource Visible}}" />
-                        </StackPanel>
-                    </Grid>
+            <Grid Margin="{StaticResource Padding.Tela}">
+                <Rectangle Fill="{StaticResource Pincel.Superficie}" Stroke="{StaticResource Pincel.BordaCampo}"
+                           StrokeDashArray="{StaticResource Traco.Tracejado}" StrokeThickness="1"
+                           RadiusX="{StaticResource Raio.TelaValor}" RadiusY="{StaticResource Raio.TelaValor}" />
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{StaticResource Padding.CartaoPendente}">
+                    <TextBlock Text="Esta tela ainda não foi desenhada. O conteúdo do processo aparece aqui."
+                               Foreground="{StaticResource Pincel.TextoSecundario}" TextWrapping="Wrap" TextAlignment="Center" />
+                    <Border Style="{StaticResource Alerta.Aviso}" MaxWidth="{StaticResource Largura.AlertaPendente}" Margin="{StaticResource Margem.AlertaPendente}"
+                            Visibility="{Binding Alterada, Converter={StaticResource Visible}}">
+                        <TextBlock TextWrapping="Wrap" TextAlignment="Center"
+                                   Text="Esta aba tem alterações não salvas (bolinha laranja ao lado do nome). Ao fechar, o sistema pede confirmação." />
+                    </Border>
+                    <Button Content="{Binding TextoSimulacao}" Command="{Binding AlternarAlteracaoCommand}" HorizontalAlignment="Center"
+                            Margin="{StaticResource Margem.AlertaPendente}" Visibility="{Binding MostrarSimulacao, Converter={StaticResource Visible}}" />
                 </StackPanel>
-            </ScrollViewer>
+            </Grid>
         </DataTemplate>
     </Window.Resources>
 
@@ -217,7 +211,6 @@
                                                         <Binding Path="ActualWidth" ElementName="Botao" />
                                                         <Binding Path="AlinharDireita" />
                                                         <Binding Source="{StaticResource Largura.PainelMenu}" />
-                                                        <Binding Source="{StaticResource Margem.Sombra}" />
                                                     </MultiBinding>
                                                 </Popup.HorizontalOffset>
                                                 <Border Style="{StaticResource Painel.Popup}" Width="{StaticResource Largura.PainelMenu}">
@@ -292,7 +285,6 @@
                                     <Binding Path="ActualWidth" ElementName="Sino" />
                                     <Binding Source="{x:Static c:Constantes.Verdadeiro}" />
                                     <Binding Source="{StaticResource Largura.Avisos}" />
-                                    <Binding Source="{StaticResource Margem.Sombra}" />
                                 </MultiBinding>
                             </Popup.HorizontalOffset>
                             <Border Style="{StaticResource Painel.Popup}" Width="{StaticResource Largura.Avisos}" MaxHeight="{StaticResource Altura.MaxAvisos}">
