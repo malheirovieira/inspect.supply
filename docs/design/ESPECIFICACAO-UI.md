@@ -302,7 +302,7 @@ O diálogo tem 520 px, margem superior de 72, `Raio.Cartao`, borda `Cor.Borda` e
   - círculo de 48 px `#FFEEE3` com o ícone de usuário laranja;
   - "Meu perfil" (19 px, SemiBold);
   - "‹nome› · ‹setor›" (14 px, `#4B5260`);
-  - pílula "Perfil: ‹setor›" (12 px, fundo `#FFEEE3`, texto `#D94E00`, padding 3 9);
+  - linha "Perfil: ‹cargo›" (14 px, sem pílula): "Perfil:" em `Cor.Texto` normal e o cargo (Administrador, Comprador...) em `Cor.Primaria` (decisão de 01/12/2026);
   - botão fechar de 40×40, fundo `Cor.Hover` e `Raio.Controle`.
 - **Corpo** (padding 24, espaço 20):
   - **Foto de perfil**: círculo de 72 px `#FFEEE3` (ou a foto), o título "Foto de perfil" (14 px, SemiBold), os botões "Enviar foto" (com ícone) e "Remover" (texto `Cor.Perigo`), ambos com 40 px de altura, borda `Cor.Borda` e `Raio.Controle`, e a dica "PNG, JPG ou WEBP, até 2 MB." (13 px, `#5B6270`);

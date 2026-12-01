@@ -77,9 +77,11 @@
                         <StackPanel>
                             <TextBlock Text="Meu perfil" FontSize="{StaticResource Fonte.Tamanho.TituloSecao}" FontWeight="SemiBold" />
                             <TextBlock Text="{Binding Subtitulo}" Style="{StaticResource Texto.Apoio}" Margin="{StaticResource Margem.Pequena}" />
-                            <Border Style="{StaticResource Selo.Destaque}" Padding="{StaticResource Padding.SeloPerfil}" Margin="{StaticResource Margem.SeloPerfil}">
-                                <TextBlock Text="{Binding SeloPerfil}" />
-                            </Border>
+                            <!-- "Perfil:" em preto normal e o cargo em laranja, sem pílula (pedido de 01/12/2026). -->
+                            <TextBlock FontSize="{StaticResource Fonte.Tamanho.Apoio}" Margin="{StaticResource Margem.SeloPerfil}">
+                                <Run Text="Perfil:" Foreground="{StaticResource Pincel.Texto}" />
+                                <Run Text="{Binding PerfilAcesso, Mode=OneWay}" Foreground="{StaticResource Pincel.Primaria}" />
+                            </TextBlock>
                         </StackPanel>
                     </DockPanel>
 
