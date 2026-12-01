@@ -1,0 +1,127 @@
+<Window x:Class="InspectSupply.Desktop.Views.RequisitionWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Requisição" Width="1180" Height="820" MinWidth="900" MinHeight="560"
+        WindowStartupLocation="CenterOwner" Style="{StaticResource AppWindow}" ShowInTaskbar="False">
+    <Grid>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="28,22">
+            <StackPanel x:Name="Body" Visibility="Collapsed">
+                <!-- Cabeçalho -->
+                <Grid Margin="0,0,0,18">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock x:Name="Number" Style="{StaticResource H1}" />
+                            <Border x:Name="Badge" Style="{StaticResource Badge}" Margin="14,0,0,0">
+                                <TextBlock x:Name="BadgeText" FontSize="12.5" FontWeight="SemiBold" />
+                            </Border>
+                        </StackPanel>
+                        <TextBlock x:Name="Subtitle" Style="{StaticResource Muted}" Margin="0,6,0,0" />
+                    </StackPanel>
+                </Grid>
+
+                <!-- Ações de quem está vendo -->
+                <WrapPanel x:Name="Actions" Margin="0,0,0,18" />
+
+                <!-- Resumo -->
+                <UniformGrid Columns="4" Margin="0,0,0,18">
+                    <Border Style="{StaticResource CardBorder}" Margin="0,0,10,0" Padding="16">
+                        <StackPanel>
+                            <TextBlock Text="Total estimado" Style="{StaticResource Label}" />
+                            <TextBlock x:Name="Estimated" FontSize="18" FontWeight="SemiBold" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource CardBorder}" Margin="5,0" Padding="16">
+                        <StackPanel>
+                            <TextBlock Text="Aprovado" Style="{StaticResource Label}" />
+                            <TextBlock x:Name="Approved" FontSize="18" FontWeight="SemiBold" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource CardBorder}" Margin="5,0" Padding="16">
+                        <StackPanel>
+                            <TextBlock Text="Total da compra" Style="{StaticResource Label}" />
+                            <TextBlock x:Name="Purchased" FontSize="18" FontWeight="SemiBold" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource CardBorder}" Margin="10,0,0,0" Padding="16">
+                        <StackPanel>
+                            <TextBlock Text="Datas" Style="{StaticResource Label}" />
+                            <TextBlock x:Name="DatesText" FontSize="12.5" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                </UniformGrid>
+
+                <!-- Itens -->
+                <Border Style="{StaticResource CardBorder}" Margin="0,0,0,18">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,8">
+                            <TextBlock Text="Itens" Style="{StaticResource H2}" />
+                            <StackPanel x:Name="ItemTools" Orientation="Horizontal" HorizontalAlignment="Right" Visibility="Collapsed">
+                                <Button Content="Remover item" Style="{StaticResource DangerButton}" Margin="0,0,8,0" Click="OnRemoveItem" />
+                                <Button Content="Editar item" Margin="0,0,8,0" Click="OnEditItem" />
+                                <Button Content="+  Adicionar item" Style="{StaticResource Primary}" Click="OnAddItem" />
+                            </StackPanel>
+                        </Grid>
+                        <DataGrid x:Name="ItemsGrid" MinHeight="90" MaxHeight="360" MouseDoubleClick="OnItemDoubleClick">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Código" Binding="{Binding Item.ProductCode}" Width="110" FontWeight="SemiBold" />
+                                <DataGridTextColumn Header="Descrição" Binding="{Binding Item.ProductDescription}" Width="2*" />
+                                <DataGridTextColumn Header="Un." Binding="{Binding Item.Unit}" Width="50" />
+                                <DataGridTextColumn Header="Qtd." Binding="{Binding QuantityText}" Width="70" />
+                                <DataGridTextColumn Header="Recebido" Binding="{Binding ReceivedText}" Width="80" />
+                                <DataGridTextColumn Header="Valor unit." Binding="{Binding UnitPriceText}" Width="105" />
+                                <DataGridTextColumn Header="Valor compra" Binding="{Binding PurchasePriceText}" Width="110" />
+                                <DataGridTextColumn Header="Total" Binding="{Binding TotalText}" Width="105" />
+                                <DataGridTextColumn Header="Necessidade" Binding="{Binding NeedText}" Width="108" />
+                                <DataGridTextColumn Header="Local / uso" Binding="{Binding UseText}" Width="*" />
+                                <DataGridTemplateColumn Header="Foto" Width="60">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Button Content="Ver" Style="{StaticResource LinkButton}" Click="OnPhoto" Tag="{Binding Item.PhotoUrl}"
+                                                    Visibility="{Binding Item.PhotoUrl, Converter={StaticResource Visible}}" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                        <TextBlock x:Name="NoItems" Text="Nenhum item ainda. Clique em “Adicionar item”." Style="{StaticResource Muted}" Margin="4,10,0,0" Visibility="Collapsed" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Observação -->
+                <Border Style="{StaticResource CardBorder}" Margin="0,0,0,18">
+                    <StackPanel>
+                        <TextBlock Text="Observação geral" Style="{StaticResource H2}" />
+                        <TextBox x:Name="Notes" Style="{StaticResource MultiLine}" MaxLength="1000" />
+                        <TextBlock x:Name="NotesError" Style="{StaticResource FieldError}" />
+                        <Button x:Name="SaveNotes" Content="Salvar observação" HorizontalAlignment="Right" Margin="0,10,0,0" Click="OnSaveNotes" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Histórico -->
+                <Border Style="{StaticResource CardBorder}">
+                    <StackPanel>
+                        <TextBlock Text="Histórico" Style="{StaticResource H2}" />
+                        <ItemsControl x:Name="History">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="140" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="{Binding CreatedAt, Converter={StaticResource When}}" Foreground="{StaticResource TextSecondary}" FontSize="12.5" />
+                                        <StackPanel Grid.Column="1">
+                                            <TextBlock Text="{Binding Message}" TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding ActorName}" Foreground="{StaticResource TextMuted}" FontSize="12" />
+                                        </StackPanel>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+        <TextBlock x:Name="Loading" Text="Carregando..." Style="{StaticResource Muted}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+    </Grid>
+</Window>

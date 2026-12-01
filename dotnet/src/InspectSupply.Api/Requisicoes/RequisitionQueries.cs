@@ -1,0 +1,277 @@
+using System.Data;
+using Dapper;
+using InspectSupply.Api.Infra;
+using InspectSupply.Domain.Common;
+using InspectSupply.Domain.Contracts;
+using InspectSupply.Domain.Requisicoes;
+using Npgsql;
+
+namespace InspectSupply.Api.Requisicoes;
+
+// Consultas das Requisições. Sempre pela conta da sessão; a visão segue
+// Domain/Requisicoes/Access.cs (CanView), aqui em forma de SQL.
+public sealed class RequisitionQueries(NpgsqlDataSource db, SupabaseStorage storage)
+{
+    private const int PhotoLinkSeconds = 60 * 60;
+
+    // ---- Linhas do banco (Dapper, snake_case → PascalCase) ----
+    private sealed class UnitMemberRow { public Guid BusinessUnitId { get; set; } public bool CanRequest { get; set; } public bool CanBuy { get; set; } public bool CanReceive { get; set; } }
+    private sealed class DeptMemberRow { public Guid DepartmentId { get; set; } public bool CanCreate { get; set; } public bool CanViewSector { get; set; } public bool IsManager { get; set; } public bool IsDirector { get; set; } }
+    private sealed class UnitRow { public Guid Id { get; set; } public string Name { get; set; } = ""; public string Prefix { get; set; } = ""; public bool Active { get; set; } }
+    private sealed class DeptRow { public Guid Id { get; set; } public string Name { get; set; } = ""; public bool Active { get; set; } public Guid[] BusinessUnitIds { get; set; } = []; }
+
+    private sealed class ListRow
+    {
+        public Guid Id { get; set; } public string? Number { get; set; } public string Status { get; set; } = ""; public string? Stage { get; set; }
+        public Guid RequesterId { get; set; } public long EstimatedTotalCents { get; set; } public DateTime CreatedAt { get; set; } public DateTime? SubmittedAt { get; set; }
+        public string? ForecastDate { get; set; } public string UnitName { get; set; } = ""; public string UnitPrefix { get; set; } = ""; public string DepartmentName { get; set; } = "";
+        public string RequesterName { get; set; } = ""; public long ItemCount { get; set; }
+    }
+
+    private sealed class HeaderRow
+    {
+        public Guid Id { get; set; } public string? Number { get; set; } public string Status { get; set; } = ""; public string? Stage { get; set; }
+        public Guid RequesterId { get; set; } public Guid BusinessUnitId { get; set; } public Guid DepartmentId { get; set; } public string Notes { get; set; } = "";
+        public long EstimatedTotalCents { get; set; } public long? ApprovedTotalCents { get; set; } public long? PurchaseTotalCents { get; set; }
+        public DateTime CreatedAt { get; set; } public DateTime? SubmittedAt { get; set; }
+        public string? PurchaseDate { get; set; } public string? ForecastDate { get; set; } public string? ArrivalDate { get; set; }
+        public string UnitName { get; set; } = ""; public string UnitPrefix { get; set; } = ""; public string DepartmentName { get; set; } = ""; public string RequesterName { get; set; } = "";
+    }
+
+    private sealed class ItemRow
+    {
+        public Guid Id { get; set; } public Guid ProductId { get; set; } public string ProductCode { get; set; } = ""; public string ProductDescription { get; set; } = "";
+        public string Unit { get; set; } = ""; public long QuantityMilli { get; set; } public long ReceivedMilli { get; set; } public long UnitPriceCents { get; set; }
+        public long? PurchaseUnitPriceCents { get; set; } public string NeedDate { get; set; } = ""; public string? Equipment { get; set; } public string BrandModel { get; set; } = "";
+        public string UseLocation { get; set; } = ""; public string UseDescription { get; set; } = ""; public string? PhotoPath { get; set; }
+    }
+
+    private sealed class EventRow { public long Id { get; set; } public string? ActorName { get; set; } public string? FromStatus { get; set; } public string ToStatus { get; set; } = ""; public string Message { get; set; } = ""; public DateTime CreatedAt { get; set; } }
+    private sealed class ReceiptRow { public Guid Id { get; set; } public string Kind { get; set; } = ""; public Guid? ReversesId { get; set; } public DateTime CreatedAt { get; set; } }
+    private sealed class ProductRow { public Guid Id { get; set; } public string Code { get; set; } = ""; public string Description { get; set; } = ""; public string Unit { get; set; } = ""; public long? ReferencePriceCents { get; set; } }
+
+    internal static DateTimeOffset Utc(DateTime value) => new(DateTime.SpecifyKind(value, DateTimeKind.Utc));
+
+    // ---- Permissões da pessoa ----
+
+    public async Task<Membership> LoadMembershipAsync(IDbConnection conn, Guid companyId, Guid userId, IDbTransaction? tx = null)
+    {
+        var units = await conn.QueryAsync<UnitMemberRow>(
+            "select business_unit_id, can_request, can_buy, can_receive from public.business_unit_members where company_id = @companyId and user_id = @userId",
+            new { companyId, userId }, tx);
+        var departments = await conn.QueryAsync<DeptMemberRow>(
+            "select department_id, can_create, can_view_sector, is_manager, is_director from public.department_members where company_id = @companyId and user_id = @userId",
+            new { companyId, userId }, tx);
+        return new Membership(
+            units.Select(u => new UnitMembership(u.BusinessUnitId, u.CanRequest, u.CanBuy, u.CanReceive)).ToList(),
+            departments.Select(d => new DepartmentMembership(d.DepartmentId, d.CanCreate, d.CanViewSector, d.IsManager, d.IsDirector)).ToList());
+    }
+
+    public async Task<Membership> LoadMembershipAsync(Guid companyId, Guid userId)
+    {
+        await using var conn = await db.OpenConnectionAsync();
+        return await LoadMembershipAsync(conn, companyId, userId);
+    }
+
+    public async Task<IReadOnlyList<RequestOptionDto>> RequestOptionsAsync(Guid companyId, Membership member)
+    {
+        await using var conn = await db.OpenConnectionAsync();
+        var units = await conn.QueryAsync<UnitRow>("select id, name, prefix, active from public.business_units where company_id = @companyId order by name", new { companyId });
+        var departments = await conn.QueryAsync<DeptRow>(
+            """
+            select d.id, d.name, d.active,
+                   coalesce(array_agg(dbu.business_unit_id) filter (where dbu.business_unit_id is not null), '{}') as business_unit_ids
+            from public.departments d left join public.department_business_units dbu on dbu.department_id = d.id and dbu.company_id = d.company_id
+            where d.company_id = @companyId group by d.id order by d.name
+            """, new { companyId });
+        var options = Access.RequestOptions(
+            member,
+            units.Select(u => new UnitOption(u.Id, u.Name, u.Prefix, u.Active)),
+            departments.Select(d => new DepartmentOption(d.Id, d.Name, d.Active, d.BusinessUnitIds)).ToList());
+        return options.Select(o => new RequestOptionDto(o.Unit.Id, o.Unit.Name, o.Unit.Prefix, o.Departments.Select(d => new DepartmentChoice(d.Id, d.Name)).ToList())).ToList();
+    }
+
+    // ---- Filtros de visão (a mesma regra de Access.CanView) ----
+
+    // Devolve o trecho SQL e preenche os parâmetros. Alias da requisição: r.
+    private static string VisibleWhere(Scopes scopes, DynamicParameters p)
+    {
+        p.Add("viewerId", scopes.UserId);
+        if (scopes.Admin) return "(r.requester_id = @viewerId or r.status <> 'RASCUNHO')";
+        p.Add("scopeDepartments", scopes.DepartmentIds.ToArray());
+        p.Add("scopeUnits", scopes.PurchasingUnitIds.ToArray());
+        p.Add("purchasingStatuses", Access.PurchasingStatuses.ToArray());
+        return """
+            (r.requester_id = @viewerId or (r.status <> 'RASCUNHO' and (
+                r.department_id = any(@scopeDepartments)
+                or (r.business_unit_id = any(@scopeUnits) and r.status = any(@purchasingStatuses)))))
+            """;
+    }
+
+    public enum ListKind { Visible, Approvals, PurchaseQueue, ReceiptQueue }
+
+    public sealed record ListQuery(ListKind Kind, string? Q = null, string? Status = null, int Take = 200);
+
+    public async Task<IReadOnlyList<RequisitionRow>> ListAsync(Guid companyId, Scopes scopes, Membership member, ListQuery query)
+    {
+        var p = new DynamicParameters();
+        p.Add("companyId", companyId);
+        p.Add("take", Math.Clamp(query.Take, 1, 500));
+        var where = new List<string> { "r.company_id = @companyId" };
+
+        switch (query.Kind)
+        {
+            case ListKind.Visible:
+                where.Add(VisibleWhere(scopes, p));
+                if (Domain.Requisicoes.Status.IsValid(query.Status)) { where.Add("r.status = @status"); p.Add("status", query.Status); }
+                break;
+
+            // Em aprovação na etapa em que a pessoa aprova, no setor dela, menos os próprios pedidos.
+            case ListKind.Approvals:
+            {
+                var (gestor, diretor) = Access.ApprovalDepartments(member);
+                if (gestor.Count == 0 && diretor.Count == 0) return [];
+                where.Add("r.status = 'EM_APROVACAO' and r.requester_id <> @viewerId and ((r.stage = 'GESTOR' and r.department_id = any(@gestor)) or (r.stage = 'DIRETOR' and r.department_id = any(@diretor)))");
+                p.Add("viewerId", scopes.UserId); p.Add("gestor", gestor.ToArray()); p.Add("diretor", diretor.ToArray());
+                break;
+            }
+
+            // Filas de Compras e de Recebimento: as empresas em que a pessoa compra (ou recebe), nos status da fila.
+            case ListKind.PurchaseQueue or ListKind.ReceiptQueue:
+            {
+                var purchase = query.Kind == ListKind.PurchaseQueue;
+                var unitIds = member.Units.Where(u => purchase ? u.CanBuy : u.CanReceive).Select(u => u.BusinessUnitId).ToArray();
+                if (unitIds.Length == 0) return [];
+                var allowed = purchase ? Purchase.QueueStatuses : Receipt.QueueStatuses;
+                var statuses = query.Status is not null && allowed.Contains(query.Status) ? [query.Status] : allowed.ToArray();
+                where.Add("r.business_unit_id = any(@queueUnits) and r.status = any(@queueStatuses)");
+                p.Add("queueUnits", unitIds); p.Add("queueStatuses", statuses);
+                break;
+            }
+        }
+
+        var q = query.Q?.Trim();
+        if (!string.IsNullOrEmpty(q))
+        {
+            p.Add("q", $"%{EscapeLike(q)}%");
+            where.Add("""
+                (r.number ilike @q or r.notes ilike @q or req.name ilike @q
+                 or exists (select 1 from public.requisition_items i where i.requisition_id = r.id and (i.product_code ilike @q or i.product_description ilike @q)))
+                """);
+        }
+
+        await using var conn = await db.OpenConnectionAsync();
+        var rows = await conn.QueryAsync<ListRow>(
+            $"""
+            select r.id, r.number, r.status, r.stage, r.requester_id, r.estimated_total_cents, r.created_at, r.submitted_at,
+                   to_char(r.forecast_date, 'YYYY-MM-DD') as forecast_date,
+                   bu.name as unit_name, bu.prefix as unit_prefix, d.name as department_name,
+                   coalesce(nullif(trim(req.display_name), ''), req.name) as requester_name,
+                   (select count(*) from public.requisition_items i where i.requisition_id = r.id) as item_count
+            from public.requisitions r
+            join public.business_units bu on bu.id = r.business_unit_id
+            join public.departments d on d.id = r.department_id
+            join public.users req on req.id = r.requester_id
+            where {string.Join(" and ", where)}
+            order by r.created_at desc
+            limit @take
+            """, p);
+
+        return rows.Select(r => new RequisitionRow(
+            r.Id, r.Number, r.Status, r.Stage, r.UnitName, r.UnitPrefix, r.DepartmentName, r.RequesterName, r.RequesterId == scopes.UserId,
+            (int)r.ItemCount, r.EstimatedTotalCents, Utc(r.CreatedAt), r.SubmittedAt is { } s ? Utc(s) : null, r.ForecastDate)).ToList();
+    }
+
+    private static string EscapeLike(string value) => value.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_");
+
+    // ---- Ficha ----
+
+    // Uma requisição que a pessoa pode ver (null = não existe ou não pode), com o que ela pode fazer agora.
+    public async Task<RequisitionDetail?> GetAsync(Guid companyId, Scopes scopes, Membership member, Guid id, CancellationToken ct = default)
+    {
+        var p = new DynamicParameters();
+        p.Add("companyId", companyId);
+        p.Add("id", id);
+        var visible = VisibleWhere(scopes, p);
+
+        await using var conn = await db.OpenConnectionAsync(ct);
+        var r = await conn.QuerySingleOrDefaultAsync<HeaderRow>(
+            $"""
+            select r.id, r.number, r.status, r.stage, r.requester_id, r.business_unit_id, r.department_id, r.notes,
+                   r.estimated_total_cents, r.approved_total_cents, r.purchase_total_cents, r.created_at, r.submitted_at,
+                   to_char(r.purchase_date, 'YYYY-MM-DD') as purchase_date, to_char(r.forecast_date, 'YYYY-MM-DD') as forecast_date,
+                   to_char(r.arrival_date, 'YYYY-MM-DD') as arrival_date,
+                   bu.name as unit_name, bu.prefix as unit_prefix, d.name as department_name,
+                   coalesce(nullif(trim(req.display_name), ''), req.name) as requester_name
+            from public.requisitions r
+            join public.business_units bu on bu.id = r.business_unit_id
+            join public.departments d on d.id = r.department_id
+            join public.users req on req.id = r.requester_id
+            where r.company_id = @companyId and r.id = @id and {visible}
+            """, p);
+        if (r is null) return null;
+
+        var items = (await conn.QueryAsync<ItemRow>(
+            """
+            select i.id, i.product_id, i.product_code, i.product_description, i.unit, i.quantity_milli, i.unit_price_cents,
+                   i.purchase_unit_price_cents, to_char(i.need_date, 'YYYY-MM-DD') as need_date, i.equipment, i.brand_model,
+                   i.use_location, i.use_description, i.photo_path,
+                   coalesce((select sum(l.quantity_milli) from public.requisition_receipt_lines l where l.requisition_item_id = i.id), 0)::bigint as received_milli
+            from public.requisition_items i
+            where i.requisition_id = @id and i.company_id = @companyId
+            order by i.created_at
+            """, new { id, companyId })).ToList();
+
+        var events = await conn.QueryAsync<EventRow>(
+            """
+            select e.id, coalesce(nullif(trim(a.display_name), ''), a.name) as actor_name, e.from_status, e.to_status, e.message, e.created_at
+            from public.requisition_events e left join public.users a on a.id = e.actor_id
+            where e.requisition_id = @id and e.company_id = @companyId
+            order by e.created_at, e.id
+            """, new { id, companyId });
+
+        var receipts = await conn.QueryAsync<ReceiptRow>(
+            "select id, kind, reverses_id, created_at from public.requisition_receipts where requisition_id = @id and company_id = @companyId",
+            new { id, companyId });
+        var canUndo = Receipt.LastUndoable(receipts.Select(x => new ReceiptRecord(x.Id, x.Kind, x.ReversesId, Utc(x.CreatedAt)))) is not null;
+
+        // Fotos: bucket privado, link temporário só para quem pode ver.
+        var paths = items.Where(i => i.PhotoPath is not null).Select(i => i.PhotoPath!).Distinct().ToList();
+        var links = await storage.SignedUrlsAsync(Items.PhotoBucket, paths, PhotoLinkSeconds, ct);
+
+        var anyReceived = items.Any(i => i.ReceivedMilli > 0);
+        return new RequisitionDetail(
+            r.Id, r.Number, r.Status, r.Stage, r.RequesterId, r.BusinessUnitId, r.DepartmentId,
+            r.UnitName, r.UnitPrefix, r.DepartmentName, r.RequesterName, r.RequesterId == scopes.UserId, r.Notes,
+            r.EstimatedTotalCents, r.ApprovedTotalCents, r.PurchaseTotalCents, Utc(r.CreatedAt), r.SubmittedAt is { } s ? Utc(s) : null,
+            r.PurchaseDate, r.ForecastDate, r.ArrivalDate,
+            items.Select(i => new RequisitionItemRow(
+                i.Id, i.ProductId, i.ProductCode, i.ProductDescription, i.Unit, i.QuantityMilli, i.ReceivedMilli, i.UnitPriceCents,
+                i.PurchaseUnitPriceCents, i.NeedDate, i.Equipment, i.BrandModel, i.UseLocation, i.UseDescription,
+                i.PhotoPath is not null && links.TryGetValue(i.PhotoPath, out var url) ? url : null)).ToList(),
+            events.Select(e => new RequisitionEventRow(e.Id, e.ActorName, e.FromStatus, e.ToStatus, e.Message, Utc(e.CreatedAt))).ToList(),
+            Editable: Lifecycle.CanEdit(r.Status, r.RequesterId, scopes.UserId),
+            Deletable: Lifecycle.CanDelete(r.Status, r.RequesterId, scopes.UserId),
+            Approvable: Access.AwaitsMyApproval(r.Status, r.Stage, r.RequesterId, r.DepartmentId, scopes.UserId, member),
+            BuyerActions: Purchase.BuyerActionsFor(r.Status, r.BusinessUnitId, member, anyReceived),
+            ReceiverActions: Receipt.ReceiverActionsFor(r.Status, r.BusinessUnitId, canUndo, member));
+    }
+
+    // ---- Busca do item: só ativos que a empresa da requisição pode comprar ----
+
+    public async Task<IReadOnlyList<ProductOption>> SearchProductsAsync(Guid companyId, Guid businessUnitId, string q, int take = 20)
+    {
+        await using var conn = await db.OpenConnectionAsync();
+        var rows = await conn.QueryAsync<ProductRow>(
+            """
+            select p.id, p.code, p.description, p.unit, p.reference_price_cents
+            from public.products p
+            where p.company_id = @companyId and p.active
+              and exists (select 1 from public.product_business_units pb where pb.product_id = p.id and pb.business_unit_id = @businessUnitId)
+              and (p.code ilike @q or p.description ilike @q)
+            order by p.description
+            limit @take
+            """, new { companyId, businessUnitId, q = $"%{EscapeLike(q)}%", take });
+        return rows.Select(x => new ProductOption(x.Id, x.Code, x.Description, x.Unit, x.ReferencePriceCents)).ToList();
+    }
+}

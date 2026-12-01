@@ -1,0 +1,17 @@
+﻿<Application x:Class="InspectSupply.Desktop.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:s="clr-namespace:InspectSupply.Desktop.Services"
+             ShutdownMode="OnExplicitShutdown">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Theme.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <s:MoneyConverter x:Key="Money" />
+            <s:DayConverter x:Key="Day" />
+            <s:WhenConverter x:Key="When" />
+            <s:BoolToVisibility x:Key="Visible" />
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

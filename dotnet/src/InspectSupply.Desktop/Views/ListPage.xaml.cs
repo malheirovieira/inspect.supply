@@ -1,0 +1,129 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
+using InspectSupply.Desktop.Services;
+using InspectSupply.Domain.Contracts;
+using InspectSupply.Domain.Requisicoes;
+
+namespace InspectSupply.Desktop.Views;
+
+public enum ListMode { Requisitions, Approvals, PurchaseQueue, ReceiptQueue }
+
+public sealed record StatusOption(string? Value, string Label);
+
+// Linha da tabela já formatada.
+public sealed class RequisitionRowView(RequisitionRow row)
+{
+    public RequisitionRow Row { get; } = row;
+    public string NumberText => Row.Number ?? "Rascunho";
+    public string StatusText => Fmt.StatusLabel(Row.Status, Row.Stage);
+    public Brush StatusFore => Fmt.Tone(Row.Status).Fore;
+    public Brush StatusBack => Fmt.Tone(Row.Status).Back;
+    public string TotalText => Fmt.Money(Row.EstimatedTotalCents);
+    public string SubmittedText => Row.SubmittedAt is null ? "—" : Fmt.When(Row.SubmittedAt);
+    public string ForecastText => Fmt.Day(Row.ForecastDate);
+}
+
+// Compras › Requisições, Aprovações, Fila de compras e Logística › Recebimento:
+// a mesma tela com a lista e os filtros de cada fila (a API decide o que cada um vê).
+public partial class ListPage : UserControl
+{
+    private readonly ListMode _mode;
+    private bool _loading;
+
+    public ListPage(ListMode mode)
+    {
+        InitializeComponent();
+        _mode = mode;
+        var (title, description, statuses) = mode switch
+        {
+            ListMode.Approvals => ("Aprovações", "Requisições que aguardam a sua aprovação como gestor ou diretor do setor.", (IReadOnlyList<string>)[]),
+            ListMode.PurchaseQueue => ("Fila de compras", "Compre as requisições aprovadas e acompanhe a previsão de chegada.", Purchase.QueueStatuses),
+            ListMode.ReceiptQueue => ("Recebimento", "Registre a entrada dos materiais e confira com o pedido.", Receipt.QueueStatuses),
+            _ => ("Requisições", "Peça os itens que sua área precisa e acompanhe o andamento.", Status.All),
+        };
+        Title.Text = title;
+        Description.Text = description;
+
+        var options = new List<StatusOption> { new(null, mode == ListMode.Requisitions ? "Todos os status" : "Todos da fila") };
+        options.AddRange(statuses.Select(s => new StatusOption(s, Status.Label(s))));
+        StatusFilter.ItemsSource = options;
+        StatusFilter.SelectedIndex = 0;
+        StatusFilter.Visibility = statuses.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        Search.Visibility = mode == ListMode.Approvals ? Visibility.Collapsed : Visibility.Visible;
+        NewButton.Visibility = mode == ListMode.Requisitions && ApiClient.Current.Me?.CanRequest == true ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private string Path()
+    {
+        var basePath = _mode switch
+        {
+            ListMode.Approvals => "/aprovacoes",
+            ListMode.PurchaseQueue => "/compras/fila",
+            ListMode.ReceiptQueue => "/logistica/recebimento",
+            _ => "/requisicoes",
+        };
+        var query = new List<string>();
+        if (Search.Text.Trim() is { Length: > 0 } q) query.Add($"q={Uri.EscapeDataString(q)}");
+        if ((StatusFilter.SelectedItem as StatusOption)?.Value is { } status) query.Add($"status={status}");
+        return query.Count == 0 ? basePath : $"{basePath}?{string.Join('&', query)}";
+    }
+
+    public async Task ReloadAsync()
+    {
+        if (_loading) return;
+        _loading = true;
+        Info.Text = "Carregando...";
+        try
+        {
+            var rows = await ApiClient.Current.GetAsync<List<RequisitionRow>>(Path()) ?? [];
+            Table.ItemsSource = rows.Select(r => new RequisitionRowView(r)).ToList();
+            Empty.Visibility = rows.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+            var filtered = Search.Text.Trim().Length > 0 || StatusFilter.SelectedIndex > 0;
+            (EmptyTitle.Text, EmptyText.Text) = (_mode, filtered) switch
+            {
+                (_, true) => ("Nada encontrado", "Nenhuma requisição com esses filtros."),
+                (ListMode.Approvals, _) => ("Nada para aprovar", "Quando uma requisição do seu setor precisar da sua aprovação, ela aparece aqui."),
+                (ListMode.PurchaseQueue, _) => ("Fila vazia", "As requisições aprovadas das empresas em que você compra aparecem aqui."),
+                (ListMode.ReceiptQueue, _) => ("Nada para receber", "As requisições compradas das empresas em que você recebe aparecem aqui."),
+                _ => ("Nenhuma requisição", "Clique em “Nova requisição” para pedir o que sua área precisa."),
+            };
+            Info.Text = rows.Count == 0 ? "" : rows.Count >= 200 ? "Mostrando as 200 mais recentes. Use a busca para encontrar as antigas." : $"{rows.Count} requisição(ões).";
+        }
+        catch (ApiException ex)
+        {
+            Info.Text = ex.Message;
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private void OnRefresh(object sender, RoutedEventArgs e) => _ = ReloadAsync();
+    private void OnFilterChanged(object sender, SelectionChangedEventArgs e) { if (IsLoaded) _ = ReloadAsync(); }
+    private void OnSearchKey(object sender, KeyEventArgs e) { if (e.Key == Key.Enter) _ = ReloadAsync(); }
+
+    private void OnGridKey(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Enter) return;
+        e.Handled = true;
+        OpenSelected();
+    }
+
+    private void OnOpen(object sender, MouseButtonEventArgs e) => OpenSelected();
+
+    private void OpenSelected()
+    {
+        if (Table.SelectedItem is RequisitionRowView row) (Window.GetWindow(this) as ShellWindow)?.OpenRequisition(row.Row.Id);
+    }
+
+    private async void OnNew(object sender, RoutedEventArgs e)
+    {
+        var dialog = new NewRequisitionDialog { Owner = Window.GetWindow(this) };
+        if (!await dialog.LoadAsync()) return;
+        if (dialog.ShowDialog() == true && dialog.CreatedId is { } id)
+            (Window.GetWindow(this) as ShellWindow)?.OpenRequisition(id);
+    }
+}

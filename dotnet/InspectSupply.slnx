@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/InspectSupply.Api/InspectSupply.Api.csproj" />
+    <Project Path="src/InspectSupply.Desktop/InspectSupply.Desktop.csproj" />
+    <Project Path="src/InspectSupply.Domain/InspectSupply.Domain.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/InspectSupply.Domain.Tests/InspectSupply.Domain.Tests.csproj" />
+  </Folder>
+</Solution>

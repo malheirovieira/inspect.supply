@@ -1,0 +1,26 @@
+<Window x:Class="InspectSupply.Desktop.Views.ReasonDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="500" SizeToContent="Height" ResizeMode="NoResize" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner" Style="{StaticResource AppWindow}" Background="White">
+    <StackPanel Margin="26">
+        <TextBlock x:Name="Heading" Style="{StaticResource H1}" FontSize="20" />
+        <TextBlock x:Name="Prompt" Style="{StaticResource Muted}" Margin="0,6,0,18" />
+
+        <StackPanel x:Name="DatePanel" Visibility="Collapsed" Margin="0,0,0,14">
+            <TextBlock x:Name="DateLabel" Style="{StaticResource Label}" />
+            <DatePicker x:Name="DateField" SelectedDateFormat="Short" />
+            <TextBlock x:Name="DateError" Style="{StaticResource FieldError}" />
+        </StackPanel>
+
+        <TextBlock Text="Motivo" Style="{StaticResource Label}" />
+        <TextBox x:Name="Reason" Style="{StaticResource MultiLine}" MaxLength="500" MinHeight="90" />
+        <TextBlock x:Name="ReasonError" Style="{StaticResource FieldError}" />
+        <TextBlock x:Name="FormError" Style="{StaticResource FieldError}" Margin="0,10,0,0" />
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+            <Button Content="Voltar" IsCancel="True" Margin="0,0,8,0" />
+            <Button x:Name="Confirm" Content="Confirmar" Style="{StaticResource Primary}" Click="OnConfirm" />
+        </StackPanel>
+    </StackPanel>
+</Window>

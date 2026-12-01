@@ -1,0 +1,118 @@
+using InspectSupply.Api.Infra;
+using InspectSupply.Api.Requisicoes;
+using InspectSupply.Domain.Contracts;
+using InspectSupply.Domain.Requisicoes;
+using static InspectSupply.Api.Requisicoes.RequisitionQueries;
+
+namespace InspectSupply.Api.Endpoints;
+
+// Rotas das Requisições. A sessão vem do SessionFilter; permissão e status são
+// conferidos em RequisitionCommands (ações) e RequisitionQueries (leitura).
+public static class RequisitionEndpoints
+{
+    private static async Task<(Session Session, Membership Member, Scopes Scopes)> ViewerAsync(HttpContext http, RequisitionQueries queries)
+    {
+        var s = http.GetSession();
+        var member = await queries.LoadMembershipAsync(s.CompanyId, s.UserId);
+        return (s, member, Access.ViewScopes(s.UserId, s.Role, member));
+    }
+
+    private static async Task<IResult> ListAsync(HttpContext http, RequisitionQueries queries, ListKind kind, string? q, string? status)
+    {
+        var (s, member, scopes) = await ViewerAsync(http, queries);
+        return Results.Ok(await queries.ListAsync(s.CompanyId, scopes, member, new ListQuery(kind, q, status)));
+    }
+
+    public static void MapRequisitions(this WebApplication app)
+    {
+        // ---- Leitura ----
+        app.MapGet("/requisicoes", (HttpContext http, RequisitionQueries queries, string? q, string? status) => ListAsync(http, queries, ListKind.Visible, q, status)).RequireSupplySession();
+        app.MapGet("/aprovacoes", (HttpContext http, RequisitionQueries queries) => ListAsync(http, queries, ListKind.Approvals, null, null)).RequireSupplySession();
+        app.MapGet("/compras/fila", (HttpContext http, RequisitionQueries queries, string? q, string? status) => ListAsync(http, queries, ListKind.PurchaseQueue, q, status)).RequireSupplySession();
+        app.MapGet("/logistica/recebimento", (HttpContext http, RequisitionQueries queries, string? q, string? status) => ListAsync(http, queries, ListKind.ReceiptQueue, q, status)).RequireSupplySession();
+
+        app.MapGet("/requisicoes/opcoes", async (HttpContext http, RequisitionQueries queries) =>
+        {
+            var (s, member, _) = await ViewerAsync(http, queries);
+            return Results.Ok(await queries.RequestOptionsAsync(s.CompanyId, member));
+        }).RequireSupplySession();
+
+        app.MapGet("/requisicoes/{id:guid}", async (Guid id, HttpContext http, RequisitionQueries queries, CancellationToken ct) =>
+        {
+            var (s, member, scopes) = await ViewerAsync(http, queries);
+            var detail = await queries.GetAsync(s.CompanyId, scopes, member, id, ct);
+            return detail is null ? Results.NotFound() : Results.Ok(detail);
+        }).RequireSupplySession();
+
+        app.MapGet("/requisicoes/{id:guid}/produtos", async (Guid id, string? q, HttpContext http, RequisitionCommands commands) =>
+            Results.Ok(await commands.SearchProductsAsync(http.GetSession(), id, q))).RequireSupplySession();
+
+        // ---- Solicitante ----
+        app.MapPost("/requisicoes", async (CreateDraftRequest input, HttpContext http, RequisitionCommands c) =>
+            Results.Ok(await c.CreateDraftAsync(http.GetSession(), input))).RequireSupplySession();
+
+        app.MapPut("/requisicoes/{id:guid}/observacao", async (Guid id, NotesRequest input, HttpContext http, RequisitionCommands c) =>
+            Results.Ok(await c.SaveNotesAsync(http.GetSession(), id, input.Notes))).RequireSupplySession();
+
+        // multipart/form-data: itemId (vazio = novo), productId, quantity, unitPrice, needDate,
+        // equipment, brandModel, useLocation, useDescription, photo (arquivo) e removePhoto ("1").
+        app.MapPost("/requisicoes/{id:guid}/itens", async (Guid id, HttpRequest request, HttpContext http, RequisitionCommands c, CancellationToken ct) =>
+        {
+            if (!request.HasFormContentType) return Results.BadRequest();
+            var form = await request.ReadFormAsync(ct);
+            string Get(string key) => form[key].ToString();
+            Guid? itemId = Guid.TryParse(Get("itemId"), out var parsed) ? parsed : null;
+            var input = new ItemInput(Get("productId"), Get("quantity"), Get("unitPrice"), Get("needDate"), Get("equipment"), Get("brandModel"), Get("useLocation"), Get("useDescription"));
+
+            RequisitionCommands.PhotoUpload? photo = null;
+            if (form.Files.GetFile("photo") is { Length: > 0 } file)
+            {
+                if (file.Length > Items.PhotoMaxBytes)
+                    return Results.Ok(ActionResult.Fail("A foto precisa ter até 5 MB.", new Dictionary<string, string> { ["photo"] = "A foto precisa ter até 5 MB." }));
+                using var buffer = new MemoryStream();
+                await file.CopyToAsync(buffer, ct);
+                photo = new RequisitionCommands.PhotoUpload(file.ContentType, buffer.ToArray());
+            }
+            return Results.Ok(await c.SaveItemAsync(http.GetSession(), id, itemId, input, photo, Get("removePhoto") == "1", ct));
+        }).RequireSupplySession().DisableAntiforgery();
+
+        app.MapDelete("/requisicoes/{id:guid}/itens/{itemId:guid}", async (Guid id, Guid itemId, HttpContext http, RequisitionCommands c, CancellationToken ct) =>
+            Results.Ok(await c.RemoveItemAsync(http.GetSession(), id, itemId, ct))).RequireSupplySession();
+
+        app.MapDelete("/requisicoes/{id:guid}", async (Guid id, HttpContext http, RequisitionCommands c, CancellationToken ct) =>
+            Results.Ok(await c.DeleteDraftAsync(http.GetSession(), id, ct))).RequireSupplySession();
+
+        app.MapPost("/requisicoes/{id:guid}/enviar", async (Guid id, HttpContext http, RequisitionCommands c) =>
+            Results.Ok(await c.SendAsync(http.GetSession(), id))).RequireSupplySession();
+
+        // ---- Aprovações ----
+        app.MapPost("/requisicoes/{id:guid}/aprovar", async (Guid id, HttpContext http, RequisitionCommands c) =>
+            Results.Ok(await c.DecideApprovalAsync(http.GetSession(), id, null))).RequireSupplySession();
+
+        app.MapPost("/requisicoes/{id:guid}/reprovar", async (Guid id, ReasonRequest input, HttpContext http, RequisitionCommands c) =>
+            Results.Ok(await c.DecideApprovalAsync(http.GetSession(), id, input.Reason ?? ""))).RequireSupplySession();
+
+        // ---- Fila de compras ----
+        app.MapPost("/requisicoes/{id:guid}/comprar", async (Guid id, PurchaseRequest input, HttpContext http, RequisitionCommands c) =>
+            Results.Ok(await c.PurchaseAsync(http.GetSession(), id, input))).RequireSupplySession();
+
+        app.MapPost("/requisicoes/{id:guid}/devolver", async (Guid id, ReasonRequest input, HttpContext http, RequisitionCommands c) =>
+            Results.Ok(await c.ReturnAsync(http.GetSession(), id, input.Reason))).RequireSupplySession();
+
+        app.MapPost("/requisicoes/{id:guid}/cancelar", async (Guid id, ReasonRequest input, HttpContext http, RequisitionCommands c) =>
+            Results.Ok(await c.CancelAsync(http.GetSession(), id, input.Reason))).RequireSupplySession();
+
+        app.MapPost("/requisicoes/{id:guid}/previsao", async (Guid id, ForecastRequest input, HttpContext http, RequisitionCommands c) =>
+            Results.Ok(await c.ChangeForecastAsync(http.GetSession(), id, input))).RequireSupplySession();
+
+        app.MapPost("/requisicoes/{id:guid}/reabrir", async (Guid id, ReasonRequest input, HttpContext http, RequisitionCommands c) =>
+            Results.Ok(await c.ReopenAsync(http.GetSession(), id, input.Reason))).RequireSupplySession();
+
+        // ---- Recebimento ----
+        app.MapPost("/requisicoes/{id:guid}/receber", async (Guid id, ReceiptRequest input, HttpContext http, RequisitionCommands c) =>
+            Results.Ok(await c.RegisterReceiptAsync(http.GetSession(), id, input))).RequireSupplySession();
+
+        app.MapPost("/requisicoes/{id:guid}/desfazer-recebimento", async (Guid id, ReasonRequest input, HttpContext http, RequisitionCommands c) =>
+            Results.Ok(await c.UndoLastReceiptAsync(http.GetSession(), id, input.Reason))).RequireSupplySession();
+    }
+}

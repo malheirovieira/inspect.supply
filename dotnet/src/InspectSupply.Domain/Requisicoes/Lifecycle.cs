@@ -1,0 +1,263 @@
+using InspectSupply.Domain.Common;
+
+namespace InspectSupply.Domain.Requisicoes;
+
+// Máquina de status das Requisições (docs/docs/requisicoes-especificacao.md,
+// seções 3 e 5). Pura — testada em InspectSupply.Domain.Tests/LifecycleTests.
+// O endpoint monta o contexto com dados do banco e da sessão, chama `Decide`
+// e só grava se vier Ok; o UPDATE repete o status esperado no WHERE.
+// Valores em centavos (long); datas em AAAA-MM-DD.
+
+public static class Status
+{
+    public const string Rascunho = "RASCUNHO";
+    public const string Devolvida = "DEVOLVIDA";
+    public const string EmAprovacao = "EM_APROVACAO";
+    public const string AguardandoCompra = "AGUARDANDO_COMPRA";
+    public const string Comprada = "COMPRADA";
+    public const string RecebidaParcial = "RECEBIDA_PARCIAL";
+    public const string Concluida = "CONCLUIDA";
+    public const string Cancelada = "CANCELADA";
+
+    public static readonly IReadOnlyList<string> All =
+        [Rascunho, Devolvida, EmAprovacao, AguardandoCompra, Comprada, RecebidaParcial, Concluida, Cancelada];
+
+    public static readonly IReadOnlyDictionary<string, string> Labels = new Dictionary<string, string>
+    {
+        [Rascunho] = "Rascunho",
+        [Devolvida] = "Devolvida",
+        [EmAprovacao] = "Em aprovação",
+        [AguardandoCompra] = "Aguardando compra",
+        [Comprada] = "Comprada",
+        [RecebidaParcial] = "Recebida parcialmente",
+        [Concluida] = "Concluída",
+        [Cancelada] = "Cancelada",
+    };
+
+    public static bool IsValid(string? value) => value is not null && All.Contains(value);
+    public static string Label(string status) => Labels.TryGetValue(status, out var label) ? label : status;
+}
+
+// Quem aprova uma requisição Em aprovação.
+public static class Stage
+{
+    public const string Gestor = "GESTOR";
+    public const string Diretor = "DIRETOR";
+}
+
+// Para onde a requisição vai depois de enviada (ou de uma compra acima do aprovado).
+public enum Route { Comprador, Gestor, Diretor }
+
+// Alçadas da empresa, em centavos (Parametrização › Alçadas).
+public sealed record Limits(long Buyer, long Manager);
+
+// Papel do solicitante NO SETOR da requisição, guardado no envio.
+public sealed record RequesterRole(bool IsManager, bool IsDirector);
+
+// Quem está agindo, com as permissões já resolvidas para o setor e a empresa da requisição.
+public sealed record Actor(
+    Guid UserId,
+    bool CanCreate = false,   // no setor da requisição
+    bool IsManager = false,   // gestor do setor da requisição
+    bool IsDirector = false,  // diretor do setor da requisição
+    bool CanBuy = false,      // na empresa da requisição
+    bool CanReceive = false); // na empresa da requisição
+
+// O que a regra precisa saber da requisição.
+public sealed record RequisitionState(
+    string Status,
+    string? Stage,
+    Guid RequesterId,
+    RequesterRole RequesterRole,
+    bool SectorHasManager,
+    int ItemCount,
+    long EstimatedTotal,      // centavos
+    long? ApprovedTotal,      // centavos; null antes da primeira aprovação
+    bool AnyReceived);        // algum item com recebimento lançado (saldo > 0)
+
+// Receber e DesfazerRecebimento trazem o status já calculado por Receipt.
+public abstract record LifecycleAction
+{
+    public sealed record Enviar : LifecycleAction;
+    public sealed record Aprovar : LifecycleAction;
+    public sealed record Reprovar(string Reason) : LifecycleAction;
+    public sealed record Comprar(string PurchaseDate, string ForecastDate, long PurchaseTotal) : LifecycleAction;
+    public sealed record Devolver(string Reason) : LifecycleAction;
+    public sealed record Cancelar(string Reason) : LifecycleAction;
+    public sealed record AlterarPrevisao(string ForecastDate, string Reason) : LifecycleAction;
+    public sealed record Reabrir(string Reason) : LifecycleAction;
+    public sealed record Receber(string Next) : LifecycleAction;
+    public sealed record DesfazerRecebimento(string Reason, string Next) : LifecycleAction;
+}
+
+public sealed record LifecycleContext(string Today, Limits Limits);
+
+// Ok: próximo estado + texto do histórico. Reapproval = compra acima do aprovado
+// voltou para aprovação (o endpoint guarda os valores da compra como os aprovados).
+public sealed record Decision(bool Ok, string NextStatus, string? NextStage, string Event, bool Reapproval, string? Error)
+{
+    public static Decision Fail(string error) => new(false, "", null, "", false, error);
+    public static Decision Go(string status, string @event, string? stage = null, bool reapproval = false) => new(true, status, stage, @event, reapproval, null);
+}
+
+public static class Lifecycle
+{
+    public const int MinReason = 5;
+    public static readonly string ReasonError = $"Informe o motivo (pelo menos {MinReason} caracteres).";
+
+    // Faixa de aprovação (seção 3 e regras 1 e 2 da seção 5):
+    // - diretor que pede: direto ao comprador, em qualquer valor;
+    // - até o limite do comprador: o comprador (inclusive no próprio pedido);
+    // - gestor que pede: direto ao diretor;
+    // - até o limite do gestor: o gestor do setor (sem gestor, o diretor);
+    // - acima: só o diretor.
+    public static Route ApprovalRoute(long total, Limits limits, RequesterRole requester, bool sectorHasManager)
+    {
+        if (requester.IsDirector) return Route.Comprador;
+        if (total <= limits.Buyer) return Route.Comprador;
+        if (requester.IsManager) return Route.Diretor;
+        if (total <= limits.Manager) return sectorHasManager ? Route.Gestor : Route.Diretor;
+        return Route.Diretor;
+    }
+
+    // Limites cadastráveis: não negativos e o do gestor ≥ o do comprador.
+    public static bool ValidLimits(Limits limits) => limits.Buyer >= 0 && limits.Manager >= limits.Buyer;
+
+    private static (string Status, string? Stage) RouteTarget(Route route) => route switch
+    {
+        Route.Comprador => (Status.AguardandoCompra, null),
+        Route.Gestor => (Status.EmAprovacao, Stage.Gestor),
+        _ => (Status.EmAprovacao, Stage.Diretor),
+    };
+
+    private static bool ReasonOk(string reason) => reason.Trim().Length >= MinReason;
+
+    // Edição de cabeçalho e itens: só o dono, em Rascunho ou Devolvida.
+    public static bool CanEdit(string status, Guid requesterId, Guid userId) =>
+        requesterId == userId && (status == Status.Rascunho || status == Status.Devolvida);
+
+    // Exclusão: só o Rascunho (ainda sem número), e só pelo dono.
+    public static bool CanDelete(string status, Guid requesterId, Guid userId) =>
+        requesterId == userId && status == Status.Rascunho;
+
+    // Decide se a ação pode acontecer agora e qual o próximo estado.
+    // `ctx.Today` vem do servidor (São Paulo, Calendar.TodayIso).
+    public static Decision Decide(RequisitionState req, Actor actor, LifecycleAction action, LifecycleContext ctx)
+    {
+        var own = req.RequesterId == actor.UserId;
+        (string Status, string? Stage) Next(long total) => RouteTarget(ApprovalRoute(total, ctx.Limits, req.RequesterRole, req.SectorHasManager));
+
+        switch (action)
+        {
+            case LifecycleAction.Enviar:
+            {
+                if (req.Status != Status.Rascunho && req.Status != Status.Devolvida) return Decision.Fail("Só um rascunho ou uma requisição devolvida pode ser enviada.");
+                if (!own || !actor.CanCreate) return Decision.Fail("Só quem criou a requisição pode enviá-la.");
+                if (req.ItemCount < 1) return Decision.Fail("Adicione ao menos um item antes de enviar.");
+                if (req.EstimatedTotal <= 0) return Decision.Fail("O total estimado precisa ser maior que zero.");
+                var next = Next(req.EstimatedTotal);
+                var who = next.Stage == Stage.Gestor ? "o gestor" : next.Stage == Stage.Diretor ? "o diretor" : "Compras";
+                return Decision.Go(next.Status, $"Enviada para {who}. Total estimado: {Money.Format(req.EstimatedTotal, currency: true)}.", next.Stage);
+            }
+
+            case LifecycleAction.Aprovar or LifecycleAction.Reprovar:
+            {
+                if (req.Status != Status.EmAprovacao || req.Stage is null) return Decision.Fail("Esta requisição não está aguardando aprovação.");
+                if (own) return Decision.Fail("Quem pede não aprova o próprio pedido.");
+                var allowed = req.Stage == Stage.Gestor ? actor.IsManager : actor.IsDirector;
+                if (!allowed) return Decision.Fail(req.Stage == Stage.Gestor ? "Só o gestor do setor aprova esta requisição." : "Só o diretor aprova esta requisição.");
+                var role = req.Stage == Stage.Gestor ? "gestor" : "diretor";
+                if (action is LifecycleAction.Reprovar reject)
+                {
+                    if (!ReasonOk(reject.Reason)) return Decision.Fail(ReasonError);
+                    return Decision.Go(Status.Devolvida, $"Reprovada pelo {role}. Motivo: {reject.Reason.Trim()}");
+                }
+                return Decision.Go(Status.AguardandoCompra, $"Aprovada pelo {role}.");
+            }
+
+            case LifecycleAction.Comprar buy:
+            {
+                if (req.Status != Status.AguardandoCompra) return Decision.Fail("Só uma requisição aguardando compra pode ser comprada.");
+                if (!actor.CanBuy) return Decision.Fail("Você não tem permissão para comprar nesta empresa.");
+                if (!Dates.IsIsoDate(buy.PurchaseDate) || string.CompareOrdinal(buy.PurchaseDate, ctx.Today) > 0) return Decision.Fail("Informe a data da compra (hoje ou antes).");
+                if (!Dates.IsIsoDate(buy.ForecastDate) || string.CompareOrdinal(buy.ForecastDate, ctx.Today) < 0) return Decision.Fail("A previsão de chegada não pode ser no passado.");
+                if (buy.PurchaseTotal <= 0) return Decision.Fail("Informe o valor da compra de cada item.");
+                var reference = req.ApprovedTotal ?? req.EstimatedTotal;
+                var bought = $"Comprada em {Dates.Br(buy.PurchaseDate)}. Previsão de chegada: {Dates.Br(buy.ForecastDate)}. Total da compra: {Money.Format(buy.PurchaseTotal, currency: true)}.";
+                // Acima do aprovado: nova aprovação pela faixa do valor da compra; na
+                // faixa do comprador (ou pedido de diretor), a compra segue.
+                if (buy.PurchaseTotal > reference)
+                {
+                    var next = Next(buy.PurchaseTotal);
+                    if (next.Stage is not null)
+                        return Decision.Go(next.Status, $"Valor da compra ({Money.Format(buy.PurchaseTotal, currency: true)}) acima do aprovado ({Money.Format(reference, currency: true)}): nova aprovação.", next.Stage, reapproval: true);
+                }
+                return Decision.Go(Status.Comprada, bought);
+            }
+
+            case LifecycleAction.Devolver giveBack:
+            {
+                if (req.Status != Status.AguardandoCompra) return Decision.Fail("Só uma requisição aguardando compra pode ser devolvida.");
+                if (!actor.CanBuy) return Decision.Fail("Você não tem permissão para devolver requisições desta empresa.");
+                if (!ReasonOk(giveBack.Reason)) return Decision.Fail(ReasonError);
+                return Decision.Go(Status.Devolvida, $"Devolvida por Compras. Motivo: {giveBack.Reason.Trim()}");
+            }
+
+            case LifecycleAction.Cancelar cancel:
+            {
+                if (req.Status != Status.AguardandoCompra && req.Status != Status.EmAprovacao) return Decision.Fail("Só uma requisição em aprovação ou aguardando compra pode ser cancelada.");
+                if (!actor.CanBuy) return Decision.Fail("Você não tem permissão para cancelar requisições desta empresa.");
+                if (!ReasonOk(cancel.Reason)) return Decision.Fail(ReasonError);
+                return Decision.Go(Status.Cancelada, $"Cancelada. Motivo: {cancel.Reason.Trim()}");
+            }
+
+            case LifecycleAction.AlterarPrevisao change:
+            {
+                if (req.Status != Status.Comprada && req.Status != Status.RecebidaParcial) return Decision.Fail("Só uma requisição comprada tem previsão de chegada.");
+                if (!actor.CanBuy) return Decision.Fail("Você não tem permissão para alterar a previsão.");
+                if (!Dates.IsIsoDate(change.ForecastDate) || string.CompareOrdinal(change.ForecastDate, ctx.Today) < 0) return Decision.Fail("A previsão de chegada não pode ser no passado.");
+                if (!ReasonOk(change.Reason)) return Decision.Fail(ReasonError);
+                return Decision.Go(req.Status, $"Previsão alterada para {Dates.Br(change.ForecastDate)}. Motivo: {change.Reason.Trim()}");
+            }
+
+            case LifecycleAction.Reabrir reopen:
+            {
+                if (!actor.CanBuy) return Decision.Fail("Você não tem permissão para reabrir requisições desta empresa.");
+                if (!ReasonOk(reopen.Reason)) return Decision.Fail(ReasonError);
+                // Parcial sempre tem algo recebido: reabrir só depois de desfazer os recebimentos.
+                if (req.Status == Status.RecebidaParcial) return Decision.Fail("Já há itens recebidos: desfaça os recebimentos antes de reabrir.");
+                if (req.Status == Status.Comprada)
+                {
+                    if (req.AnyReceived) return Decision.Fail("Já há itens recebidos: desfaça os recebimentos antes de reabrir.");
+                    return Decision.Go(Status.AguardandoCompra, $"Reaberta para nova compra. Motivo: {reopen.Reason.Trim()}");
+                }
+                if (req.Status == Status.Cancelada)
+                {
+                    var next = Next(req.EstimatedTotal);
+                    return Decision.Go(next.Status, $"Reaberta após cancelamento. Motivo: {reopen.Reason.Trim()}", next.Stage);
+                }
+                return Decision.Fail("Só uma requisição comprada ou cancelada pode ser reaberta.");
+            }
+
+            case LifecycleAction.Receber receive:
+            {
+                if (req.Status != Status.Comprada && req.Status != Status.RecebidaParcial) return Decision.Fail("Só uma requisição comprada pode receber material.");
+                if (!actor.CanReceive) return Decision.Fail("Você não tem permissão para registrar recebimentos nesta empresa.");
+                if (receive.Next != Status.RecebidaParcial && receive.Next != Status.Concluida) return Decision.Fail("Informe a quantidade recebida de ao menos um item.");
+                return Decision.Go(receive.Next, receive.Next == Status.Concluida ? "Recebimento registrado. Todos os itens chegaram." : "Recebimento parcial registrado.");
+            }
+
+            case LifecycleAction.DesfazerRecebimento undo:
+            {
+                if (req.Status != Status.Concluida && req.Status != Status.RecebidaParcial) return Decision.Fail("Não há recebimento para desfazer.");
+                if (!actor.CanReceive) return Decision.Fail("Você não tem permissão para desfazer recebimentos nesta empresa.");
+                if (!ReasonOk(undo.Reason)) return Decision.Fail(ReasonError);
+                if (undo.Next != Status.Comprada && undo.Next != Status.RecebidaParcial) return Decision.Fail("Não foi possível recalcular o recebimento.");
+                return Decision.Go(undo.Next, $"Último recebimento desfeito. Motivo: {undo.Reason.Trim()}");
+            }
+
+            default:
+                return Decision.Fail("Ação desconhecida.");
+        }
+    }
+}

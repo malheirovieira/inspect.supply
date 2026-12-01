@@ -1,0 +1,60 @@
+namespace InspectSupply.Domain.Contracts;
+
+// Contratos JSON entre a API (InspectSupply.Api) e o app desktop. Dinheiro em
+// centavos, quantidade em milésimos, dia em AAAA-MM-DD, instante em ISO 8601.
+
+// ---- Resultado de ação (mesmo formato das Server Actions da versão web) ----
+public sealed record ActionResult(bool Ok, Guid? Id = null, string? Message = null, IReadOnlyDictionary<string, string>? Errors = null)
+{
+    public static ActionResult Success(Guid id, string? message = null) => new(true, id, message);
+    public static ActionResult Fail(string message, IReadOnlyDictionary<string, string>? errors = null) => new(false, null, message, errors);
+}
+
+// ---- Autenticação ----
+public sealed record LoginRequest(string Email, string Password);
+public sealed record RefreshRequest(string RefreshToken);
+public sealed record RecoverRequest(string Email);
+public sealed record ChangePasswordRequest(string NewPassword);
+public sealed record TokenResponse(string AccessToken, string RefreshToken, int ExpiresIn);
+
+// Sessão + o que a pessoa pode ver no menu (o servidor decide de novo em cada ação).
+public sealed record MeResponse(
+    Guid UserId, Guid CompanyId, string CompanyName, string Role, string Name, string DisplayName, string Email,
+    string? AvatarUrl, bool MustChangePassword, bool CanRequest, bool IsApprover, bool IsBuyer, bool IsReceiver);
+
+// ---- Requisições ----
+public sealed record RequisitionRow(
+    Guid Id, string? Number, string Status, string? Stage, string UnitName, string UnitPrefix, string DepartmentName,
+    string RequesterName, bool Mine, int ItemCount, long EstimatedTotalCents, DateTimeOffset CreatedAt,
+    DateTimeOffset? SubmittedAt, string? ForecastDate);
+
+public sealed record RequisitionItemRow(
+    Guid Id, Guid ProductId, string ProductCode, string ProductDescription, string Unit, long QuantityMilli, long ReceivedMilli,
+    long UnitPriceCents, long? PurchaseUnitPriceCents, string NeedDate, string? Equipment, string BrandModel,
+    string UseLocation, string UseDescription, string? PhotoUrl);
+
+public sealed record RequisitionEventRow(long Id, string? ActorName, string? FromStatus, string ToStatus, string Message, DateTimeOffset CreatedAt);
+
+// Ficha + o que QUEM ESTÁ VENDO pode fazer nela agora.
+public sealed record RequisitionDetail(
+    Guid Id, string? Number, string Status, string? Stage, Guid RequesterId, Guid BusinessUnitId, Guid DepartmentId,
+    string UnitName, string UnitPrefix, string DepartmentName, string RequesterName, bool Mine, string Notes,
+    long EstimatedTotalCents, long? ApprovedTotalCents, long? PurchaseTotalCents, DateTimeOffset CreatedAt,
+    DateTimeOffset? SubmittedAt, string? PurchaseDate, string? ForecastDate, string? ArrivalDate,
+    IReadOnlyList<RequisitionItemRow> Items, IReadOnlyList<RequisitionEventRow> Events,
+    bool Editable, bool Deletable, bool Approvable, IReadOnlyList<string> BuyerActions, IReadOnlyList<string> ReceiverActions);
+
+public sealed record DepartmentChoice(Guid Id, string Name);
+public sealed record RequestOptionDto(Guid UnitId, string UnitName, string UnitPrefix, IReadOnlyList<DepartmentChoice> Departments);
+
+public sealed record ProductOption(Guid Id, string Code, string Description, string Unit, long? ReferencePriceCents);
+
+public sealed record CreateDraftRequest(Guid BusinessUnitId, Guid DepartmentId);
+public sealed record NotesRequest(string Notes);
+public sealed record ReasonRequest(string Reason);
+public sealed record PurchaseRequest(string PurchaseDate, string ForecastDate, Dictionary<Guid, string> Prices);
+public sealed record ForecastRequest(string ForecastDate, string Reason);
+public sealed record ReceiptRequest(string ReceivedOn, Dictionary<Guid, string> Quantities);
+
+// ---- Avisos do sino ----
+public sealed record NotificationRow(Guid Id, string Type, string Title, string Message, string? Link, DateTimeOffset CreatedAt, bool Read);
