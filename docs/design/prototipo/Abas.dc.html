@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>SUPPLY · Janelas abertas</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+strong{font-weight:600}
+body{margin:0;font-family:'Segoe UI',system-ui,-apple-system,sans-serif;color:#1A1D23;background:#F5F6F8}
+a{color:#FF5C00}a:hover{color:#D94E00}
+button{font-family:inherit}
+.jan-btn:hover{background:#EEF1F5}
+.jan-voltar:hover{background:#F3F5F8;border-color:#C3CAD4}
+.jan-fechar:hover{background:#C42B1C;color:#FFFFFF}
+.barra-btn:hover{background:#E9ECF1}
+</style>
+</helmet>
+<div style="min-height: 1100px; display: flex; flex-direction: column; background: #F5F6F8; position: relative">
+  <dc-import name="Navegacao" ativo="{{ moduloAtivo }}" on-perfil="{{ abrirPerfil }}" on-abrir="{{ abrir }}" hint-size="100%,110px"></dc-import>
+
+  <main style="flex: 1 1 auto; min-height: 950px; position: relative; overflow: hidden">
+    <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; pointer-events: none">
+      <span style="font-size: 128px; font-weight: 300; letter-spacing: -0.03em; color: #D3D8DF; user-select: none">SUPPLY</span>
+    </div>
+
+    <sc-for list="{{ janelas }}" as="j" hint-placeholder-count="2">
+      <section aria-label="{{ j.titulo }}" onMouseDown="{{ j.focar }}" style="{{ j.estilo }}">
+        <header onPointerDown="{{ j.iniciarMover }}" onPointerMove="{{ j.mover }}" onPointerUp="{{ j.soltar }}" onDoubleClick="{{ j.alternarMax }}" style="{{ j.estiloTopo }}">
+          <button type="button" onClick="{{ j.voltar }}" aria-label="Voltar" title="Voltar (fecha esta janela)" class="jan-voltar" style="width: 36px; height: 36px; flex: none; display: flex; align-items: center; justify-content: center; border: 1px solid #D5DAE1; border-radius: 10px; background: #FFFFFF; color: #1A1D23; cursor: pointer"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H3 M7 4L3 8l4 4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+          <span style="width: 30px; height: 30px; flex: none; display: flex; align-items: center; justify-content: center; color: #FF5C00"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="{{ j.icone }}" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"></path></svg></span>
+          <div style="min-width: 0; display: flex; flex-direction: column; gap: 1px">
+            <sc-if value="{{ j.temModulo }}" hint-placeholder-val="{{ true }}">
+              <span style="font-size: 12px; color: #5B6270; white-space: nowrap">{{ j.moduloNome }}</span>
+            </sc-if>
+            <span style="{{ j.estiloTitulo }}">{{ j.titulo }}</span>
+          </div>
+          <sc-if value="{{ j.alterado }}" hint-placeholder-val="{{ false }}">
+            <span title="Alterações não salvas" style="width: 8px; height: 8px; border-radius: 50%; background: #FF5C00; flex: none; display: block"></span>
+          </sc-if>
+          <span style="flex: 1 1 auto"></span>
+          <span aria-hidden="true" style="width: 1px; height: 22px; background: #E4E7EC; margin: 0 6px; flex: none; display: block"></span>
+          <button type="button" onClick="{{ j.minimizar }}" aria-label="Minimizar" title="Minimizar" class="jan-btn" style="width: 40px; height: 36px; flex: none; display: flex; align-items: center; justify-content: center; border: none; border-radius: 8px; background: none; color: #3F4654; cursor: pointer"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6h8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"></path></svg></button>
+          <button type="button" onClick="{{ j.alternarMax }}" aria-label="{{ j.rotuloMax }}" title="{{ j.rotuloMax }}" class="jan-btn" style="width: 40px; height: 36px; flex: none; display: flex; align-items: center; justify-content: center; border: none; border-radius: 8px; background: none; color: #3F4654; cursor: pointer"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="{{ j.iconeMax }}" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"></path></svg></button>
+          <button type="button" onClick="{{ j.fechar }}" aria-label="{{ j.rotuloFechar }}" title="Fechar (Ctrl+W)" class="jan-btn jan-fechar" style="width: 40px; height: 36px; flex: none; display: flex; align-items: center; justify-content: center; border: none; border-radius: 8px; background: none; color: #3F4654; cursor: pointer"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"></path></svg></button>
+        </header>
+        <div style="flex: 1 1 auto; min-height: 0; overflow: auto; background: #F5F6F8">
+          <sc-if value="{{ j.ehAgenda }}" hint-placeholder-val="{{ false }}">
+            <dc-import name="Agenda" embutido="{{ sim }}" hint-size="100%,900px"></dc-import>
+          </sc-if>
+          <sc-if value="{{ j.ehGenerica }}" hint-placeholder-val="{{ true }}">
+            <div style="max-width: 1240px; margin: 0 auto; padding: 24px 28px; display: flex; flex-direction: column; gap: 16px">
+              <div style="display: flex; flex-direction: column; gap: 4px">
+                <h1 style="margin: 0; font-size: 26px; font-weight: 400">{{ j.titulo }}</h1>
+                <span style="font-size: 14px; color: #4B5260">{{ j.desc }}</span>
+              </div>
+              <div style="min-height: 360px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 32px; background: #FFFFFF; border: 1px dashed #C9CED6; border-radius: 10px; text-align: center">
+                <span style="font-size: 15px; color: #3F4654">Esta tela ainda não foi desenhada. O conteúdo do processo aparece aqui.</span>
+                <sc-if value="{{ j.alterado }}" hint-placeholder-val="{{ false }}">
+                  <span style="max-width: 460px; font-size: 13px; line-height: 1.5; color: #6B4100; background: #FFF4D6; border: 1px solid #F0C35A; border-radius: 6px; padding: 8px 12px">Esta janela tem alterações não salvas (bolinha laranja ao lado do nome). Ao fechar, o sistema pede confirmação.</span>
+                </sc-if>
+                <button type="button" onClick="{{ j.alternarAlterado }}" style="height: 36px; padding: 0 14px; border: 1px solid #D5DAE1; border-radius: 6px; background: #FFFFFF; font-size: 14px; color: #1A1D23; cursor: pointer">{{ j.rotuloAlternar }}</button>
+              </div>
+            </div>
+          </sc-if>
+        </div>
+        <sc-if value="{{ j.redimensiona }}" hint-placeholder-val="{{ true }}">
+          <div aria-hidden="true" title="Arraste para redimensionar" onPointerDown="{{ j.iniciarRedim }}" onPointerMove="{{ j.mover }}" onPointerUp="{{ j.soltar }}" style="position: absolute; right: 0; bottom: 0; width: 18px; height: 18px; display: flex; align-items: flex-end; justify-content: flex-end; padding: 3px; box-sizing: border-box; cursor: nwse-resize; touch-action: none; color: #9AA2AF"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M9 3L3 9 M9 6L6 9" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"></path></svg></div>
+        </sc-if>
+      </section>
+    </sc-for>
+  </main>
+
+  <sc-if value="{{ temAviso }}" hint-placeholder-val="{{ false }}">
+    <div role="status" style="position: absolute; right: 20px; bottom: 52px; z-index: 45; display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 14px; background: #1A1D23; color: #FFFFFF; border-radius: 10px; font-size: 13px; box-shadow: 0 4px 16px rgba(16, 24, 40, 0.20)">
+      <span>{{ aviso }}</span>
+      <button type="button" onClick="{{ fecharAviso }}" aria-label="Fechar aviso" style="width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; border: none; border-radius: 8px; background: none; color: #FFFFFF; cursor: pointer"><svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"></path></svg></button>
+    </div>
+  </sc-if>
+
+  <footer style="height: 36px; flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 0 16px; background: #FFFFFF; border-top: 1px solid #E4E7EC; font-size: 12px; color: #5B6270; position: relative; z-index: 40">
+    <span style="justify-self: start; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">© 2026 Tecnologia da Informação EngeBag</span>
+    <span style="justify-self: end; white-space: nowrap">Versão 0.1.1</span>
+  </footer>
+
+  <sc-if value="{{ confirmando }}" hint-placeholder-val="{{ false }}">
+    <div style="position: fixed; inset: 0; z-index: 60; display: flex; justify-content: center; align-items: flex-start; padding-top: 160px">
+      <div onClick="{{ cancelarConf }}" aria-hidden="true" style="position: fixed; inset: 0; background: rgba(26, 29, 35, 0.40)"></div>
+      <div role="alertdialog" aria-modal="true" aria-labelledby="conf-titulo" aria-describedby="conf-texto" style="position: relative; width: 440px; background: #FFFFFF; border: 1px solid #D5DAE1; border-radius: 10px; box-shadow: 0 4px 16px rgba(16, 24, 40, 0.16)">
+        <div style="display: flex; gap: 14px; padding: 22px 22px 18px">
+          <span style="width: 36px; height: 36px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: #FFF4D6"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2l9 16H1z M10 8v4 M10 14.5v.5" fill="none" stroke="#6B4100" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path></svg></span>
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <h2 id="conf-titulo" style="margin: 0; font-size: 17px; font-weight: 500">{{ confTitulo }}</h2>
+            <p id="conf-texto" style="margin: 0; font-size: 14px; line-height: 1.5; color: #3F4654">{{ confTexto }}</p>
+          </div>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 8px; padding: 14px 22px; border-top: 1px solid #E4E7EC; background: #FAFBFC">
+          <button type="button" onClick="{{ cancelarConf }}" style="height: 36px; padding: 0 16px; border: 1px solid #D5DAE1; border-radius: 6px; background: #FFFFFF; font-size: 14px; color: #1A1D23; cursor: pointer">Cancelar</button>
+          <button type="button" onClick="{{ confirmar }}" style="height: 36px; padding: 0 16px; border: none; border-radius: 6px; background: #B42318; font-size: 14px; font-weight: 500; color: #FFFFFF; cursor: pointer">{{ confBotao }}</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ perfilAberto }}" hint-placeholder-val="{{ false }}">
+    <div style="position: fixed; inset: 0; z-index: 60; display: flex; justify-content: center; align-items: flex-start; padding: 72px 16px 24px; overflow-y: auto">
+      <div onClick="{{ fecharPerfil }}" aria-hidden="true" style="position: fixed; inset: 0; background: rgba(26, 29, 35, 0.40)"></div>
+      <div style="position: relative">
+        <dc-import name="PerfilMenu" on-close="{{ fecharPerfil }}" hint-size="520px,840px"></dc-import>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"inicial":{"editor":"enum","options":["inicio","agenda"],"default":"agenda"},"$preview":{"width":1366,"height":1100}}'>
+class Component extends DCLogic {
+  state = {
+    janelas: [
+      { id: 'agenda', titulo: 'Agenda', desc: 'Carregamentos, descargas e compromissos.', modulo: 'agenda', moduloNome: 'Agenda', icone: 'M2.5 3.5h11v10h-11z M2.5 6.5h11 M5.5 2v3 M10.5 2v3', tipo: 'agenda' },
+      { id: 'situacao-de-estoque', titulo: 'Situação de estoque', desc: 'Saldos por cliente e lote ainda não expedidos.', modulo: 'estoque', moduloNome: 'Estoque', icone: 'M2.5 4.5h11v9h-11z M2.5 7h11 M6.5 9.5h3', tipo: 'generica' },
+      { id: 'planejamento-de-carga', titulo: 'Planejamento de carga', desc: 'Montagem das cargas por transportadora e data.', modulo: 'logistica', moduloNome: 'Logística', icone: 'M1.5 4.5h8v7h-8z M9.5 7h2.8l2.2 2.4v2.1h-5 M3.4 12.6a1.1 1.1 0 1 0 2.2 0 1.1 1.1 0 1 0-2.2 0 M10.7 12.6a1.1 1.1 0 1 0 2.2 0 1.1 1.1 0 1 0-2.2 0', tipo: 'generica' },
+      { id: 'pedido-de-compra', titulo: 'Pedido de compra', desc: 'Emissão e acompanhamento dos pedidos.', modulo: 'compras', moduloNome: 'Compras', icone: 'M1.5 2.5h2l1.6 7.5h7.4l1.5-5.5H4.3 M6 13a1 1 0 1 0 2 0 1 1 0 1 0-2 0 M11 13a1 1 0 1 0 2 0 1 1 0 1 0-2 0', tipo: 'generica', alterado: true }
+    ],
+    hist: [],
+    conf: null,
+    perfil: false,
+    aviso: '',
+    mov: null
+  };
+  inicial() {
+    const v = this.props.inicial ?? 'agenda';
+    return ['inicio', 'agenda'].includes(v) ? v : 'agenda';
+  }
+  base(st) {
+    const s = st || this.state;
+    const ini = this.inicial();
+    const ids = s.janelas.map((j) => j.id);
+    const ativa = s.ativa !== undefined ? s.ativa : ({ inicio: null, agenda: 'agenda' })[ini];
+    const min = s.min !== undefined ? s.min : (ini === 'inicio' ? ids.slice() : ['planejamento-de-carga', 'pedido-de-compra']);
+    const ordem = s.ordem !== undefined ? s.ordem : ids.filter((i) => i !== ativa).concat(ativa ? [ativa] : []);
+    const pos = s.pos !== undefined ? s.pos : {};
+    return { ativa, min, ordem, pos };
+  }
+  cascata(k) {
+    const n = k % 6;
+    return { x: 40 + 32 * n, y: 24 + 28 * n, w: 1160, h: 820, max: false };
+  }
+  posDe(id) {
+    const b = this.base();
+    if (b.pos[id]) return b.pos[id];
+    const idx = this.state.janelas.findIndex((j) => j.id === id);
+    return this.cascata(Math.max(idx, 0));
+  }
+  focar(id) {
+    const b = this.base();
+    const s = this.state;
+    if (b.ativa === id && !b.min.includes(id) && b.ordem[b.ordem.length - 1] === id) return;
+    this.setState({
+      ativa: id,
+      min: b.min.filter((x) => x !== id),
+      ordem: b.ordem.filter((x) => x !== id).concat([id]),
+      hist: b.ativa && b.ativa !== id ? s.hist.concat([b.ativa]).slice(-20) : s.hist,
+      aviso: ''
+    });
+  }
+  minimizar(id) {
+    const b = this.base();
+    const min = b.min.includes(id) ? b.min : b.min.concat([id]);
+    const vis = b.ordem.filter((x) => !min.includes(x));
+    this.setState({ min, ativa: vis.length ? vis[vis.length - 1] : null });
+  }
+  alternarMax(id) {
+    const b = this.base();
+    const p = { ...this.posDe(id) };
+    p.max = !p.max;
+    this.setState({ pos: { ...b.pos, [id]: p }, mov: null });
+    this.focar(id);
+  }
+  fecharAgora(ids) {
+    const s = this.state;
+    const b = this.base();
+    const janelas = s.janelas.filter((j) => !ids.includes(j.id));
+    const min = b.min.filter((x) => !ids.includes(x));
+    const ordem = b.ordem.filter((x) => !ids.includes(x));
+    const pos = { ...b.pos };
+    ids.forEach((i) => { delete pos[i]; });
+    const hist = s.hist.filter((h) => !ids.includes(h) && janelas.some((j) => j.id === h));
+    let ativa = b.ativa;
+    if (ids.includes(ativa)) {
+      const anteriores = hist.filter((h) => !min.includes(h));
+      const vis = ordem.filter((x) => !min.includes(x));
+      ativa = anteriores.length ? anteriores[anteriores.length - 1] : (vis.length ? vis[vis.length - 1] : null);
+      if (ativa) {
+        const i = ordem.indexOf(ativa);
+        if (i >= 0) { ordem.splice(i, 1); ordem.push(ativa); }
+      }
+    }
+    this.setState({ janelas, min, ordem, pos, hist, ativa, conf: null, mov: null, aviso: '' });
+  }
+  pedirFechar(ids, tipo) {
+    if (!ids.length) return;
+    const alteradas = this.state.janelas.filter((j) => ids.includes(j.id) && j.alterado);
+    if (alteradas.length) this.setState({ conf: { ids, tipo, alteradas: alteradas.map((j) => j.titulo) } });
+    else this.fecharAgora(ids);
+  }
+  comecarMov(ev, id, modo) {
+    if (ev && ev.button !== undefined && ev.button !== 0) return;
+    if (modo === 'mover' && ev && ev.target && ev.target.closest && ev.target.closest('button')) return;
+    const p = this.posDe(id);
+    if (p.max) return;
+    try { ev.currentTarget.setPointerCapture(ev.pointerId); } catch (e) {}
+    if (ev && ev.preventDefault) ev.preventDefault();
+    this.focar(id);
+    this.setState({ mov: { id, modo, sx: ev.clientX, sy: ev.clientY, x: p.x, y: p.y, w: p.w, h: p.h } });
+  }
+  moverMov(ev, id) {
+    const m = this.state.mov;
+    if (!m || m.id !== id) return;
+    const dx = ev.clientX - m.sx;
+    const dy = ev.clientY - m.sy;
+    const b = this.base();
+    const p = { ...this.posDe(id) };
+    if (m.modo === 'mover') {
+      p.x = Math.max(120 - m.w, m.x + dx);
+      p.y = Math.min(Math.max(0, m.y + dy), 880);
+    } else {
+      p.w = Math.max(520, m.w + dx);
+      p.h = Math.max(320, m.h + dy);
+    }
+    this.setState({ pos: { ...b.pos, [id]: p } });
+  }
+  renderVals() {
+    const s = this.state;
+    const b = this.base();
+    const LIMITE = 12;
+    const ativaObj = s.janelas.find((j) => j.id === b.ativa && !b.min.includes(j.id)) || null;
+    const janelas = s.janelas.map((j) => {
+      const p = this.posDe(j.id);
+      const minimizada = b.min.includes(j.id);
+      const ativa = ativaObj && ativaObj.id === j.id;
+      const z = 10 + Math.max(b.ordem.indexOf(j.id), 0);
+      const movendo = s.mov && s.mov.id === j.id;
+      const quadro = p.max
+        ? 'left: 0; top: 0; right: 0; bottom: 0; border: none; border-radius: 0'
+        : 'left: ' + p.x + 'px; top: ' + p.y + 'px; width: ' + p.w + 'px; height: ' + p.h + 'px; max-width: calc(100% - 16px); border: 1px solid ' + (ativa ? '#C3CDDB' : '#D5DAE1') + '; border-radius: 12px';
+      const sombra = p.max ? 'none' : (ativa ? '0 18px 44px rgba(16, 24, 40, 0.24), 0 2px 8px rgba(16, 24, 40, 0.10)' : '0 4px 14px rgba(16, 24, 40, 0.10)');
+      const pressionado = !minimizada && ativa;
+      return {
+        ...j,
+        alterado: !!j.alterado,
+        temModulo: j.tipo !== 'agenda',
+        ehAgenda: j.tipo === 'agenda',
+        ehGenerica: j.tipo === 'generica',
+        redimensiona: !p.max,
+        rotuloMax: p.max ? 'Restaurar' : 'Maximizar',
+        iconeMax: p.max ? 'M3.5 4.5h5v5h-5z M4.5 4.5V2.5h5v5h-1' : 'M2.5 2.5h7v7h-7z',
+        rotuloFechar: 'Fechar ' + j.titulo,
+        estilo: 'position: absolute; display: ' + (minimizada ? 'none' : 'flex') + '; flex-direction: column; z-index: ' + z + '; box-sizing: border-box; overflow: hidden; background: #FFFFFF; ' + quadro + '; box-shadow: ' + sombra,
+        estiloTopo: 'height: 60px; flex: none; display: flex; align-items: center; gap: 10px; padding: 0 10px 0 14px; box-sizing: border-box; border-bottom: 1px solid #E4E7EC; background: ' + (ativa ? '#FFFFFF' : '#FAFBFC') + '; user-select: none; touch-action: none; cursor: ' + (p.max ? 'default' : (movendo ? 'grabbing' : 'grab')),
+        estiloTitulo: 'font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: ' + (ativa ? '#1A1D23' : '#5B6270'),
+        focar: () => this.focar(j.id),
+        voltar: () => this.pedirFechar([j.id], 'uma'),
+        minimizar: () => this.minimizar(j.id),
+        alternarMax: (ev) => { if (ev && ev.type === 'dblclick' && ev.target && ev.target.closest && ev.target.closest('button')) return; this.alternarMax(j.id); },
+        fechar: () => this.pedirFechar([j.id], 'uma'),
+        iniciarMover: (ev) => this.comecarMov(ev, j.id, 'mover'),
+        iniciarRedim: (ev) => this.comecarMov(ev, j.id, 'redim'),
+        mover: (ev) => this.moverMov(ev, j.id),
+        soltar: () => { if (this.state.mov) this.setState({ mov: null }); },
+        rotuloAlternar: j.alterado ? 'Salvar alterações' : 'Simular uma alteração não salva',
+        alternarAlterado: () => this.setState({ janelas: this.state.janelas.map((x) => (x.id === j.id ? { ...x, alterado: !x.alterado } : x)), aviso: '' }),
+        pressionado: pressionado ? 'true' : 'false',
+        dica: (j.tipo === 'agenda' ? j.titulo : j.moduloNome + ' › ' + j.titulo) + (minimizada ? ' (minimizada)' : ''),
+        tarefa: () => { if (pressionado) this.minimizar(j.id); else this.focar(j.id); },
+        estiloTarefa: 'height: 28px; flex: 0 1 190px; min-width: 96px; display: flex; align-items: center; gap: 8px; padding: 0 10px; box-sizing: border-box; border-radius: 8px; font-size: 12px; text-align: left; cursor: pointer; ' +
+          (pressionado
+            ? 'background: #FFEEE3; color: #D94E00; font-weight: 600; border: 1px solid #FF5C00'
+            : minimizada
+              ? 'background: #F3F5F8; color: #5B6270; font-weight: 400; border: 1px solid #E4E7EC'
+              : 'background: #FFFFFF; color: #3F4654; font-weight: 400; border: 1px solid #D5DAE1')
+      };
+    });
+    const conf = s.conf;
+    let confTitulo = '', confTexto = '', confBotao = '';
+    if (conf) {
+      if (conf.tipo === 'uma') {
+        confTitulo = 'Fechar a janela “' + conf.alteradas[0] + '”?';
+        confTexto = 'Esta janela tem alterações que ainda não foram salvas. Se fechar agora, elas serão perdidas.';
+        confBotao = 'Fechar sem salvar';
+      } else {
+        confTitulo = 'Fechar todas as janelas?';
+        confTexto = (conf.alteradas.length === 1 ? 'A janela “' + conf.alteradas[0] + '” tem alterações não salvas.' : conf.alteradas.length + ' janelas têm alterações não salvas: ' + conf.alteradas.join(', ') + '.') + ' Se continuar, elas serão perdidas.';
+        confBotao = 'Fechar todas';
+      }
+    }
+    const qtd = s.janelas.length;
+    const visiveis = s.janelas.filter((j) => !b.min.includes(j.id)).length;
+    return {
+      janelas,
+      semJanelas: qtd === 0,
+      temJanelas: qtd > 0,
+      nenhumaVisivel: visiveis === 0,
+      aviso: s.aviso || '',
+      temAviso: !!s.aviso,
+      fecharAviso: () => this.setState({ aviso: '' }),
+      moduloAtivo: ativaObj ? ativaObj.modulo : 'inicio',
+      sim: true,
+      abrir: (p) => {
+        const st = this.state;
+        const bb = this.base();
+        if (!p || p.id === 'inicio') {
+          this.setState({ min: st.janelas.map((j) => j.id), ativa: null, aviso: '' });
+          return;
+        }
+        if (st.janelas.some((j) => j.id === p.id)) { this.focar(p.id); return; }
+        if (st.janelas.length >= LIMITE) { this.setState({ aviso: 'Limite de ' + LIMITE + ' janelas. Feche uma janela para abrir outra.' }); return; }
+        const k = st.janelas.filter((j) => !bb.min.includes(j.id)).length;
+        this.setState({
+          janelas: st.janelas.concat([{ ...p }]),
+          ativa: p.id,
+          ordem: bb.ordem.concat([p.id]),
+          min: bb.min,
+          pos: { ...bb.pos, [p.id]: this.cascata(k) },
+          hist: bb.ativa ? st.hist.concat([bb.ativa]).slice(-20) : st.hist,
+          aviso: ''
+        });
+      },
+      pedirFecharTodas: () => this.pedirFechar(this.state.janelas.map((j) => j.id), 'todas'),
+      confirmando: !!conf,
+      confTitulo, confTexto, confBotao,
+      cancelarConf: () => this.setState({ conf: null }),
+      confirmar: () => { if (this.state.conf) this.fecharAgora(this.state.conf.ids); },
+      perfilAberto: !!s.perfil,
+      abrirPerfil: () => this.setState({ perfil: true }),
+      fecharPerfil: () => this.setState({ perfil: false })
+    };
+  }
+}
+</script>
+</body>
+</html>

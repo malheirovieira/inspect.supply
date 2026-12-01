@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>SUPPLY · Agenda</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+strong{font-weight:600}
+body{margin:0;font-family:'Segoe UI',system-ui,-apple-system,sans-serif;color:#1A1D23;background:#F5F6F8}
+a{color:#FF5C00}a:hover{color:#D94E00}
+button,input,textarea{font-family:inherit}
+.ag-btn:hover{background:#F0F2F5}
+.ag-dia:hover{background:#FFEEE3;color:#D94E00}
+.ag-opc:hover{background:#FFF6F0}
+</style>
+</helmet>
+<div style="{{ estiloRaiz }}">
+  <sc-if value="{{ comNavegacao }}" hint-placeholder-val="{{ true }}">
+    <dc-import name="Navegacao" ativo="agenda" on-perfil="{{ abrirPerfil }}" hint-size="100%,110px"></dc-import>
+  </sc-if>
+  <main style="flex: 1 1 auto; padding: 24px 28px 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+    <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <h1 style="margin: 0; font-size: 28px; font-weight: 400; letter-spacing: -0.01em">Agenda</h1>
+        <span style="font-size: 14px; color: #4B5260">{{ subtitulo }}</span>
+      </div>
+      <button type="button" onClick="{{ novoHoje }}" style="height: 40px; display: flex; align-items: center; gap: 8px; padding: 0 16px; border: none; border-radius: 6px; background: #FF5C00; color: #FFFFFF; font-size: 14px; font-weight: 500; cursor: pointer"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 3.5h11v10h-11z M2.5 6.5h11 M5.5 2v3 M10.5 2v3 M8 8.5v3.5 M6.25 10.25h3.5" fill="none" stroke="#FFFFFF" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"></path></svg>Nova data</button>
+    </div>
+
+    <section style="background: #FFFFFF; border: 1px solid #E4E7EC; border-radius: 10px; display: flex; flex-direction: column">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 16px 20px; border-bottom: 1px solid #E4E7EC">
+        <label style="flex: 0 1 380px; min-width: 220px; height: 38px; display: flex; align-items: center; gap: 10px; padding: 0 12px; border: 1px solid #C9CED6; border-radius: 8px; box-sizing: border-box">
+          <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.8" fill="none" stroke="#5B6270" stroke-width="1.2"></circle><path d="M10.6 10.6l3.4 3.4" stroke="#5B6270" stroke-width="1.2" stroke-linecap="round"></path></svg>
+          <span style="position: absolute; left: -9999px">Pesquisar na agenda</span>
+          <input type="search" value="{{ busca }}" onChange="{{ digitar }}" placeholder="Cliente, lote ou compromisso" style="flex: 1 1 auto; min-width: 0; border: none; outline: none; background: transparent; font-size: 14px; color: #1A1D23">
+        </label>
+        <span style="font-size: 14px; color: #4B5260; margin-left: 4px">Exibir</span>
+        <div style="position: relative">
+          <button type="button" onClick="{{ alternarExibir }}" aria-haspopup="listbox" aria-expanded="{{ exibirExpandido }}" style="width: 190px; height: 38px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 12px; border: 1px solid #C9CED6; border-radius: 6px; background: #FFFFFF; font-size: 14px; color: #1A1D23; cursor: pointer">{{ exibirRotulo }}<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5L5 6.5l3-3" fill="none" stroke="#3F4654" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+          <sc-if value="{{ exibirAberto }}" hint-placeholder-val="{{ false }}">
+            <div role="listbox" style="position: absolute; top: 42px; left: 0; z-index: 12; width: 220px; padding: 4px 0; background: #FFFFFF; border: 1px solid #D5DAE1; border-radius: 8px; box-shadow: 0 2px 8px rgba(16, 24, 40, 0.12)">
+              <sc-for list="{{ opcoes }}" as="o" hint-placeholder-count="5">
+                <button type="button" role="option" aria-selected="{{ o.sel }}" onClick="{{ o.pick }}" class="ag-opc" style="width: 100%; display: flex; align-items: center; gap: 10px; padding: 9px 14px; border: none; background: none; text-align: left; font-size: 14px; color: #1A1D23; cursor: pointer"><span style="{{ o.marca }}"></span>{{ o.label }}<span style="margin-left: auto; color: #FF5C00; font-size: 13px">{{ o.check }}</span></button>
+              </sc-for>
+            </div>
+          </sc-if>
+        </div>
+        <div style="flex: 1 1 auto"></div>
+        <button type="button" onClick="{{ alternarExibir }}" aria-label="Filtros" class="ag-btn" style="width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; border: 1px solid #C9CED6; border-radius: 6px; background: #FFFFFF; cursor: pointer"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 3h11l-4.2 5v4.5l-2.6 1V8z" fill="none" stroke="#3F4654" stroke-width="1.2" stroke-linejoin="round"></path></svg></button>
+        <button type="button" onClick="{{ limpar }}" aria-label="Limpar filtros" class="ag-btn" style="width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; border: 1px solid #C9CED6; border-radius: 6px; background: #FFFFFF; cursor: pointer"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="#3F4654" stroke-width="1.2" stroke-linecap="round"></path></svg></button>
+        <button type="button" aria-label="Pesquisar" style="width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; border: none; border-radius: 6px; background: #FF5C00; cursor: pointer"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.8" fill="none" stroke="#FFFFFF" stroke-width="1.3"></circle><path d="M10.6 10.6l3.4 3.4" stroke="#FFFFFF" stroke-width="1.3" stroke-linecap="round"></path></svg></button>
+        <div role="group" aria-label="Visualização" style="display: flex; padding: 3px; gap: 3px; border-radius: 6px; background: #E9ECF1; margin-left: 6px">
+          <sc-for list="{{ visoes }}" as="v" hint-placeholder-count="2">
+            <button type="button" onClick="{{ v.pick }}" aria-pressed="{{ v.pressed }}" style="{{ v.estilo }}">{{ v.label }}</button>
+          </sc-for>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 16px 20px">
+        <button type="button" onClick="{{ anterior }}" aria-label="Anterior" class="ag-btn" style="width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border: 1px solid #D5DAE1; border-radius: 6px; background: #FFFFFF; cursor: pointer"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M6.5 2L3.5 5l3 3" fill="none" stroke="#1A1D23" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+        <button type="button" onClick="{{ proximo }}" aria-label="Próximo" class="ag-btn" style="width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border: 1px solid #D5DAE1; border-radius: 6px; background: #FFFFFF; cursor: pointer"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3.5 2l3 3-3 3" fill="none" stroke="#1A1D23" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+        <button type="button" onClick="{{ irHoje }}" class="ag-btn" style="height: 36px; padding: 0 14px; border: 1px solid #D5DAE1; border-radius: 6px; background: #FFFFFF; font-size: 14px; color: #1A1D23; cursor: pointer">Hoje</button>
+        <h2 style="margin: 0 0 0 10px; font-size: 21px; font-weight: 400">{{ periodo }}</h2>
+        <div style="flex: 1 1 auto"></div>
+        <div style="display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: #4B5260">
+          <sc-for list="{{ legenda }}" as="l" hint-placeholder-count="4">
+            <span style="display: flex; align-items: center; gap: 6px"><span style="{{ l.marca }}"></span>{{ l.label }}</span>
+          </sc-for>
+        </div>
+      </div>
+
+      <sc-if value="{{ modoMes }}" hint-placeholder-val="{{ true }}">
+        <div style="margin: 0 20px 20px; border: 1px solid #E4E7EC; border-radius: 10px; overflow-x: auto">
+          <div style="min-width: 840px">
+            <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); background: #F7F8FA; border-bottom: 1px solid #E4E7EC">
+              <sc-for list="{{ diasSemana }}" as="d" hint-placeholder-count="7">
+                <div style="padding: 10px 0; text-align: center; font-size: 12px; font-weight: 500; letter-spacing: 0.06em; color: #4B5260">{{ d }}</div>
+              </sc-for>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr))">
+              <sc-for list="{{ celulas }}" as="c" hint-placeholder-count="35">
+                <div style="{{ c.estilo }}">
+                  <div style="display: flex; justify-content: flex-end">
+                    <button type="button" onClick="{{ c.novo }}" aria-label="{{ c.rotulo }}" title="Nova data neste dia" class="{{ c.classe }}" style="{{ c.numEstilo }}">{{ c.dia }}</button>
+                  </div>
+                  <sc-for list="{{ c.eventos }}" as="e" hint-placeholder-count="1">
+                    <div title="{{ e.dica }}" style="{{ e.estilo }}">{{ e.texto }}</div>
+                  </sc-for>
+                  <sc-if value="{{ c.temMais }}" hint-placeholder-val="{{ false }}">
+                    <span style="font-size: 12px; color: #FF5C00; padding-left: 4px">{{ c.mais }}</span>
+                  </sc-if>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ modoSemana }}" hint-placeholder-val="{{ false }}">
+        <div style="margin: 0 20px 20px; border: 1px solid #E4E7EC; border-radius: 10px; overflow-x: auto">
+          <div style="min-width: 840px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr))">
+            <sc-for list="{{ semana }}" as="d" hint-placeholder-count="7">
+              <div style="{{ d.estilo }}">
+                <div style="{{ d.cabecalho }}">
+                  <span style="font-size: 12px; font-weight: 500; letter-spacing: 0.06em; color: #4B5260">{{ d.nomeDia }}</span>
+                  <span style="{{ d.numEstilo }}">{{ d.dia }}</span>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 8px; padding: 10px">
+                  <sc-for list="{{ d.eventos }}" as="e" hint-placeholder-count="2">
+                    <div style="{{ e.cartao }}">
+                      <span style="font-size: 12px; font-weight: 500; color: #3F4654">{{ e.horaTexto }}</span>
+                      <span style="font-size: 14px; color: #1A1D23">{{ e.titulo }}</span>
+                      <span style="font-size: 12px; color: #4B5260">{{ e.detalhe }}</span>
+                    </div>
+                  </sc-for>
+                  <sc-if value="{{ d.vazio }}" hint-placeholder-val="{{ false }}">
+                    <span style="font-size: 13px; color: #8A919E; padding: 4px 2px">Sem compromissos</span>
+                  </sc-if>
+                  <button type="button" onClick="{{ d.novo }}" class="ag-btn" style="height: 32px; border: 1px dashed #C9CED6; border-radius: 6px; background: none; font-size: 13px; color: #3F4654; cursor: pointer">+ Adicionar</button>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <div role="status" style="margin: 0 20px 20px; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 6px; background: #FFF4D6; border: 1px solid #F0C35A; color: #6B4100; font-size: 13px">
+        <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2l9 16H1z M10 8v4 M10 14.5v.5" fill="none" stroke="#6B4100" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"></path></svg>
+        <span><strong>Dados de exemplo.</strong> Compromissos e clientes são inventados. Ainda falta definir de onde a agenda lê os dados (o agendamento do sistema atual ou um cadastro novo).</span>
+      </div>
+    </section>
+  </main>
+
+  <sc-if value="{{ comNavegacao }}" hint-placeholder-val="{{ true }}">
+    <footer style="padding: 12px 28px; display: flex; justify-content: space-between; gap: 12px; font-size: 13px; color: #5B6270; border-top: 1px solid #E4E7EC">
+      <span>© 2026 SUPPLY · Tecnologia da Informação</span>
+      <span>API 0.1.1 · Aplicativo 0.1.1</span>
+    </footer>
+  </sc-if>
+
+  <sc-if value="{{ exibirAberto }}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{ fecharExibir }}" aria-hidden="true" style="position: absolute; inset: 0; z-index: 11"></div>
+  </sc-if>
+
+  <sc-if value="{{ novoAberto }}" hint-placeholder-val="{{ false }}">
+    <div style="{{ estiloFundoModal }}">
+      <div role="dialog" aria-modal="true" aria-labelledby="ag-novo-titulo" style="width: 480px; max-width: calc(100% - 32px); background: #FFFFFF; border: 1px solid #D5DAE1; border-radius: 10px; box-shadow: 0 4px 16px rgba(16, 24, 40, 0.16); display: flex; flex-direction: column">
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 18px 22px; border-bottom: 1px solid #E4E7EC">
+          <h2 id="ag-novo-titulo" style="margin: 0; font-size: 18px; font-weight: 500">Nova data</h2>
+          <button type="button" onClick="{{ fecharNovo }}" aria-label="Fechar" class="ag-btn" style="width: 32px; height: 32px; border: none; border-radius: 6px; background: none; cursor: pointer"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="#3F4654" stroke-width="1.2" stroke-linecap="round"></path></svg></button>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 16px; padding: 20px 22px">
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <span style="font-size: 13px; font-weight: 500; color: #3F4654">Tipo</span>
+            <div role="group" aria-label="Tipo" style="display: flex; gap: 6px">
+              <sc-for list="{{ tipos }}" as="t" hint-placeholder-count="3">
+                <button type="button" onClick="{{ t.pick }}" aria-pressed="{{ t.pressed }}" style="{{ t.estilo }}">{{ t.label }}</button>
+              </sc-for>
+            </div>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+            <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500; color: #3F4654">Data
+              <input type="date" value="{{ formData }}" onChange="{{ mudarData }}" style="height: 38px; padding: 0 10px; border: 1px solid #C9CED6; border-radius: 6px; font-size: 14px; font-weight: 400; color: #1A1D23; box-sizing: border-box">
+            </label>
+            <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500; color: #3F4654">Hora
+              <input type="time" value="{{ formHora }}" onChange="{{ mudarHora }}" style="height: 38px; padding: 0 10px; border: 1px solid #C9CED6; border-radius: 6px; font-size: 14px; font-weight: 400; color: #1A1D23; box-sizing: border-box">
+            </label>
+          </div>
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500; color: #3F4654">Título
+            <input type="text" value="{{ formTitulo }}" onChange="{{ mudarTitulo }}" placeholder="Ex.: Carregamento · Cliente Exemplo" style="height: 38px; padding: 0 10px; border: 1px solid #C9CED6; border-radius: 6px; font-size: 14px; font-weight: 400; color: #1A1D23; box-sizing: border-box">
+          </label>
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500; color: #3F4654">Observação
+            <textarea rows="3" value="{{ formObs }}" onChange="{{ mudarObs }}" placeholder="Transportadora, lote, placa…" style="padding: 8px 10px; border: 1px solid #C9CED6; border-radius: 6px; font-size: 14px; font-weight: 400; color: #1A1D23; resize: vertical; box-sizing: border-box"></textarea>
+          </label>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 8px; padding: 14px 22px; border-top: 1px solid #E4E7EC; background: #FAFBFC">
+          <button type="button" onClick="{{ fecharNovo }}" class="ag-btn" style="height: 38px; padding: 0 16px; border: 1px solid #D5DAE1; border-radius: 6px; background: #FFFFFF; font-size: 14px; color: #1A1D23; cursor: pointer">Cancelar</button>
+          <button type="button" onClick="{{ salvar }}" disabled="{{ naoPodeSalvar }}" style="{{ estiloSalvar }}">Salvar</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ perfilAberto }}" hint-placeholder-val="{{ false }}">
+    <div style="position: fixed; inset: 0; z-index: 60; display: flex; justify-content: center; align-items: flex-start; padding: 72px 16px 24px; overflow-y: auto">
+      <div onClick="{{ fecharPerfil }}" aria-hidden="true" style="position: fixed; inset: 0; background: rgba(26, 29, 35, 0.40)"></div>
+      <div style="position: relative">
+        <dc-import name="PerfilMenu" on-close="{{ fecharPerfil }}" hint-size="520px,840px"></dc-import>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"embutido":{"editor":"boolean","default":false},"$preview":{"width":1366,"height":1060}}'>
+class Component extends DCLogic {
+  state = { ref: '2026-11-26', visao: 'mes', exibir: 'todos', busca: '', exibirAberto: false, novo: null, extras: [], perfil: false };
+  renderVals() {
+    const st = this.state || {};
+    const embutido = !!this.props.embutido;
+    const HOJE = '2026-11-26';
+    const pad = (n) => String(n).padStart(2, '0');
+    const iso = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+    const parse = (s) => { const p = s.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); };
+    const meses = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+    const diasLongos = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
+    const diasCurtos = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'];
+    const tiposInfo = {
+      carregamento: { label: 'Carregamento', fundo: '#FFEEE3', texto: '#D94E00', borda: '#FF5C00' },
+      descarga: { label: 'Descarga', fundo: '#EAF6EE', texto: '#14532D', borda: '#15803D' },
+      compromisso: { label: 'Compromisso', fundo: '#FFF4D6', texto: '#6B4100', borda: '#D9A21B' },
+      feriado: { label: 'Feriado', fundo: '#EEF0F3', texto: '#3F4654', borda: '#9AA1AD' }
+    };
+    const base = [
+      { data: '2026-11-02', tipo: 'feriado', titulo: 'Finados', detalhe: 'Feriado nacional' },
+      { data: '2026-11-15', tipo: 'feriado', titulo: 'Proclamação da República', detalhe: 'Feriado nacional' },
+      { data: '2026-11-20', tipo: 'feriado', titulo: 'Consciência Negra', detalhe: 'Feriado nacional' },
+      { data: '2026-12-25', tipo: 'feriado', titulo: 'Natal', detalhe: 'Feriado nacional' },
+      { data: '2026-11-04', hora: '08:00', tipo: 'carregamento', titulo: 'Cliente Exemplo Alfa', detalhe: 'Lote EX-0991 · 8 volumes' },
+      { data: '2026-11-10', hora: '13:30', tipo: 'descarga', titulo: 'Cliente Exemplo Gama', detalhe: 'Pedido de exemplo 1203' },
+      { data: '2026-11-18', hora: '10:00', tipo: 'compromisso', titulo: 'Validar tela de estoque', detalhe: 'TI com Expedição' },
+      { data: '2026-11-24', hora: '08:00', tipo: 'carregamento', titulo: 'Cliente Exemplo Alfa', detalhe: 'Lote EX-1001 · 8 volumes' },
+      { data: '2026-11-25', hora: '10:00', tipo: 'descarga', titulo: 'Cliente Exemplo Gama', detalhe: 'Pedido de exemplo 1290' },
+      { data: '2026-11-26', hora: '09:30', tipo: 'carregamento', titulo: 'Cliente Exemplo Beta', detalhe: 'Lote EX-1002 · 4 volumes' },
+      { data: '2026-11-26', hora: '15:00', tipo: 'descarga', titulo: 'Cliente Exemplo Delta', detalhe: 'Pedido de exemplo 1301' },
+      { data: '2026-11-27', hora: '14:00', tipo: 'carregamento', titulo: 'Cliente Exemplo Sigma', detalhe: 'Lote EX-1003 · 9 volumes' },
+      { data: '2026-11-27', hora: '16:30', tipo: 'compromisso', titulo: 'Checklist do caminhão', detalhe: 'Transportadora de exemplo' },
+      { data: '2026-11-30', hora: '08:30', tipo: 'descarga', titulo: 'Cliente Exemplo Ômega', detalhe: 'Pedido de exemplo 1312' },
+      { data: '2026-12-02', hora: '09:00', tipo: 'carregamento', titulo: 'Cliente Exemplo Delta', detalhe: 'Lote EX-1005 · 7 volumes' }
+    ];
+    const norm = (t) => (t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+    const exibir = st.exibir || 'todos';
+    const busca = st.busca || '';
+    const q = norm(busca.trim());
+    const todos = base.concat(st.extras || []);
+    const filtrados = todos.filter((e) => (exibir === 'todos' || e.tipo === exibir) && (!q || norm(e.titulo + ' ' + (e.detalhe || '') + ' ' + tiposInfo[e.tipo].label).includes(q)));
+    const doDia = (d) => filtrados.filter((e) => e.data === d).sort((a, b) => (a.hora || '00:00').localeCompare(b.hora || '00:00'));
+    const chip = (e) => {
+      const t = tiposInfo[e.tipo];
+      return {
+        texto: (e.hora ? e.hora + ' ' : '') + e.titulo,
+        dica: t.label + (e.hora ? ' às ' + e.hora : '') + ' · ' + e.titulo + (e.detalhe ? ' · ' + e.detalhe : ''),
+        estilo: 'font-size: 12px; line-height: 1.3; padding: 4px 6px; border-radius: 6px; border-left: 3px solid ' + t.borda + '; background: ' + t.fundo + '; color: ' + t.texto + '; white-space: nowrap; overflow: hidden; text-overflow: ellipsis',
+        cartao: 'display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 6px; border-left: 3px solid ' + t.borda + '; background: ' + t.fundo,
+        horaTexto: e.hora ? e.hora + ' · ' + t.label : t.label,
+        titulo: e.titulo,
+        detalhe: e.detalhe || ''
+      };
+    };
+    const ref = parse(st.ref || HOJE);
+    const visao = st.visao || 'mes';
+    const abrirNovo = (d) => this.setState({ novo: { data: d, hora: '08:00', titulo: '', obs: '', tipo: 'carregamento' }, exibirAberto: false });
+
+    const ano = ref.getFullYear(), mes = ref.getMonth();
+    const primeiro = new Date(ano, mes, 1);
+    const diasNoMes = new Date(ano, mes + 1, 0).getDate();
+    const semanas = Math.ceil((primeiro.getDay() + diasNoMes) / 7);
+    const inicio = new Date(ano, mes, 1 - primeiro.getDay());
+    const celulas = [];
+    for (let i = 0; i < semanas * 7; i++) {
+      const d = new Date(inicio.getFullYear(), inicio.getMonth(), inicio.getDate() + i);
+      const di = iso(d);
+      const doMes = d.getMonth() === mes;
+      const hoje = di === HOJE;
+      const evs = doDia(di);
+      const ultimaColuna = i % 7 === 6;
+      celulas.push({
+        dia: d.getDate(),
+        rotulo: 'Nova data em ' + pad(d.getDate()) + '/' + pad(d.getMonth() + 1),
+        classe: hoje ? '' : 'ag-dia',
+        estilo: 'min-height: 112px; padding: 8px; display: flex; flex-direction: column; gap: 4px; box-sizing: border-box; min-width: 0; border-bottom: 1px solid #E4E7EC; ' + (ultimaColuna ? '' : 'border-right: 1px solid #E4E7EC; ') + 'background: ' + (hoje ? '#FFF3EB' : '#FFFFFF'),
+        numEstilo: 'min-width: 28px; height: 28px; padding: 0 6px; border: none; border-radius: ' + (hoje ? '999px' : '2px') + '; font-size: 14px; cursor: pointer; ' + (hoje ? 'background: #FF5C00; color: #FFFFFF; font-weight: 600' : 'background: transparent; color: ' + (doMes ? '#1A1D23' : '#9AA1AD') + '; font-weight: 400'),
+        novo: () => abrirNovo(di),
+        eventos: evs.slice(0, 3).map(chip),
+        temMais: evs.length > 3,
+        mais: '+' + (evs.length - 3) + ' mais'
+      });
+    }
+    const iniSemana = new Date(ref.getFullYear(), ref.getMonth(), ref.getDate() - ref.getDay());
+    const semana = [];
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(iniSemana.getFullYear(), iniSemana.getMonth(), iniSemana.getDate() + i);
+      const di = iso(d);
+      const hoje = di === HOJE;
+      const evs = doDia(di);
+      semana.push({
+        nomeDia: diasCurtos[i],
+        dia: d.getDate(),
+        estilo: 'min-height: 460px; min-width: 0; display: flex; flex-direction: column; ' + (i < 6 ? 'border-right: 1px solid #E4E7EC; ' : '') + 'background: ' + (hoje ? '#FFF9F5' : '#FFFFFF'),
+        cabecalho: 'display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 0; border-bottom: 1px solid #E4E7EC; background: ' + (hoje ? '#FFF3EB' : '#F7F8FA'),
+        numEstilo: 'min-width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; border-radius: 999px; font-size: 16px; ' + (hoje ? 'background: #FF5C00; color: #FFFFFF; font-weight: 600' : 'color: #1A1D23'),
+        eventos: evs.map(chip),
+        vazio: evs.length === 0,
+        novo: () => abrirNovo(di)
+      });
+    }
+    const fimSemana = new Date(iniSemana.getFullYear(), iniSemana.getMonth(), iniSemana.getDate() + 6);
+    const periodo = visao === 'mes'
+      ? meses[mes] + ' de ' + ano
+      : (iniSemana.getMonth() === fimSemana.getMonth()
+          ? iniSemana.getDate() + ' a ' + fimSemana.getDate() + ' de ' + meses[fimSemana.getMonth()] + ' de ' + fimSemana.getFullYear()
+          : iniSemana.getDate() + ' de ' + meses[iniSemana.getMonth()] + ' a ' + fimSemana.getDate() + ' de ' + meses[fimSemana.getMonth()] + ' de ' + fimSemana.getFullYear());
+    const mover = (dir) => {
+      const r = visao === 'mes' ? new Date(ano, mes + dir, 1) : new Date(ref.getFullYear(), ref.getMonth(), ref.getDate() + 7 * dir);
+      this.setState({ ref: iso(r) });
+    };
+    const hojeD = parse(HOJE);
+    const qtdHoje = todos.filter((e) => e.data === HOJE && e.tipo !== 'feriado').length;
+    const subtitulo = 'Hoje, ' + diasLongos[hojeD.getDay()] + ', ' + hojeD.getDate() + ' de ' + meses[hojeD.getMonth()] + ' · ' + (qtdHoje === 0 ? 'nenhum compromisso' : qtdHoje === 1 ? '1 compromisso' : qtdHoje + ' compromissos');
+    const marca = (t) => 'width: 10px; height: 10px; border-radius: 6px; flex: none; display: block; background: ' + tiposInfo[t].fundo + '; border-left: 3px solid ' + tiposInfo[t].borda;
+    const listaOpcoes = [['todos', 'Todos'], ['carregamento', 'Carregamentos'], ['descarga', 'Descargas'], ['compromisso', 'Compromissos'], ['feriado', 'Feriados']];
+    const opcoes = listaOpcoes.map(([id, label]) => ({
+      label, sel: id === exibir ? 'true' : 'false', check: id === exibir ? '✓' : '',
+      marca: id === 'todos' ? 'width: 10px; height: 10px; flex: none; display: block; border: 1px solid #9AA1AD; border-radius: 6px; box-sizing: border-box' : marca(id),
+      pick: () => this.setState({ exibir: id, exibirAberto: false })
+    }));
+    const segOn = 'height: 32px; padding: 0 14px; border: none; border-radius: 6px; background: #FF5C00; color: #FFFFFF; font-size: 14px; font-weight: 500; cursor: pointer';
+    const segOff = 'height: 32px; padding: 0 14px; border: none; border-radius: 6px; background: transparent; color: #3F4654; font-size: 14px; font-weight: 400; cursor: pointer';
+    const visoes = [['mes', 'Mês'], ['semana', 'Semana']].map(([id, label]) => ({ label, pressed: id === visao ? 'true' : 'false', estilo: id === visao ? segOn : segOff, pick: () => this.setState({ visao: id }) }));
+
+    const novo = st.novo;
+    const setNovo = (k) => (ev) => { const v = ev && ev.target ? ev.target.value : ev; this.setState({ novo: { ...(this.state.novo || {}), [k]: v } }); };
+    const tipos = ['carregamento', 'descarga', 'compromisso'].map((t) => {
+      const on = novo && novo.tipo === t;
+      const i = tiposInfo[t];
+      return {
+        label: i.label, pressed: on ? 'true' : 'false',
+        estilo: 'flex: 1 1 0; height: 36px; border-radius: 6px; font-size: 13px; cursor: pointer; ' + (on ? 'border: 1px solid #FF5C00; background: #FF5C00; color: #FFFFFF; font-weight: 500' : 'border: 1px solid #D5DAE1; background: #FFFFFF; color: #3F4654; font-weight: 400'),
+        pick: () => this.setState({ novo: { ...(this.state.novo || {}), tipo: t } })
+      };
+    });
+    const podeSalvar = !!(novo && (novo.titulo || '').trim() && novo.data);
+    const fn = this.props.onPerfil;
+    return {
+      comNavegacao: !embutido,
+      estiloRaiz: (embutido ? '' : 'min-height: 1060px; ') + 'display: flex; flex-direction: column; background: #F5F6F8; position: relative',
+      subtitulo, periodo, busca,
+      digitar: (ev) => this.setState({ busca: ev.target.value }),
+      limpar: () => this.setState({ busca: '', exibir: 'todos', exibirAberto: false }),
+      exibirRotulo: (listaOpcoes.find((o) => o[0] === exibir) || listaOpcoes[0])[1],
+      exibirAberto: !!st.exibirAberto,
+      exibirExpandido: st.exibirAberto ? 'true' : 'false',
+      alternarExibir: () => this.setState({ exibirAberto: !this.state.exibirAberto }),
+      fecharExibir: () => this.setState({ exibirAberto: false }),
+      opcoes, visoes,
+      legenda: ['carregamento', 'descarga', 'compromisso', 'feriado'].map((t) => ({ label: tiposInfo[t].label, marca: marca(t) })),
+      anterior: () => mover(-1), proximo: () => mover(1), irHoje: () => this.setState({ ref: HOJE }),
+      modoMes: visao === 'mes', modoSemana: visao === 'semana',
+      diasSemana: diasCurtos, celulas, semana,
+      novoHoje: () => abrirNovo(HOJE),
+      novoAberto: !!novo,
+      estiloFundoModal: 'position: fixed; inset: 0; z-index: 60; background: rgba(26, 29, 35, 0.40); display: flex; justify-content: center; align-items: flex-start; padding-top: 80px',
+      fecharNovo: () => this.setState({ novo: null }),
+      tipos,
+      formData: novo ? novo.data : '', formHora: novo ? novo.hora : '', formTitulo: novo ? novo.titulo : '', formObs: novo ? novo.obs : '',
+      mudarData: setNovo('data'), mudarHora: setNovo('hora'), mudarTitulo: setNovo('titulo'), mudarObs: setNovo('obs'),
+      naoPodeSalvar: !podeSalvar,
+      estiloSalvar: 'height: 38px; padding: 0 18px; border: none; border-radius: 6px; font-size: 14px; font-weight: 500; ' + (podeSalvar ? 'background: #FF5C00; color: #FFFFFF; cursor: pointer' : 'background: #FFC9A3; color: #FFFFFF; cursor: not-allowed'),
+      salvar: () => {
+        const n = this.state.novo;
+        if (!n || !(n.titulo || '').trim() || !n.data) return;
+        this.setState({ extras: (this.state.extras || []).concat([{ data: n.data, hora: n.hora, tipo: n.tipo, titulo: n.titulo.trim(), detalhe: n.obs }]), novo: null, ref: n.data });
+      },
+      perfilAberto: !!st.perfil,
+      abrirPerfil: () => this.setState({ perfil: true }),
+      fecharPerfil: () => this.setState({ perfil: false })
+    };
+  }
+}
+</script>
+</body>
+</html>

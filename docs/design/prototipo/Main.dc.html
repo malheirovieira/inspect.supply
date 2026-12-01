@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>SUPPLY · Entrar</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+strong{font-weight:600}
+body{margin:0;font-family:'Segoe UI',system-ui,-apple-system,sans-serif;color:#1A1D23}
+a{color:#FF5C00}a:hover{color:#D94E00}
+button,input{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 1080px; height: 820px; box-sizing: border-box; background: #F1F2F4; border-radius: 6px; display: flex; flex-direction: column; overflow: hidden">
+  <div style="display: flex; align-items: center; justify-content: space-between; padding: 14px 20px 0 24px">
+    <span style="display: flex; align-items: center; gap: 10px; font-size: 30px; font-weight: 700; letter-spacing: -0.02em; color: {{accent}}">SUPPLY</span>
+    <div style="display: flex; align-items: center; gap: 2px">
+      <button type="button" aria-label="Minimizar" style="width: 44px; height: 44px; border: none; background: none; cursor: pointer"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h10" stroke="#5B6270" stroke-width="1.3"></path></svg></button>
+      <button type="button" aria-label="Fechar" style="width: 44px; height: 44px; border: none; background: none; cursor: pointer"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 1.5l9 9M10.5 1.5l-9 9" stroke="#5B6270" stroke-width="1.3"></path></svg></button>
+    </div>
+  </div>
+  <main style="flex: 1 1 auto; display: flex; align-items: center; justify-content: center">
+    <div style="width: 466px; box-sizing: border-box; background: #FFFFFF; border-radius: 10px; padding: 28px 28px 24px; display: flex; flex-direction: column">
+      <h1 style="margin: 0; font-size: 34px; font-weight: 400; letter-spacing: -0.01em; color: #1A1D23">Entrar</h1>
+      <p style="margin: 14px 0 0; font-size: 15px; line-height: 1.5; color: #4B5260">Novo cadastro no SUPPLY? Solicite seu acesso via <a href="{Suporte:UrlTicket}" target="_blank" rel="noopener" style="font-weight: 500; text-decoration: none; color: {{accent}}">ticket</a> ou via <a href="{Suporte:UrlWhatsApp}" target="_blank" rel="noopener" style="font-weight: 500; text-decoration: none; color: {{accent}}">WhatsApp</a>.</p>
+      <label for="login" style="margin-top: 28px; font-size: 14px; font-weight: 400; color: #1A1D23">Login</label>
+      <input id="login" type="text" autocomplete="username" style="margin-top: 8px; height: 46px; padding: 0 14px; border-radius: 6px; border: 1px solid #DDE1E6; background: #F3F4F6; font-size: 15px; color: #1A1D23; box-sizing: border-box; outline: none">
+      <label for="senha" style="margin-top: 22px; font-size: 14px; font-weight: 400; color: #1A1D23">Senha</label>
+      <div style="margin-top: 8px; position: relative; display: flex; align-items: center">
+        <input id="senha" type="{{ tipoSenha }}" autocomplete="current-password" style="width: 100%; height: 46px; padding: 0 52px 0 14px; border-radius: 6px; border: 1px solid #DDE1E6; background: #F3F4F6; font-size: 15px; color: #1A1D23; box-sizing: border-box; outline: none">
+        <button type="button" onClick="{{ alternarSenha }}" aria-label="{{ rotuloOlho }}" aria-pressed="{{ olhoPressionado }}" style="position: absolute; right: 4px; width: 44px; height: 40px; border: none; background: none; cursor: pointer; display: flex; align-items: center; justify-content: center">
+          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M1.5 10S4.5 4 10 4s8.5 6 8.5 6-3 6-8.5 6S1.5 10 1.5 10z" fill="none" stroke="#4B5260" stroke-width="1.5" stroke-linejoin="round"></path><circle cx="10" cy="10" r="2.6" fill="none" stroke="#4B5260" stroke-width="1.5"></circle></svg>
+        </button>
+      </div>
+      <a href="#" style="margin-top: 20px; align-self: flex-start; font-size: 15px; font-weight: 500; text-decoration: none; color: {{accent}}; padding: 2px 0">Esqueceu a senha?</a>
+      <a href="Inicio.dc.html" style="margin-top: 24px; height: 46px; border-radius: 6px; background: {{acao}}; color: #FFFFFF; font-size: 16px; font-weight: 500; text-decoration: none; display: flex; align-items: center; justify-content: center">Entrar</a>
+      <p style="margin: 18px 0 0; font-size: 13px; line-height: 1.45; color: #4B5260">Ao continuar, você aceita o <a href="#" style="font-weight: 500; text-decoration: none; color: {{accent}}">Contrato do Usuário</a>, a <a href="#" style="font-weight: 500; text-decoration: none; color: {{accent}}">Política de Privacidade</a> e a <a href="#" style="font-weight: 500; text-decoration: none; color: {{accent}}">Política de Cookies</a> do SUPPLY.</p>
+    </div>
+  </main>
+  <footer style="padding: 16px 24px 18px; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; color: #4B5260">
+    <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px">
+      <span>SUPPLY © 2026</span>
+      <a href="#" style="color: #4B5260; text-decoration: none">Contrato do Usuário</a>
+      <a href="#" style="color: #4B5260; text-decoration: none">Política de Privacidade do SUPPLY</a>
+      <a href="#" style="color: #4B5260; text-decoration: none">Diretrizes da Comunidade</a>
+      <a href="#" style="color: #4B5260; text-decoration: none">Política de Cookies</a>
+      <a href="#" style="color: #4B5260; text-decoration: none">Política de Direitos Autorais</a>
+      <a href="#" style="color: #4B5260; text-decoration: none">Enviar feedback</a>
+    </div>
+    <button type="button" style="display: flex; align-items: center; gap: 6px; border: none; background: none; font-size: 13px; color: #4B5260; cursor: pointer; padding: 4px 6px">Idioma<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 3h7L5 7.5z" fill="#4B5260"></path></svg></button>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#FF5C00","options":["#FF5C00","#D94E00","#1A1D23","#0F6B63"]},"acao":{"editor":"color","default":"#FF5C00","options":["#FF5C00","#D94E00","#1A1D23"]},"$preview":{"width":1080,"height":820}}'>
+class Component extends DCLogic {
+  state = { ver: false };
+  renderVals() {
+    const ver = !!(this.state && this.state.ver);
+    return {
+      accent: this.props.accent ?? '#FF5C00',
+      acao: this.props.acao ?? '#FF5C00',
+      tipoSenha: ver ? 'text' : 'password',
+      rotuloOlho: ver ? 'Ocultar senha' : 'Mostrar senha',
+      olhoPressionado: ver ? 'true' : 'false',
+      alternarSenha: () => this.setState({ ver: !ver })
+    };
+  }
+}
+</script>
+</body>
+</html>

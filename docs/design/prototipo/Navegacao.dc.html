@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>SUPPLY · Navegação</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+strong{font-weight:600}
+body{margin:0}
+a{color:#FF5C00}a:hover{color:#D94E00}
+.busca:hover{border-color:#DCE0E5 !important}
+.busca:focus-visible{outline:none;border-color:#C9CED6 !important}
+.cmd-item:hover{background:#F0F2F5}
+.menu-opcao:hover{background:#F0F2F5 !important}
+.cmd-input::placeholder{color:#8A919E}
+</style>
+</helmet>
+<div style="position: relative; z-index: 20; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; color: #1A1D23; background: #FFFFFF">
+  <div style="height: 62px; display: flex; align-items: center; gap: 16px; padding: 0 12px 0 24px; border-bottom: 1px solid #E4E7EC; box-sizing: border-box">
+    <span style="flex: 1 1 0; display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600; letter-spacing: 0.06em; color: #FF5C00">SUPPLY</span>
+    <button type="button" onClick="{{ abrirBusca }}" aria-haspopup="dialog" aria-label="Pesquisar (Ctrl+K)" class="busca" style="{{ estiloBusca }}">
+      <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.8" fill="none" stroke="#5B6270" stroke-width="1.2"></circle><path d="M10.6 10.6l3.4 3.4" stroke="#5B6270" stroke-width="1.2" stroke-linecap="round"></path></svg>
+      <span style="flex: 1 1 auto; text-align: left; font-size: 15px; color: #8A919E">Pesquisar</span>
+      <span style="font-size: 12px; color: #3F4654; padding: 3px 7px; border-radius: 8px; background: #FFFFFF; border: 1px solid #E4E7EC; white-space: nowrap">Ctrl K</span>
+    </button>
+    <div style="flex: 1 1 0; display: flex; align-items: center; justify-content: flex-end; gap: 4px">
+      <button type="button" onClick="{{ perfil }}" aria-haspopup="dialog" style="height: 40px; display: flex; align-items: center; gap: 8px; padding: 0 10px; border: none; border-radius: 6px; background: none; font-family: inherit; font-size: 14px; font-weight: 400; color: #1A1D23; cursor: pointer; white-space: nowrap">Bem-vindo de volta, [Nome]<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="#3F4654" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+      <span aria-hidden="true" style="width: 1px; height: 22px; background: #E4E7EC; margin: 0 6px; display: block"></span>
+      <button type="button" aria-label="Minimizar" style="width: 44px; height: 44px; border: none; background: none; cursor: pointer"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h10" stroke="#5B6270" stroke-width="1.3"></path></svg></button>
+      <button type="button" aria-label="Fechar" style="width: 44px; height: 44px; border: none; background: none; cursor: pointer"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 1.5l9 9M10.5 1.5l-9 9" stroke="#5B6270" stroke-width="1.3"></path></svg></button>
+    </div>
+  </div>
+  <nav aria-label="Módulos" style="height: 48px; display: flex; align-items: center; gap: 12px; padding: 0 12px 0 16px; border-bottom: 1px solid #E4E7EC; box-sizing: border-box">
+    <span aria-hidden="true" style="width: 40px; flex: none; display: block"></span>
+    <div style="flex: 1 1 auto; display: flex; align-items: center; justify-content: center; gap: 2px; min-width: 0">
+      <sc-if value="{{ modoLinks }}" hint-placeholder-val="{{ true }}">
+        <a href="Inicio.dc.html" style="{{ estiloInicio }}"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 7L8 2.8 13.5 7v6.5h-11z M6.5 13.5v-3h3v3" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"></path></svg>Início</a>
+      </sc-if>
+      <sc-if value="{{ modoAbas }}" hint-placeholder-val="{{ false }}">
+        <button type="button" onClick="{{ abrirInicio }}" style="{{ estiloInicio }}"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 7L8 2.8 13.5 7v6.5h-11z M6.5 13.5v-3h3v3" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"></path></svg>Início</button>
+      </sc-if>
+      <sc-if value="{{ modoLinks }}" hint-placeholder-val="{{ true }}">
+        <a href="Agenda.dc.html" style="{{ estiloAgenda }}"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 3.5h11v10h-11z M2.5 6.5h11 M5.5 2v3 M10.5 2v3" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"></path></svg>Agenda</a>
+      </sc-if>
+      <sc-if value="{{ modoAbas }}" hint-placeholder-val="{{ false }}">
+        <button type="button" onClick="{{ abrirAgenda }}" style="{{ estiloAgenda }}"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 3.5h11v10h-11z M2.5 6.5h11 M5.5 2v3 M10.5 2v3" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"></path></svg>Agenda</button>
+      </sc-if>
+      <span style="width: 1px; height: 22px; background: #E4E7EC; margin: 0 8px; display: block"></span>
+      <sc-for list="{{ menus }}" as="m" hint-placeholder-count="7">
+        <sc-if value="{{ m.separar }}" hint-placeholder-val="{{ false }}">
+          <span style="width: 1px; height: 22px; background: #E4E7EC; margin: 0 8px; display: block"></span>
+        </sc-if>
+        <div style="position: relative">
+          <button type="button" onClick="{{ m.toggle }}" aria-expanded="{{ m.expandido }}" style="{{ m.estilo }}"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="{{ m.icone }}" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"></path></svg>{{ m.label }}<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="{{ m.seta }}" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+          <sc-if value="{{ m.aberto }}" hint-placeholder-val="{{ false }}">
+            <div style="{{ m.painel }}">
+              <div style="padding: 18px 24px 14px; border-bottom: 1px solid #E4E7EC">
+                <div style="font-size: 12px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: #4B5260">{{ m.label }}</div>
+                <div style="margin-top: 4px; font-size: 14px; color: #3F4654">{{ m.desc }}</div>
+              </div>
+              <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 10px 12px 14px">
+                <sc-for list="{{ m.itens }}" as="it" hint-placeholder-count="4">
+                  <sc-if value="{{ it.breve }}" hint-placeholder-val="{{ true }}">
+                    <div aria-disabled="true" class="menu-opcao" style="display: flex; flex-direction: column; gap: 4px; padding: 12px; border-radius: 6px">
+                      <span class="mo-nome" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 15px; font-weight: 400; color: #2E3440">{{ it.nome }}<span style="font-size: 12px; font-weight: 400; padding: 2px 8px; border-radius: 999px; background: #EEF0F3; color: #3F4654">Em breve</span></span>
+                      <span class="mo-desc" style="font-size: 13px; line-height: 1.45; color: #4B5260">{{ it.desc }}</span>
+                    </div>
+                  </sc-if>
+                  <sc-if value="{{ it.aba }}" hint-placeholder-val="{{ false }}">
+                    <button type="button" onClick="{{ it.abrir }}" class="menu-opcao" style="display: flex; flex-direction: column; gap: 4px; padding: 12px; border: none; border-radius: 6px; text-align: left; font-family: inherit; cursor: pointer; color: #1A1D23; background: {{ it.fundo }}">
+                      <span class="mo-nome" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 15px; font-weight: {{ it.peso }}">{{ it.nome }}<span style="{{ it.seloEstilo }}">{{ it.selo }}</span></span>
+                      <span class="mo-desc" style="font-size: 13px; line-height: 1.45; color: #4B5260">{{ it.desc }}</span>
+                    </button>
+                  </sc-if>
+                </sc-for>
+              </div>
+            </div>
+          </sc-if>
+        </div>
+      </sc-for>
+    </div>
+    <div style="display: flex; align-items: center; flex: none">
+      <button type="button" aria-label="Notificações" style="width: 40px; height: 40px; border: none; background: none; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="17" height="17" viewBox="0 0 18 18" aria-hidden="true"><path d="M4.8 13V8.2a4.2 4.2 0 0 1 8.4 0V13 M3.5 13h11 M7.6 15.5h2.8" fill="none" stroke="#3F4654" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"></path></svg></button>
+    </div>
+  </nav>
+  <sc-if value="{{ algumAberto }}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{ fechar }}" aria-hidden="true" style="position: fixed; top: 110px; left: 0; right: 0; bottom: 0; z-index: 1"></div>
+  </sc-if>
+  <sc-if value="{{ buscaAberta }}" hint-placeholder-val="{{ false }}">
+    <div style="position: fixed; inset: 0; z-index: 60">
+      <div onClick="{{ fecharBusca }}" aria-hidden="true" style="position: absolute; inset: 0; background: rgba(26, 29, 35, 0.40)"></div>
+      <div role="dialog" aria-modal="true" aria-label="Pesquisar" style="position: absolute; top: 9px; left: calc(50% + 6px); transform: translateX(-50%); width: 480px; max-width: calc(100% - 24px); background: #FFFFFF; border: 1px solid #C9CED6; border-radius: 8px; box-shadow: 0 12px 32px rgba(16, 24, 40, 0.18); overflow: hidden; display: flex; flex-direction: column">
+        <label style="height: 44px; display: flex; align-items: center; gap: 12px; padding: 0 12px 0 16px; border-bottom: 1px solid #EEF0F3; box-sizing: border-box">
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style="flex: none"><circle cx="7" cy="7" r="4.8" fill="none" stroke="#3F4654" stroke-width="1.3"></circle><path d="M10.6 10.6l3.4 3.4" stroke="#3F4654" stroke-width="1.3" stroke-linecap="round"></path></svg>
+          <span style="position: absolute; left: -9999px">Pesquisar telas, clientes e lotes</span>
+          <input id="supply-busca" class="cmd-input" type="text" autoFocus="{{ sim }}" autoComplete="off" value="{{ termo }}" onChange="{{ digitar }}" onKeyDown="{{ teclas }}" placeholder="Pesquisar" role="combobox" aria-expanded="true" aria-controls="supply-resultados" style="flex: 1 1 auto; min-width: 0; border: none; outline: none; background: transparent; font-family: inherit; font-size: 15px; color: #1A1D23">
+          <span style="padding: 0 5px; min-width: 18px; height: 18px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #D5DAE1; border-radius: 8px; background: #FFFFFF; font-size: 11px; color: #3F4654">Esc</span>
+        </label>
+        <div id="supply-resultados" role="listbox" style="max-height: 420px; overflow-y: auto; padding: 4px 8px 8px">
+          <sc-for list="{{ grupos }}" as="g" hint-placeholder-count="3">
+            <div style="padding: 12px 10px 6px; font-size: 11px; font-weight: 400; letter-spacing: 0.1em; text-transform: uppercase; color: #4B5260">{{ g.titulo }}</div>
+            <sc-for list="{{ g.itens }}" as="r" hint-placeholder-count="2">
+              <sc-if value="{{ r.ehLink }}" hint-placeholder-val="{{ false }}">
+                <a id="{{ r.domId }}" href="{{ r.href }}" role="option" aria-selected="{{ r.sel }}" onMouseEnter="{{ r.focar }}" style="{{ r.estilo }}">
+                  <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style="flex: none"><path d="{{ r.icone }}" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"></path></svg>
+                  <span style="flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left"><span style="{{ r.estiloNome }}">{{ r.nome }}</span><span style="{{ r.estiloDetalhe }}"> · {{ r.detalhe }}</span></span>
+                  <sc-if value="{{ r.selecionado }}" hint-placeholder-val="{{ false }}">
+                    <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" style="flex: none"><path d="M13 3.5v5.5H3.5 M6.5 6l-3 3 3 3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                  </sc-if>
+                </a>
+              </sc-if>
+              <sc-if value="{{ r.ehBotao }}" hint-placeholder-val="{{ true }}">
+                <button id="{{ r.domId }}" type="button" onClick="{{ r.abrir }}" role="option" aria-selected="{{ r.sel }}" onMouseEnter="{{ r.focar }}" style="{{ r.estilo }}">
+                  <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style="flex: none"><path d="{{ r.icone }}" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"></path></svg>
+                  <span style="flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left"><span style="{{ r.estiloNome }}">{{ r.nome }}</span><span style="{{ r.estiloDetalhe }}"> · {{ r.detalhe }}</span></span>
+                  <sc-if value="{{ r.selecionado }}" hint-placeholder-val="{{ false }}">
+                    <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" style="flex: none"><path d="M13 3.5v5.5H3.5 M6.5 6l-3 3 3 3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                  </sc-if>
+                </button>
+              </sc-if>
+            </sc-for>
+          </sc-for>
+          <sc-if value="{{ semResultado }}" hint-placeholder-val="{{ false }}">
+            <div style="padding: 28px 10px; text-align: center; font-size: 14px; color: #4B5260">Nada encontrado para “{{ termo }}”.</div>
+          </sc-if>
+        </div>
+        <div style="display: flex; align-items: center; gap: 16px; padding: 10px 16px; border-top: 1px solid #EEF0F3; background: #FAFBFC; font-size: 12px; color: #4B5260">
+          <span style="display: flex; align-items: center; gap: 6px"><span style="padding: 0 5px; min-width: 18px; height: 18px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #D5DAE1; border-radius: 8px; background: #FFFFFF; font-size: 11px; color: #3F4654">↑</span><span style="padding: 0 5px; min-width: 18px; height: 18px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #D5DAE1; border-radius: 8px; background: #FFFFFF; font-size: 11px; color: #3F4654">↓</span>navegar</span>
+          <span style="display: flex; align-items: center; gap: 6px"><span style="padding: 0 5px; min-width: 18px; height: 18px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #D5DAE1; border-radius: 8px; background: #FFFFFF; font-size: 11px; color: #3F4654">Enter</span>abrir</span>
+          <span style="display: flex; align-items: center; gap: 6px"><span style="padding: 0 5px; min-width: 18px; height: 18px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #D5DAE1; border-radius: 8px; background: #FFFFFF; font-size: 11px; color: #3F4654">Esc</span>fechar</span>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"ativo":{"editor":"enum","options":["inicio","agenda","estoque"],"default":"inicio"},"onPerfil":{"editor":null},"onAbrir":{"editor":null},"$preview":{"width":1366,"height":110}}'>
+class Component extends DCLogic {
+  state = { aberto: null, busca: false, termo: '', selIdx: 0 };
+  componentDidMount() {
+    this._atalho = (ev) => {
+      if ((ev.ctrlKey || ev.metaKey) && (ev.key === 'k' || ev.key === 'K')) { ev.preventDefault(); this.setState({ busca: true, termo: '', selIdx: 0, aberto: null }); }
+    };
+    window.addEventListener('keydown', this._atalho);
+  }
+  componentWillUnmount() { if (this._atalho) window.removeEventListener('keydown', this._atalho); }
+  componentDidUpdate(prevProps, prevState) {
+    if (this.state.busca && !(prevState && prevState.busca)) {
+      setTimeout(() => { const el = document.getElementById('supply-busca'); if (el) el.focus(); }, 0);
+    }
+  }
+  renderVals() {
+    const aberto = (this.state && this.state.aberto) || null;
+    const ativo = this.props.ativo ?? 'inicio';
+    const base = 'height: 36px; display: flex; align-items: center; gap: 8px; padding: 0 12px; border-radius: 6px; border: none; font-family: inherit; font-size: 15px; cursor: pointer; text-decoration: none; white-space: nowrap; ';
+    const est = (on, sel) => base + (on ? 'background: #E9ECF1; color: #1A1D23; font-weight: 400' : sel ? 'background: transparent; color: #FF5C00; font-weight: 500' : 'background: transparent; color: #1A1D23; font-weight: 400');
+    const breve = (nome, desc) => ({ nome, desc, link: false, breve: true });
+    const lista = [
+      { id: 'compras', label: 'Compras', icone: 'M1.5 2.5h2l1.6 7.5h7.4l1.5-5.5H4.3 M6 13a1 1 0 1 0 2 0 1 1 0 1 0-2 0 M11 13a1 1 0 1 0 2 0 1 1 0 1 0-2 0', desc: 'Solicitações, cotações, pedidos e aprovações de compra.', itens: [
+        breve('Solicitação de compra', 'Pedidos de material feitos pelas áreas.'),
+        breve('Cotação', 'Cotações com fornecedores e comparação de preços.'),
+        breve('Pedido de compra', 'Emissão e acompanhamento dos pedidos.'),
+        breve('Aprovação de compras', 'Aprovação de solicitações e pedidos por alçada.'),
+        breve('Acompanhamento de entregas', 'Prazos de entrega e pendências por fornecedor.') ] },
+      { id: 'estoque', label: 'Estoque', icone: 'M2.5 4.5h11v9h-11z M2.5 7h11 M6.5 9.5h3', desc: 'Saldos, lotes, movimentações e ajustes de estoque.', itens: [
+        breve('Situação de estoque', 'Saldos por cliente e lote ainda não expedidos.'),
+        breve('Movimentações', 'Entradas, saídas e transferências entre locais.'),
+        breve('Inventário', 'Contagem física e acerto de saldos.'),
+        breve('Correção de lote', 'Ajustes nos dados de um lote.') ] },
+      { id: 'logistica', label: 'Logística', icone: 'M1.5 4.5h8v7h-8z M9.5 7h2.8l2.2 2.4v2.1h-5 M3.4 12.6a1.1 1.1 0 1 0 2.2 0 1.1 1.1 0 1 0-2.2 0 M10.7 12.6a1.1 1.1 0 1 0 2.2 0 1.1 1.1 0 1 0-2.2 0', desc: 'Planejamento, carregamento e saída das cargas.', itens: [
+        breve('Planejamento de carga', 'Montagem das cargas por transportadora e data.'),
+        breve('Agendamento', 'Agenda de carregamentos e descarregamentos.'),
+        breve('Checklist de carregamento', 'Inspeção do caminhão antes de carregar.'),
+        breve('Expedição', 'Conferência dos volumes e saída da carga.') ] },
+      { id: 'recebimento', label: 'Recebimento', icone: 'M2 9.5l1.6-6h8.8L14 9.5v4H2z M2 9.5h3.4l.9 1.5h3.4l.9-1.5H14', desc: 'Conferência e descarga dos materiais recebidos.', itens: [
+        breve('Conferência física', 'Quantidade recebida conferida com o pedido de compra.'),
+        breve('Descarga', 'Preparo e conferência do descarregamento.') ] },
+      { id: 'cadastros', label: 'Cadastros', icone: 'M6 4h7.5 M6 8h7.5 M6 12h7.5 M2 4a.6.6 0 1 0 1.2 0 .6.6 0 1 0-1.2 0 M2 8a.6.6 0 1 0 1.2 0 .6.6 0 1 0-1.2 0 M2 12a.6.6 0 1 0 1.2 0 .6.6 0 1 0-1.2 0', desc: 'Fornecedores, produtos, clientes e transportadoras.', itens: [
+        breve('Fornecedores', 'Dados, contatos e condições de pagamento.'),
+        breve('Produtos e materiais', 'Itens comprados, unidades e grupos.'),
+        breve('Clientes', 'Dados e locais de entrega dos clientes.'),
+        breve('Transportadoras e cidades', 'Cidades atendidas por transportadora.') ] },
+      { id: 'relatorios', label: 'Relatórios', icone: 'M3.5 13.5V9 M8 13.5V3.5 M12.5 13.5V6.5', desc: 'Compras, estoque, recebimentos e cargas.', direita: true, itens: [
+        breve('Compras por fornecedor', 'Valores e quantidades compradas por período.'),
+        breve('Posição de estoque', 'Saldos por produto, lote e local.'),
+        breve('Recebimentos do período', 'Materiais recebidos e divergências de conferência.'),
+        breve('Cargas expedidas', 'Saídas por transportadora e data.') ] },
+      { id: 'param', label: 'Parametrização', icone: 'M2.5 5h6 M11.5 5h2 M2.5 11h2 M7.5 11h6 M10 3.5v3 M6 9.5v3', desc: 'Usuários, perfis de acesso e parâmetros do sistema.', separar: true, direita: true, itens: [
+        breve('Usuários e perfis', 'Quem acessa cada processo.'),
+        breve('Parâmetros do sistema', 'Movimentos, séries e configurações.') ] }
+    ];
+    const abrirFn = this.props.onAbrir;
+    const abas = typeof abrirFn === 'function';
+    const slug = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const menus = lista.map((m) => {
+      const on = aberto === m.id;
+      const itens = m.itens.map((it) => ({
+        ...it,
+        link: !abas && it.link,
+        breve: !abas && it.breve,
+        aba: abas,
+        fundo: it.link ? '#FFF6F0' : 'transparent',
+        peso: it.link ? '500' : '400',
+        selo: it.link ? 'Protótipo' : 'Em breve',
+        seloEstilo: 'font-size: 12px; padding: 2px 8px; border-radius: 999px; ' + (it.link ? 'font-weight: 500; background: #FFEEE3; color: #D94E00' : 'font-weight: 400; background: #EEF0F3; color: #3F4654'),
+        abrir: () => { this.setState({ aberto: null }); if (abas) abrirFn({ id: slug(it.nome), titulo: it.nome, desc: it.desc, modulo: m.id, moduloNome: m.label, icone: m.icone, tipo: 'generica' }); }
+      }));
+      return {
+        ...m,
+        itens,
+        separar: !!m.separar,
+        aberto: on,
+        expandido: on ? 'true' : 'false',
+        seta: on ? 'M2 6.5L5 3.5l3 3' : 'M2 3.5L5 6.5l3-3',
+        estilo: est(on, ativo === m.id),
+        painel: 'position: absolute; top: 44px; ' + (m.direita ? 'right: 0' : 'left: 0') + '; z-index: 2; width: 600px; background: #FFFFFF; border: 1px solid #E4E7EC; border-radius: 10px; box-shadow: 0 2px 8px rgba(16, 24, 40, 0.12); text-align: left',
+        toggle: () => this.setState({ aberto: on ? null : m.id })
+      };
+    });
+    const fn = this.props.onPerfil;
+    const norm = (t) => (t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const termo = (this.state && this.state.termo) || '';
+    const q = norm(termo.trim());
+    const fechaBusca = () => this.setState({ busca: false, termo: '', selIdx: 0 });
+    const icAgenda = 'M2.5 3.5h11v10h-11z M2.5 6.5h11 M5.5 2v3 M10.5 2v3';
+    const icCasa = 'M2.5 7L8 2.8 13.5 7v6.5h-11z M6.5 13.5v-3h3v3';
+    const icCliente = 'M8 7.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 1 0 0 5 M3 13.5c.6-2.6 2.6-4 5-4s4.4 1.4 5 4';
+    const icLote = 'M2.5 5.5L8 2.5l5.5 3v5L8 13.5l-5.5-3z M2.5 5.5L8 8.5l5.5-3 M8 8.5v5';
+    const estoqueTela = lista[1].itens[0];
+    const telas = [
+      { nome: 'Início', detalhe: 'Tela inicial', icone: icCasa, href: 'Inicio.dc.html', aba: { id: 'inicio' } },
+      { nome: 'Agenda', detalhe: 'Carregamentos e descargas', icone: icAgenda, href: 'Agenda.dc.html', aba: { id: 'agenda', titulo: 'Agenda', desc: 'Carregamentos, descargas e compromissos.', modulo: 'agenda', moduloNome: 'Agenda', icone: icAgenda, tipo: 'agenda' } }
+    ];
+    lista.forEach((m) => m.itens.forEach((it) => telas.push({
+      nome: it.nome, detalhe: m.label + (it.link ? '' : ' · em breve'), icone: m.icone, chave: it.desc,
+      href: '',
+      aba: { id: slug(it.nome), titulo: it.nome, desc: it.desc, modulo: m.id, moduloNome: m.label, icone: m.icone, tipo: 'generica' }
+    })));
+    const abaEstoque = { id: slug(estoqueTela.nome), titulo: estoqueTela.nome, desc: estoqueTela.desc, modulo: 'estoque', moduloNome: 'Estoque', icone: lista[1].icone, tipo: 'generica' };
+    const clientes = [['Cliente Exemplo Alfa', 'Campinas/SP'], ['Cliente Exemplo Beta', 'Sorocaba/SP'], ['Cliente Exemplo Gama', 'Jundiaí/SP'], ['Cliente Exemplo Delta', 'Limeira/SP'], ['Cliente Exemplo Ômega', 'Piracicaba/SP'], ['Cliente Exemplo Sigma', 'Americana/SP']]
+      .map(([n, c]) => ({ nome: n, detalhe: c, icone: icCliente, href: '', aba: abaEstoque }));
+    const lotes = [['EX-1001', 'Cliente Exemplo Alfa'], ['EX-1002', 'Cliente Exemplo Beta'], ['EX-1003', 'Cliente Exemplo Sigma'], ['EX-1004', 'Cliente Exemplo Gama'], ['EX-1005', 'Cliente Exemplo Delta'], ['EX-1006', 'Cliente Exemplo Ômega']]
+      .map(([n, c]) => ({ nome: 'Lote ' + n, detalhe: c, icone: icLote, href: '', aba: abaEstoque }));
+    const bate = (r) => norm(r.nome + ' ' + r.detalhe + ' ' + (r.chave || '')).includes(q);
+    const brutos = q
+      ? [['Telas', telas.filter(bate).slice(0, 5)], ['Clientes', clientes.filter(bate).slice(0, 4)], ['Lotes', lotes.filter(bate).slice(0, 4)]]
+      : [['Sugestões', [telas[1], telas.find((t) => t.nome === 'Pedido de compra'), telas.find((t) => t.nome === 'Situação de estoque'), telas.find((t) => t.nome === 'Cotação')].filter(Boolean)]];
+    const naoVazios = brutos.filter((g) => g[1].length);
+    const total = naoVazios.reduce((n, g) => n + g[1].length, 0);
+    const selIdx = Math.min((this.state && this.state.selIdx) || 0, Math.max(total - 1, 0));
+    let k = 0;
+    const executar = (r) => { fechaBusca(); if (abas) abrirFn(r.aba); };
+    const grupos = naoVazios.map(([titulo, itens]) => ({
+      titulo,
+      itens: itens.map((r) => {
+        const idx = k++;
+        const sel = idx === selIdx;
+        const link = !abas && !!r.href;
+        return {
+          ...r,
+          domId: 'supply-res-' + idx,
+          sel: sel ? 'true' : 'false',
+          enter: sel ? '↵' : '',
+          ehLink: link,
+          ehBotao: !link,
+          href: r.href || '',
+          selecionado: sel,
+          estilo: 'width: 100%; height: 36px; display: flex; align-items: center; gap: 12px; padding: 0 12px; border: none; border-radius: 8px; box-sizing: border-box; font-family: inherit; font-size: 14px; text-decoration: none; cursor: pointer; ' + (sel ? 'background: #F0F2F5; color: #3F4654' : 'background: transparent; color: #3F4654'),
+          estiloNome: 'color: #1A1D23',
+          estiloDetalhe: 'color: #5B6270',
+          focar: () => { if (this.state.selIdx !== idx) this.setState({ selIdx: idx }); },
+          abrir: () => executar(r)
+        };
+      })
+    }));
+    const aberta = !!(this.state && this.state.busca);
+    return {
+      buscaAberta: aberta,
+      termo,
+      grupos,
+      semResultado: !!q && total === 0,
+      sim: true,
+      estiloBusca: 'flex: 0 1 480px; height: 40px; display: flex; align-items: center; gap: 10px; padding: 0 8px 0 14px; border-radius: 8px; background: #F5F6F8; box-sizing: border-box; cursor: text; font-family: inherit; ' + (aberta ? 'border: 1px solid #D5DAE1' : 'border: 1px solid #E9ECF0'),
+      abrirBusca: () => this.setState({ busca: true, termo: '', selIdx: 0, aberto: null }),
+      fecharBusca: fechaBusca,
+      digitar: (ev) => this.setState({ termo: ev.target.value, selIdx: 0 }),
+      teclas: (ev) => {
+        if (ev.key === 'ArrowDown') { ev.preventDefault(); this.setState({ selIdx: total ? (selIdx + 1) % total : 0 }); }
+        else if (ev.key === 'ArrowUp') { ev.preventDefault(); this.setState({ selIdx: total ? (selIdx - 1 + total) % total : 0 }); }
+        else if (ev.key === 'Enter') { ev.preventDefault(); const el = document.getElementById('supply-res-' + selIdx); if (el) el.click(); }
+        else if (ev.key === 'Escape') { ev.preventDefault(); fechaBusca(); }
+      },
+      menus,
+      algumAberto: !!aberto,
+      fechar: () => this.setState({ aberto: null }),
+      estiloInicio: est(false, ativo === 'inicio'),
+      estiloAgenda: est(false, ativo === 'agenda'),
+      abrirAgenda: () => { this.setState({ aberto: null }); if (abas) abrirFn({ id: 'agenda', titulo: 'Agenda', desc: 'Carregamentos, descargas e compromissos.', modulo: 'agenda', moduloNome: 'Agenda', icone: 'M2.5 3.5h11v10h-11z M2.5 6.5h11 M5.5 2v3 M10.5 2v3', tipo: 'agenda' }); },
+      modoAbas: abas,
+      modoLinks: !abas,
+      abrirInicio: () => { this.setState({ aberto: null }); if (abas) abrirFn({ id: 'inicio' }); },
+      perfil: () => { this.setState({ aberto: null }); if (typeof fn === 'function') fn(); }
+    };
+  }
+}
+</script>
+</body>
+</html>
