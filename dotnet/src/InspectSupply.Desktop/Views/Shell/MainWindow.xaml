@@ -157,7 +157,7 @@
                                 <StackPanel Orientation="Horizontal">
                                     <c:Icone Geometria="{StaticResource Icone.Empresa}" Tamanho="{StaticResource Tamanho.IconeBarra}"
                                              Foreground="{StaticResource Pincel.TextoBarraApoio}" Margin="{StaticResource Margem.IconeTexto}" />
-                                    <TextBlock Text="{Binding Codigo}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="{StaticResource Margem.CodigoTitulo}"
+                                    <TextBlock Text="{Binding Codigo}" VerticalAlignment="Center" Margin="{StaticResource Margem.CodigoTitulo}"
                                                Visibility="{Binding TemCodigo, Converter={StaticResource Visible}}" />
                                     <TextBlock Text="{Binding Nome}" VerticalAlignment="Center" Margin="{StaticResource Margem.EmpresaTitulo}" />
                                     <c:Icone Tamanho="{StaticResource Tamanho.Seta}" Foreground="{StaticResource Pincel.TextoBarraApoio}">

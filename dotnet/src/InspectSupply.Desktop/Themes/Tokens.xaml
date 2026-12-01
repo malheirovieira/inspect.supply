@@ -169,9 +169,9 @@
   <sys:Int32 x:Key="Espacamento.Marca">60</sys:Int32>                <!-- "SUPPLY" na barra, dias da semana -->
   <sys:Int32 x:Key="Espacamento.Maiusculas">80</sys:Int32>           <!-- nome do módulo no painel -->
   <sys:Int32 x:Key="Espacamento.Grupo">100</sys:Int32>               <!-- grupos da pesquisa -->
-  <!-- Marca "SUPPLY": o mesmo padrão em todo lugar (barra, login, Início, janelas): SemiBold e letras bem juntas (pedido de 01/12/2026). -->
+  <!-- Marca "SUPPLY": o mesmo padrão em todo lugar (barra, login, Início, janelas): peso Normal e letras bem juntas (pedido de 01/12/2026). -->
   <sys:Int32 x:Key="Espacamento.Logo">-70</sys:Int32>
-  <FontWeight x:Key="Peso.Logo">SemiBold</FontWeight>
+  <FontWeight x:Key="Peso.Logo">Normal</FontWeight>
 
   <!-- ============ Medidas ============ -->
   <sys:Double x:Key="Altura.BarraTitulo">44</sys:Double>           <!-- barra compacta no estilo do TOTVS RM (01/12/2026) -->
@@ -489,16 +489,16 @@
   <Thickness x:Key="Padding.EmpresaNaLista">28,0,12,0</Thickness>
   <Thickness x:Key="Margem.CodigoTitulo">0,0,5,0</Thickness>
 
-  <!-- ============ Barra de título escura (grafite; pedido de 01/12/2026) ============ -->
+  <!-- ============ Barra de título escura (preto neutro, modo noturno; pedido de 01/12/2026) ============ -->
   <!-- Só a barra de cima fica escura; módulos e faixa continuam claros. Contraste do texto
-       claro sobre o grafite acima de 12:1; o laranja da marca fica em destaque. -->
-  <Color x:Key="Cor.BarraTitulo">#1F2430</Color>
-  <Color x:Key="Cor.TextoBarra">#F3F4F6</Color>             <!-- textos da barra -->
-  <Color x:Key="Cor.TextoBarraApoio">#AEB5C1</Color>        <!-- ícones, setas e botões da janela -->
-  <Color x:Key="Cor.HoverBarra">#2E3544</Color>             <!-- hover dos botões de texto da barra -->
-  <Color x:Key="Cor.PesquisaBarra">#2A303D</Color>          <!-- fundo da pesquisa na barra -->
-  <Color x:Key="Cor.BordaPesquisaBarra">#3A4252</Color>     <!-- borda da pesquisa, divisórias e tecla Ctrl K -->
-  <Color x:Key="Cor.BordaPesquisaBarraHover">#4A5366</Color>
+       claro sobre o grafite acima de 12:1; o laranja da marca fica em destaque. Tons neutros, sem azul. -->
+  <Color x:Key="Cor.BarraTitulo">#171717</Color>
+  <Color x:Key="Cor.TextoBarra">#EDEDED</Color>             <!-- textos da barra -->
+  <Color x:Key="Cor.TextoBarraApoio">#A3A3A3</Color>        <!-- ícones, setas e botões da janela -->
+  <Color x:Key="Cor.HoverBarra">#2A2A2A</Color>             <!-- hover dos botões de texto da barra -->
+  <Color x:Key="Cor.PesquisaBarra">#232323</Color>          <!-- fundo da pesquisa na barra -->
+  <Color x:Key="Cor.BordaPesquisaBarra">#333333</Color>     <!-- borda da pesquisa, divisórias e tecla Ctrl K -->
+  <Color x:Key="Cor.BordaPesquisaBarraHover">#454545</Color>
   <SolidColorBrush x:Key="Pincel.BarraTitulo" Color="{StaticResource Cor.BarraTitulo}" />
   <SolidColorBrush x:Key="Pincel.TextoBarra" Color="{StaticResource Cor.TextoBarra}" />
   <SolidColorBrush x:Key="Pincel.TextoBarraApoio" Color="{StaticResource Cor.TextoBarraApoio}" />
