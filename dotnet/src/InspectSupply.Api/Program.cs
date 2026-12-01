@@ -74,6 +74,7 @@ app.MapAuth();
 app.MapRequisitions();
 app.MapNotifications();
 app.MapProfile();
+app.MapFiltros();
 
 app.Run();
 

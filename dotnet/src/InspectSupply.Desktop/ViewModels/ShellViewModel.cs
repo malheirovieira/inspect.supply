@@ -161,7 +161,33 @@ public sealed partial class ShellViewModel : ObservableObject
         FecharMenus();
         var id = $"{item.Modulo.Id}/{item.Nome}";
         Abas.Abrir(id, () => new AbaViewModel(id, item.Nome, item.Modulo.Id, item.Modulo.Nome, item.Modulo.Icone,
-            item.Lista is { } modo ? new TelaRequisicoesViewModel(modo) : new TelaPendenteViewModel(item.Nome, item.Modulo.Nome, item.Descricao)));
+            item.Lista is { } modo ? NovaLista(modo, item.Nome) : new TelaPendenteViewModel(item.Nome, item.Modulo.Nome, item.Descricao)));
+    }
+
+    private TelaRequisicoesViewModel NovaLista(ListMode modo, string titulo)
+    {
+        var tela = new TelaRequisicoesViewModel(modo);
+        tela.PediuFiltro += t => _ = AbrirFiltroAsync(t, titulo);
+        return tela;
+    }
+
+    // ---- Janela de filtros ----
+
+    [ObservableProperty]
+    private FiltroViewModel? _filtro;
+
+    private async Task AbrirFiltroAsync(TelaRequisicoesViewModel tela, string titulo)
+    {
+        var api = new FiltroViewModel.Api(
+            async t => (IReadOnlyList<FiltroSalvoDto>?)await _api.GetAsync<List<FiltroSalvoDto>>($"/filtros?tela={Uri.EscapeDataString(t)}") ?? [],
+            req => _api.PostAsync("/filtros", req),
+            (id, req) => _api.PutAsync($"/filtros/{id}", req),
+            id => _api.DeleteAsync($"/filtros/{id}"));
+        var janela = new FiltroViewModel(tela.Tela, titulo, tela.Filtro, tela.NomeFiltro, api);
+        janela.Aplicou += tela.AplicarFiltro;
+        janela.Fechou += () => Filtro = null;
+        Filtro = janela;
+        await janela.CarregarAsync();
     }
 
     // ---- Abas ----
@@ -235,6 +261,7 @@ public sealed partial class ShellViewModel : ObservableObject
     {
         if (Confirmacao is { } dialogo) dialogo.CancelarCommand.Execute(null);
         else if (Perfil is not null) Perfil = null;
+        else if (Filtro is not null) Filtro = null;
         else Pesquisa.Fechar();
     }
 

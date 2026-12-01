@@ -1,3 +1,4 @@
+using InspectSupply.Domain.Filtros;
 using System.Data;
 using Dapper;
 using InspectSupply.Api.Infra;
@@ -110,7 +111,8 @@ public sealed class RequisitionQueries(NpgsqlDataSource db, SupabaseStorage stor
 
     public enum ListKind { Visible, Approvals, PurchaseQueue, ReceiptQueue }
 
-    public sealed record ListQuery(ListKind Kind, string? Q = null, string? Status = null, int Take = 200);
+    // Filtro: condições da janela de filtros (já validadas por Filtros.Validar no endpoint).
+    public sealed record ListQuery(ListKind Kind, string? Q = null, string? Status = null, int Take = 200, IReadOnlyList<Condicao>? Filtro = null);
 
     public async Task<IReadOnlyList<RequisitionRow>> ListAsync(Guid companyId, Scopes scopes, Membership member, ListQuery query)
     {
@@ -160,6 +162,9 @@ public sealed class RequisitionQueries(NpgsqlDataSource db, SupabaseStorage stor
                 """);
         }
 
+        if (query.Filtro is { Count: > 0 } filtro)
+            for (var i = 0; i < filtro.Count; i++) where.Add(CondicaoSql(filtro[i], $"f{i}", p));
+
         await using var conn = await db.OpenConnectionAsync();
         var rows = await conn.QueryAsync<ListRow>(
             $"""
@@ -180,6 +185,49 @@ public sealed class RequisitionQueries(NpgsqlDataSource db, SupabaseStorage stor
         return rows.Select(r => new RequisitionRow(
             r.Id, r.Number, r.Status, r.Stage, r.UnitName, r.UnitPrefix, r.DepartmentName, r.RequesterName, r.RequesterId == scopes.UserId,
             (int)r.ItemCount, r.EstimatedTotalCents, Utc(r.CreatedAt), r.SubmittedAt is { } s ? Utc(s) : null, r.ForecastDate)).ToList();
+    }
+
+    // Uma condição da janela de filtros -> trecho de SQL com parâmetro (nunca texto do usuário no SQL).
+    private static string CondicaoSql(Condicao c, string nome, DynamicParameters p)
+    {
+        var expr = c.Campo switch
+        {
+            "status" => "r.status",
+            "empresa" => "bu.name",
+            "setor" => "d.name",
+            "solicitante" => "coalesce(nullif(trim(req.display_name), ''), req.name)",
+            "enviada" => "(r.submitted_at at time zone 'America/Sao_Paulo')::date",
+            "previsao" => "r.forecast_date",
+            "total" => "r.estimated_total_cents",
+            _ => throw new ArgumentException("Campo de filtro inválido."),
+        };
+        var texto = c.Campo is "empresa" or "setor" or "solicitante";
+        object Valor(string? v) => c.Campo switch
+        {
+            "enviada" or "previsao" => Dates.ToDate(v!),
+            "total" => long.Parse(v!, System.Globalization.CultureInfo.InvariantCulture),
+            _ => v!.Trim(),
+        };
+        string A() { p.Add(nome, Valor(c.Valor)); return "@" + nome; }
+        string B() { p.Add(nome + "b", Valor(c.Valor2)); return "@" + nome + "b"; }
+
+        return c.Operador switch
+        {
+            Operadores.Contem => Contem(),
+            Operadores.Igual when texto => $"lower({expr}) = lower({A()})",
+            Operadores.Igual => $"{expr} = {A()}",
+            Operadores.Diferente => $"{expr} <> {A()}",
+            Operadores.APartir => $"{expr} >= {A()}",
+            Operadores.Ate => $"{expr} <= {A()}",
+            Operadores.Entre => $"{expr} between {A()} and {B()}",
+            _ => throw new ArgumentException("Operador de filtro inválido."),
+        };
+
+        string Contem()
+        {
+            p.Add(nome, $"%{EscapeLike(c.Valor!.Trim())}%");
+            return $"{expr} ilike @{nome}";
+        }
     }
 
     private static string EscapeLike(string value) => value.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_");

@@ -326,4 +326,18 @@
   <sys:Double x:Key="Altura.BotaoFoto">40</sys:Double>
   <sys:Double x:Key="Tamanho.IconeBotao">14</sys:Double>
   <sys:Double x:Key="Tamanho.BotaoFerramenta">32</sys:Double>     <!-- botões de ferramenta (pesquisar, limpar, filtro): menores e discretos -->
+
+  <!-- ============ Janela de filtros (estilo TOTVS) ============ -->
+  <sys:Double x:Key="Largura.JanelaFiltro">940</sys:Double>
+  <sys:Double x:Key="Largura.ListaSalvos">240</sys:Double>
+  <sys:Double x:Key="Altura.CorpoFiltro">380</sys:Double>
+  <sys:Double x:Key="Largura.CampoCondicao">150</sys:Double>
+  <sys:Double x:Key="Largura.OperadorCondicao">120</sys:Double>
+  <sys:Double x:Key="Largura.ValorCondicao">140</sys:Double>
+  <Thickness x:Key="Padding.ListaSalvos">12,16</Thickness>
+  <Thickness x:Key="Padding.CorpoFiltro">20,16</Thickness>
+  <Thickness x:Key="Padding.ItemSalvo">10,8</Thickness>
+  <Thickness x:Key="Margem.Condicao">0,0,0,8</Thickness>
+  <Thickness x:Key="Margem.CampoCondicao">0,0,8,0</Thickness>
+  <Thickness x:Key="Margem.TituloLista">0,0,0,10</Thickness>
 </ResourceDictionary>

@@ -17,6 +17,10 @@ public sealed record RecoverRequest(string Email);
 // CurrentPassword: exigida fora do primeiro acesso (troca pelo Meu perfil).
 public sealed record ChangePasswordRequest(string NewPassword, string? CurrentPassword = null);
 
+// Filtros salvos (janela de filtros): compartilhados com todos os usuários da empresa.
+public sealed record FiltroSalvoDto(Guid Id, string Nome, IReadOnlyList<InspectSupply.Domain.Filtros.Condicao> Condicoes, string CriadoPor, bool PodeEditar);
+public sealed record SalvarFiltroRequest(string Tela, string Nome, IReadOnlyList<InspectSupply.Domain.Filtros.Condicao> Condicoes);
+
 // Resposta do Meu perfil (nome de exibição efetivo e URL da foto).
 public sealed record ProfileResult(bool Ok, string? Error, string DisplayName, string? AvatarUrl);
 public sealed record TokenResponse(string AccessToken, string RefreshToken, int ExpiresIn);

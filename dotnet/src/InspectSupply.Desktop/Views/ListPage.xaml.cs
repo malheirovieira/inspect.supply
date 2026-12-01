@@ -56,24 +56,11 @@ public partial class ListPage : UserControl
     private void Configure(ListMode mode)
     {
         _mode = mode;
-        var (_, _, statuses) = mode switch
-        {
-            ListMode.Approvals => ("Aprovação de compras", "Requisições que aguardam a sua aprovação como gestor ou diretor do setor.", (IReadOnlyList<string>)[]),
-            ListMode.PurchaseQueue => ("Pedido de compra", "Compre as requisições aprovadas e acompanhe a previsão de chegada.", Purchase.QueueStatuses),
-            ListMode.ReceiptQueue => ("Conferência física", "Registre a entrada dos materiais e confira com o pedido.", Receipt.QueueStatuses),
-            _ => ("Solicitação de compra", "Peça os itens que sua área precisa e acompanhe o andamento.", Status.All),
-        };
-
-
-        var options = new List<StatusOption> { new(null, mode == ListMode.Requisitions ? "Todos os status" : "Todos da fila") };
-        options.AddRange(statuses.Select(s => new StatusOption(s, Status.Label(s))));
-        StatusFilter.ItemsSource = options;
-        StatusFilter.SelectedIndex = 0;
-        StatusBox.Visibility = statuses.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         SearchBox.Visibility = mode == ListMode.Approvals ? Visibility.Collapsed : Visibility.Visible;
         NewButton.Visibility = mode == ListMode.Requisitions && ApiClient.Current.Me?.CanRequest == true ? Visibility.Visible : Visibility.Collapsed;
     }
 
+    private ViewModels.TelaRequisicoesViewModel? Tela => DataContext as ViewModels.TelaRequisicoesViewModel;
     private string Path()
     {
         var basePath = _mode switch
@@ -85,7 +72,9 @@ public partial class ListPage : UserControl
         };
         var query = new List<string>();
         if (Search.Text.Trim() is { Length: > 0 } q) query.Add($"q={Uri.EscapeDataString(q)}");
-        if ((StatusFilter.SelectedItem as StatusOption)?.Value is { } status) query.Add($"status={status}");
+        // Condições da janela de filtros, em JSON (a API valida de novo).
+        if (Tela is { TemFiltro: true } tela)
+            query.Add($"filtro={Uri.EscapeDataString(System.Text.Json.JsonSerializer.Serialize(tela.Filtro, System.Text.Json.JsonSerializerOptions.Web))}");
         return query.Count == 0 ? basePath : $"{basePath}?{string.Join('&', query)}";
     }
 
@@ -99,7 +88,7 @@ public partial class ListPage : UserControl
             var rows = await ApiClient.Current.GetAsync<List<RequisitionRow>>(Path()) ?? [];
             Table.ItemsSource = rows.Select(r => new RequisitionRowView(r)).ToList();
             Empty.Visibility = rows.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
-            var filtered = Search.Text.Trim().Length > 0 || StatusFilter.SelectedIndex > 0;
+            var filtered = Search.Text.Trim().Length > 0 || Tela?.TemFiltro == true;
             (EmptyTitle.Text, EmptyText.Text) = (_mode, filtered) switch
             {
                 (_, true) => ("Nada encontrado", "Nenhuma requisição com esses filtros."),
@@ -123,14 +112,16 @@ public partial class ListPage : UserControl
     private void OnRefresh(object sender, RoutedEventArgs e) => _ = ReloadAsync();
     private void OnPediuAtualizacao() => _ = ReloadAsync();
 
-    // Limpar filtros: busca vazia, primeiro status e recarrega.
+    // Limpar: busca vazia e sem filtro (AplicarFiltro recarrega; sem filtro, recarrega aqui).
     private void OnClear(object sender, RoutedEventArgs e)
     {
         Search.Text = "";
-        if (StatusFilter.SelectedIndex != 0) StatusFilter.SelectedIndex = 0; // o SelectionChanged recarrega
+        if (Tela is { TemFiltro: true } tela) tela.AplicarFiltro([], null);
         else _ = ReloadAsync();
     }
-    private void OnFilterChanged(object sender, SelectionChangedEventArgs e) { if (IsLoaded) _ = ReloadAsync(); }
+
+    // × do selo do filtro: tira só o filtro e mantém a busca.
+    private void OnClearFilter(object sender, RoutedEventArgs e) => Tela?.AplicarFiltro([], null);
     private void OnSearchKey(object sender, KeyEventArgs e) { if (e.Key == Key.Enter) _ = ReloadAsync(); }
 
     private void OnGridKey(object sender, KeyEventArgs e)

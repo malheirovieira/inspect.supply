@@ -277,6 +277,19 @@ Some depois de 5 segundos, ao trocar de aba ou pelo "×".
 
 ---
 
+## 4A. Janela de filtros (estilo TOTVS)
+
+**Decisão de 01/12/2026.** Nas telas de lista, só a **busca** fica à vista. O ícone de **filtro** (botão de ferramenta) abre a janela de filtros.
+
+- **Janela** (940 px, 72 px do topo, `Raio.Cartao`, mesma camada escura dos diálogos):
+  - cabeçalho "Filtros" + nome da tela, com o botão fechar;
+  - **à esquerda** (240 px, fundo `Cor.SuperficieSuave`): "FILTROS SALVOS" e "+" (novo filtro); cada filtro com o nome e "por ‹autor›"; o selecionado em `Cor.PrimariaClara` com texto `Cor.PrimariaEscura`; "Nenhum filtro salvo nesta tela." quando vazio;
+  - **à direita**: "Nome do filtro" e as **condições**, uma por linha: Campo, Operador e Valor (lista, texto, data dd/mm/aaaa ou valor em reais); o operador "entre" mostra um segundo valor; × remove a linha; "+ Adicionar condição" (até 10);
+  - **rodapé**: "Excluir filtro" (só para quem pode) e "Limpar filtro" à esquerda; "Salvar como novo" (com um salvo escolhido), "Salvar filtro"/"Salvar alterações" e **Aplicar** (primário) à direita.
+- **Campos das listas de Requisições:** Status (igual/diferente), Empresa, Setor e Solicitante (contém/igual), Enviada em e Previsão (entre/igual/a partir de/até), Total estimado (entre/a partir de/até).
+- **Filtro aplicado:** o ícone de filtro ganha a bolinha laranja e aparece o selo com o nome do filtro (ou "N condições") e um × para tirar; a dica do selo lista as condições. "Limpar" (×) tira a busca e o filtro.
+- **Filtros salvos** (tabela `saved_filters`, migração 0006): ficam disponíveis para **todos os usuários da empresa** naquela tela; só quem criou e os administradores alteram ou excluem; o nome é único por tela. A API valida as condições e as aplica no banco com parâmetros.
+
 ## 5. Diálogos
 
 Todos usam a mesma camada `Cor.Overlay` sobre a janela inteira (OverlayHost), **sem desfoque**. O conteúdo fica centralizado na horizontal e preso ao alto.
