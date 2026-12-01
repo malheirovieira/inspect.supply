@@ -45,117 +45,116 @@
             </Border>
 
                         <DockPanel>
-                <!-- Rodapé -->
+                <!-- Rodapé: Excluir e Limpar à esquerda; Aplicar à direita -->
                 <Border DockPanel.Dock="Bottom" Padding="{StaticResource Padding.RodapePerfil}" Background="{StaticResource Pincel.SuperficieSuave}"
                         BorderBrush="{StaticResource Pincel.Borda}" BorderThickness="0,1,0,0">
                     <DockPanel>
-                        <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
-                            <Button Style="{StaticResource Botao.PerigoTexto}" Content="Excluir filtro" Command="{Binding ExcluirCommand}"
+                        <Button DockPanel.Dock="Right" Style="{StaticResource Botao.Primario}" Content="Aplicar" Command="{Binding AplicarCommand}" IsDefault="True" />
+                        <StackPanel Orientation="Horizontal">
+                            <Button Style="{StaticResource Botao.PerigoTexto}" Content="Excluir" Command="{Binding ExcluirCommand}" ToolTip="Exclui o filtro salvo"
                                     Margin="{StaticResource Margem.EntreBotoes}" Visibility="{Binding PodeExcluir, Converter={StaticResource Visible}}" />
                             <Button Content="Limpar filtro" Command="{Binding LimparFiltroCommand}" ToolTip="Tira o filtro da lista" />
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                            <Button Content="Salvar como novo" Command="{Binding SalvarComoNovoCommand}" Margin="{StaticResource Margem.EntreBotoes}"
-                                    Visibility="{Binding Selecionado, Converter={StaticResource Visible}}" />
-                            <Button Content="{Binding TextoSalvar}" Command="{Binding SalvarCommand}" Margin="{StaticResource Margem.EntreBotoes}"
-                                    ToolTip="Grava o filtro para todos os usuários desta tela" />
-                            <Button Style="{StaticResource Botao.Primario}" Content="Aplicar" Command="{Binding AplicarCommand}" IsDefault="True" />
                         </StackPanel>
                     </DockPanel>
                 </Border>
 
-                <!-- Corpo: salvos | condições -->
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="{Binding Source={StaticResource Largura.ListaSalvos}}" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
+                <!-- Corpo vertical (pedido de 01/12/2026): salvos, nome e condições, um abaixo do outro -->
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="{StaticResource Padding.CorpoFiltro}">
+                        <!-- Filtros salvos -->
+                        <DockPanel Margin="{StaticResource Margem.TituloLista}">
+                            <Button DockPanel.Dock="Right" Style="{StaticResource Botao.Ferramenta}" Margin="0" ToolTip="Novo filtro" Command="{Binding NovoFiltroCommand}">
+                                <TextBlock Text="+" FontSize="{StaticResource Fonte.Tamanho.Padrao}" />
+                            </Button>
+                            <c:TextoEspacado Texto="Filtros salvos" Style="{StaticResource Texto.SecaoPerfil}" VerticalAlignment="Center" />
+                        </DockPanel>
+                        <Border Style="{StaticResource Caixa.Salvos}">
+                            <Grid>
+                                <TextBlock Text="Nenhum filtro salvo nesta tela." Style="{StaticResource Texto.Dica}" Margin="{StaticResource Padding.ItemSalvo}"
+                                           Visibility="{Binding SemSalvos, Converter={StaticResource Visible}}" />
+                                <TextBlock Text="Carregando..." Style="{StaticResource Texto.Dica}" Margin="{StaticResource Padding.ItemSalvo}"
+                                           Visibility="{Binding Carregando, Converter={StaticResource Visible}}" />
+                                <ListBox Style="{StaticResource Lista.Salvos}" ItemsSource="{Binding Salvos}" SelectedItem="{Binding Selecionado, Mode=TwoWay}"
+                                         MaxHeight="{StaticResource Altura.ListaSalvos}">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Nome}" FontSize="{StaticResource Fonte.Tamanho.Apoio}" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock FontSize="{StaticResource Fonte.Tamanho.Etiqueta}" Foreground="{StaticResource Pincel.TextoTerciario}"
+                                                           TextTrimming="CharacterEllipsis">
+                                                    <Run Text="por" />
+                                                    <Run Text="{Binding CriadoPor, Mode=OneWay}" />
+                                                </TextBlock>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </Grid>
+                        </Border>
 
-                    <!-- Filtros salvos -->
-                    <Border Grid.Column="0" Background="{StaticResource Pincel.SuperficieSuave}" BorderBrush="{StaticResource Pincel.Borda}"
-                            BorderThickness="0,1,1,0" Padding="{StaticResource Padding.ListaSalvos}">
-                        <DockPanel>
-                            <DockPanel DockPanel.Dock="Top" Margin="{StaticResource Margem.TituloLista}">
-                                <Button DockPanel.Dock="Right" Style="{StaticResource Botao.Ferramenta}" Margin="0" ToolTip="Novo filtro" Command="{Binding NovoFiltroCommand}">
-                                    <TextBlock Text="+" FontSize="{StaticResource Fonte.Tamanho.Padrao}" />
-                                </Button>
-                                <c:TextoEspacado Texto="Filtros salvos" Style="{StaticResource Texto.SecaoPerfil}" VerticalAlignment="Center" />
-                            </DockPanel>
-                            <TextBlock DockPanel.Dock="Top" Text="Nenhum filtro salvo nesta tela." Style="{StaticResource Texto.Dica}"
-                                       Visibility="{Binding SemSalvos, Converter={StaticResource Visible}}" />
-                            <TextBlock DockPanel.Dock="Top" Text="Carregando..." Style="{StaticResource Texto.Dica}"
-                                       Visibility="{Binding Carregando, Converter={StaticResource Visible}}" />
-                            <ListBox Style="{StaticResource Lista.Salvos}" ItemsSource="{Binding Salvos}" SelectedItem="{Binding Selecionado, Mode=TwoWay}">
-                                <ListBox.ItemTemplate>
-                                    <DataTemplate>
+                        <!-- Nome e salvar -->
+                        <TextBlock Text="Nome do filtro" Style="{StaticResource Texto.Rotulo}" />
+                        <TextBox Style="{StaticResource Campo.Preenchido}" Text="{Binding Nome, UpdateSourceTrigger=PropertyChanged}"
+                                 c:Ui.Placeholder="Ex.: Compras do mês (necessário só para salvar)" />
+                        <StackPanel Orientation="Horizontal" Margin="{StaticResource Margem.Dica}">
+                            <Button Content="{Binding TextoSalvar}" Command="{Binding SalvarCommand}" Margin="{StaticResource Margem.EntreBotoes}"
+                                    ToolTip="Grava o filtro para todos os usuários desta tela" />
+                            <Button Content="Salvar como novo" Command="{Binding SalvarComoNovoCommand}"
+                                    Visibility="{Binding Selecionado, Converter={StaticResource Visible}}" />
+                        </StackPanel>
+
+                        <!-- Condições: um cartão por condição (campo e operador em cima; valores embaixo) -->
+                        <TextBlock Text="Condições" Style="{StaticResource Texto.Rotulo}" />
+                        <ItemsControl ItemsSource="{Binding Linhas}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:CondicaoLinhaViewModel}">
+                                    <Border Style="{StaticResource Cartao.Condicao}">
                                         <StackPanel>
-                                            <TextBlock Text="{Binding Nome}" FontSize="{StaticResource Fonte.Tamanho.Apoio}" TextTrimming="CharacterEllipsis" />
-                                            <TextBlock FontSize="{StaticResource Fonte.Tamanho.Etiqueta}" Foreground="{StaticResource Pincel.TextoTerciario}"
-                                                       TextTrimming="CharacterEllipsis">
-                                                <Run Text="por" />
-                                                <Run Text="{Binding CriadoPor, Mode=OneWay}" />
-                                            </TextBlock>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <ComboBox Grid.Column="0" Style="{StaticResource ComboBox.Preenchido}" Margin="{StaticResource Margem.CampoCondicao}"
+                                                          ItemsSource="{Binding Campos}" DisplayMemberPath="Rotulo" SelectedItem="{Binding Campo, Mode=TwoWay}" />
+                                                <ComboBox Grid.Column="1" Style="{StaticResource ComboBox.Preenchido}"
+                                                          ItemsSource="{Binding Operadores}" DisplayMemberPath="Rotulo" SelectedItem="{Binding Operador, Mode=TwoWay}" />
+                                                <Button Grid.Column="2" Style="{StaticResource Botao.Ferramenta}" Command="{Binding RemoverCommand}" ToolTip="Remover condição">
+                                                    <c:Icone Geometria="{StaticResource Icone.Fechar}" Tamanho="{StaticResource Tamanho.IconeFecharAba}" />
+                                                </Button>
+                                            </Grid>
+                                            <Grid Margin="{StaticResource Margem.Dica}">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <ComboBox Grid.Column="0" Style="{StaticResource ComboBox.Preenchido}"
+                                                          ItemsSource="{Binding Campo.Opcoes}" DisplayMemberPath="Rotulo" SelectedItem="{Binding Opcao, Mode=TwoWay}"
+                                                          Visibility="{Binding EhLista, Converter={StaticResource Visible}}" />
+                                                <TextBox Grid.Column="0" Style="{StaticResource Campo.Preenchido}"
+                                                         Text="{Binding Valor, UpdateSourceTrigger=PropertyChanged}" c:Ui.Placeholder="{Binding Dica}"
+                                                         Visibility="{Binding EhDigitado, Converter={StaticResource Visible}}" />
+                                                <TextBlock Grid.Column="1" Text="e" Style="{StaticResource Texto.RotuloFiltro}"
+                                                           Visibility="{Binding TemSegundoValor, Converter={StaticResource Visible}}" />
+                                                <TextBox Grid.Column="2" Style="{StaticResource Campo.Preenchido}" Width="{StaticResource Largura.SegundoValor}"
+                                                         Text="{Binding Valor2, UpdateSourceTrigger=PropertyChanged}" c:Ui.Placeholder="{Binding Dica}"
+                                                         Visibility="{Binding TemSegundoValor, Converter={StaticResource Visible}}" />
+                                            </Grid>
                                         </StackPanel>
-                                    </DataTemplate>
-                                </ListBox.ItemTemplate>
-                            </ListBox>
-                        </DockPanel>
-                    </Border>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Button Style="{StaticResource Botao.Link}" Content="+ Adicionar condição" Command="{Binding AdicionarCondicaoCommand}"
+                                HorizontalAlignment="Left" FontSize="{StaticResource Fonte.Tamanho.Apoio}" />
 
-                    <!-- Nome e condições -->
-                    <Border Grid.Column="1" BorderBrush="{StaticResource Pincel.Borda}" BorderThickness="0,1,0,0" Padding="{StaticResource Padding.CorpoFiltro}">
-                        <DockPanel>
-                            <StackPanel DockPanel.Dock="Top">
-                                <TextBlock Text="Nome do filtro" Style="{StaticResource Texto.Rotulo}" Margin="{StaticResource Margem.TituloLista}" />
-                                <TextBox Style="{StaticResource Campo.Preenchido}" Text="{Binding Nome, UpdateSourceTrigger=PropertyChanged}"
-                                         c:Ui.Placeholder="Ex.: Compras do mês (necessário só para salvar)" />
-                                <TextBlock Text="Condições" Style="{StaticResource Texto.Rotulo}" />
-                            </StackPanel>
-                            <StackPanel DockPanel.Dock="Bottom">
-                                <TextBlock Text="{Binding Erro}" Style="{StaticResource Texto.Erro}" />
-                                <TextBlock Text="{Binding Mensagem}" Style="{StaticResource Texto.Dica}" Foreground="{StaticResource Pincel.Sucesso}"
-                                           Visibility="{Binding Mensagem, Converter={StaticResource Visible}}" />
-                            </StackPanel>
-                            <ScrollViewer VerticalScrollBarVisibility="Auto">
-                                <StackPanel>
-                                    <ItemsControl ItemsSource="{Binding Linhas}" Focusable="False">
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate DataType="{x:Type vm:CondicaoLinhaViewModel}">
-                                                <DockPanel Margin="{StaticResource Margem.Condicao}">
-                                                    <Button DockPanel.Dock="Right" Style="{StaticResource Botao.Ferramenta}" Command="{Binding RemoverCommand}" ToolTip="Remover condição">
-                                                        <c:Icone Geometria="{StaticResource Icone.Fechar}" Tamanho="{StaticResource Tamanho.IconeFecharAba}" />
-                                                    </Button>
-                                                    <ComboBox DockPanel.Dock="Left" Style="{StaticResource ComboBox.Preenchido}" Width="{StaticResource Largura.CampoCondicao}"
-                                                              Margin="{StaticResource Margem.CampoCondicao}" ItemsSource="{Binding Campos}" DisplayMemberPath="Rotulo"
-                                                              SelectedItem="{Binding Campo, Mode=TwoWay}" />
-                                                    <ComboBox DockPanel.Dock="Left" Style="{StaticResource ComboBox.Preenchido}" Width="{StaticResource Largura.OperadorCondicao}"
-                                                              Margin="{StaticResource Margem.CampoCondicao}" ItemsSource="{Binding Operadores}" DisplayMemberPath="Rotulo"
-                                                              SelectedItem="{Binding Operador, Mode=TwoWay}" />
-                                                    <StackPanel Orientation="Horizontal">
-                                                        <ComboBox Style="{StaticResource ComboBox.Preenchido}" Width="{StaticResource Largura.ValorCondicao}"
-                                                                  ItemsSource="{Binding Campo.Opcoes}" DisplayMemberPath="Rotulo" SelectedItem="{Binding Opcao, Mode=TwoWay}"
-                                                                  Visibility="{Binding EhLista, Converter={StaticResource Visible}}" />
-                                                        <TextBox Style="{StaticResource Campo.Preenchido}" Width="{StaticResource Largura.ValorCondicao}"
-                                                                 Text="{Binding Valor, UpdateSourceTrigger=PropertyChanged}" c:Ui.Placeholder="{Binding Dica}"
-                                                                 Visibility="{Binding EhDigitado, Converter={StaticResource Visible}}" />
-                                                        <TextBlock Text="e" Style="{StaticResource Texto.RotuloFiltro}"
-                                                                   Visibility="{Binding TemSegundoValor, Converter={StaticResource Visible}}" />
-                                                        <TextBox Style="{StaticResource Campo.Preenchido}" Width="{StaticResource Largura.ValorCondicao}"
-                                                                 Text="{Binding Valor2, UpdateSourceTrigger=PropertyChanged}" c:Ui.Placeholder="{Binding Dica}"
-                                                                 Visibility="{Binding TemSegundoValor, Converter={StaticResource Visible}}" />
-                                                    </StackPanel>
-                                                </DockPanel>
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                    </ItemsControl>
-                                    <Button Style="{StaticResource Botao.Link}" Content="+ Adicionar condição" Command="{Binding AdicionarCondicaoCommand}"
-                                            HorizontalAlignment="Left" FontSize="{StaticResource Fonte.Tamanho.Apoio}" />
-                                </StackPanel>
-                            </ScrollViewer>
-                        </DockPanel>
-                    </Border>
-                </Grid>
-            </DockPanel>
+                        <TextBlock Text="{Binding Erro}" Style="{StaticResource Texto.Erro}" />
+                        <TextBlock Text="{Binding Mensagem}" Style="{StaticResource Texto.Dica}" Foreground="{StaticResource Pincel.Sucesso}"
+                                   Visibility="{Binding Mensagem, Converter={StaticResource Visible}}" />
+                    </StackPanel>
+                </ScrollViewer>            </DockPanel>
         </DockPanel>
     </Border>
 </Window>

@@ -120,8 +120,6 @@ public partial class ListPage : UserControl
         else _ = ReloadAsync();
     }
 
-    // × do selo do filtro: tira só o filtro e mantém a busca.
-    private void OnClearFilter(object sender, RoutedEventArgs e) => Tela?.AplicarFiltro([], null);
     private void OnSearchKey(object sender, KeyEventArgs e) { if (e.Key == Key.Enter) _ = ReloadAsync(); }
 
     private void OnGridKey(object sender, KeyEventArgs e)

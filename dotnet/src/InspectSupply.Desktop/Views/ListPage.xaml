@@ -26,29 +26,13 @@
                             <Button Style="{StaticResource Botao.Ferramenta}" ToolTip="Pesquisar (Enter)" Click="OnRefresh">
                                 <c:Icone Geometria="{StaticResource Icone.Pesquisa}" Tamanho="{StaticResource Tamanho.IconeBarra}" />
                             </Button>
-                            <!-- Filtro: abre a janela de filtros (salvos e condições). Bolinha laranja = filtro aplicado. -->
-                            <Grid>
-                                <Button Style="{StaticResource Botao.Ferramenta}" ToolTip="Filtros" Command="{Binding AbrirFiltroCommand}">
-                                    <c:Icone Geometria="{StaticResource Icone.Filtro}" Tamanho="{StaticResource Tamanho.IconeBarra}" />
-                                </Button>
-                                <Ellipse Width="{StaticResource Tamanho.BolinhaAba}" Height="{StaticResource Tamanho.BolinhaAba}" Fill="{StaticResource Pincel.Primaria}"
-                                         HorizontalAlignment="Right" VerticalAlignment="Top" IsHitTestVisible="False"
-                                         Visibility="{Binding TemFiltro, Converter={StaticResource Visible}}" />
-                            </Grid>                            <Button Style="{StaticResource Botao.Ferramenta}" ToolTip="Limpar filtros" Click="OnClear">
+                            <!-- Filtro: abre a janela de filtros. Com filtro aplicado, o botão fica todo laranja (pedido de 01/12/2026). -->
+                            <Button Style="{StaticResource Botao.Ferramenta}" ToolTip="{Binding DicaFiltro}" Command="{Binding AbrirFiltroCommand}"
+                                    c:Ui.Ativo="{Binding TemFiltro}">
+                                <c:Icone Geometria="{StaticResource Icone.Filtro}" Tamanho="{StaticResource Tamanho.IconeBarra}" />
+                            </Button>                            <Button Style="{StaticResource Botao.Ferramenta}" ToolTip="Limpar filtros" Click="OnClear">
                                 <c:Icone Geometria="{StaticResource Icone.Fechar}" Tamanho="{StaticResource Tamanho.IconeBarra}" />
                             </Button>
-                            <!-- Selo do filtro aplicado (nome ou "N condições"), com × para tirar. -->
-                            <Border Style="{StaticResource Selo.Destaque}" Margin="{StaticResource Margem.BotaoFiltro}" VerticalAlignment="Center"
-                                    ToolTip="{Binding DescricaoFiltro}" Visibility="{Binding TemFiltro, Converter={StaticResource Visible}}">
-                                <StackPanel Orientation="Horizontal">
-                                    <c:Icone Geometria="{StaticResource Icone.Filtro}" Tamanho="{StaticResource Tamanho.IconeFecharAba}" Margin="{StaticResource Margem.IconeTexto}" />
-                                    <TextBlock Text="{Binding ResumoFiltro}" VerticalAlignment="Center" />
-                                    <Button Style="{StaticResource Botao.FecharAba}" ToolTip="Tirar o filtro" Click="OnClearFilter"
-                                            Foreground="{StaticResource Pincel.PrimariaEscura}">
-                                        <c:Icone Geometria="{StaticResource Icone.Fechar}" Tamanho="{StaticResource Tamanho.IconeFecharAba}" />
-                                    </Button>
-                                </StackPanel>
-                            </Border>
                         </StackPanel>
                     </DockPanel>
                 </Border>

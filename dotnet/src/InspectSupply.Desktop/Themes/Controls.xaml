@@ -1000,6 +1000,20 @@
                 <Setter Property="Background" Value="{StaticResource Pincel.Hover}" />
                 <Setter Property="Foreground" Value="{StaticResource Pincel.Texto}" />
             </Trigger>
+            <!-- Ativo (ex.: filtro aplicado): botão inteiro laranja, ícone branco. -->
+            <Trigger Property="c:Ui.Ativo" Value="True">
+                <Setter Property="Background" Value="{StaticResource Pincel.Primaria}" />
+                <Setter Property="BorderBrush" Value="{StaticResource Pincel.Primaria}" />
+                <Setter Property="Foreground" Value="{StaticResource Pincel.TextoInverso}" />
+            </Trigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="c:Ui.Ativo" Value="True" />
+                    <Condition Property="IsMouseOver" Value="True" />
+                </MultiTrigger.Conditions>
+                <Setter Property="Background" Value="{StaticResource Pincel.PrimariaEscura}" />
+                <Setter Property="BorderBrush" Value="{StaticResource Pincel.PrimariaEscura}" />
+            </MultiTrigger>
         </Style.Triggers>
     </Style>
     <Style x:Key="Botao.IconeContorno" TargetType="Button" BasedOn="{StaticResource Botao.Ferramenta}" />
@@ -1125,5 +1139,22 @@
                 </Style>
             </Setter.Value>
         </Setter>
+    </Style>
+    <!-- Caixa da lista de filtros salvos e cartão de cada condição (janela de filtros vertical). -->
+    <Style x:Key="Caixa.Salvos" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource Pincel.SuperficieSuave}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Pincel.Borda}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{StaticResource Raio.Lista}" />
+        <Setter Property="Padding" Value="{StaticResource Margem.ItemMenu}" />
+        <Setter Property="Margin" Value="{StaticResource Margem.CaixaSalvos}" />
+    </Style>
+    <Style x:Key="Cartao.Condicao" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource Pincel.Superficie}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Pincel.Borda}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{StaticResource Raio.Lista}" />
+        <Setter Property="Padding" Value="{StaticResource Padding.CartaoCondicao}" />
+        <Setter Property="Margin" Value="{StaticResource Margem.Condicao}" />
     </Style>
 </ResourceDictionary>

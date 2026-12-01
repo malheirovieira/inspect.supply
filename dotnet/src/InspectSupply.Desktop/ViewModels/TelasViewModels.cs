@@ -41,6 +41,9 @@ public sealed partial class TelaRequisicoesViewModel(ListMode modo) : Observable
     public string ResumoFiltro => !TemFiltro ? "" : NomeFiltro is { Length: > 0 } nome ? nome : Filtro.Count == 1 ? "1 condição" : $"{Filtro.Count} condições";
     public string DescricaoFiltro => string.Join("\n", Filtro.Select(c => Domain.Filtros.Filtros.Descrever(Domain.Filtros.Filtros.CamposRequisicoes, c)));
 
+    // Dica do botão de filtro: "Filtros" ou o filtro aplicado com as condições.
+    public string DicaFiltro => !TemFiltro ? "Filtros" : $"Filtro aplicado: {ResumoFiltro}\n{DescricaoFiltro}";
+
     [RelayCommand]
     private void AbrirFiltro() => PediuFiltro?.Invoke(this);
 
@@ -49,6 +52,7 @@ public sealed partial class TelaRequisicoesViewModel(ListMode modo) : Observable
         Filtro = condicoes;
         NomeFiltro = condicoes.Count == 0 ? null : nome;
         OnPropertyChanged(nameof(DescricaoFiltro));
+        OnPropertyChanged(nameof(DicaFiltro));
         Atualizar();
     }
 }
