@@ -65,6 +65,12 @@ model User {
   company              Company               @relation(fields: [companyId], references: [id], onDelete: Cascade)
   notifications        Notification[]        @relation("NotificationTarget")
   notificationReceipts NotificationReceipt[] @relation("NotificationReceiptUser")
+  businessUnitMembers  BusinessUnitMember[]
+  departmentMembers    DepartmentMember[]
+  productsCreated      Product[]             @relation("ProductCreatedBy")
+  requisitions         Requisition[]         @relation("RequisitionRequester")
+  requisitionEvents    RequisitionEvent[]    @relation("RequisitionEventActor")
+  requisitionReceipts  RequisitionReceipt[]  @relation("RequisitionReceiptActor")
 
   @@unique([companyId, email])
   @@index([companyId, active])
@@ -121,5 +127,284 @@ model SavedListFilter {
   @@unique([userId, screen, name])
   @@index([companyId, userId, screen], map: "saved_list_filters_user_screen_idx")
   @@map("saved_list_filters")
+  @@schema("public")
+}
+
+// ---- Requisições, fase A (supabase/migrations/0002_requisicoes_base.sql) ----
+// companyId fica só como campo (sem relação com Company): as chaves compostas
+// (id, company_id) do banco garantem que tudo é da mesma conta.
+
+// Empresas do grupo (Engebag, Bag Cleaner), com as alçadas em centavos.
+model BusinessUnit {
+  id                String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId         String   @map("company_id") @db.Uuid
+  name              String
+  prefix            String
+  cnpj              String?
+  logoUrl           String?  @map("logo_url")
+  buyerLimitCents   BigInt   @default(0) @map("buyer_limit_cents")
+  managerLimitCents BigInt   @default(0) @map("manager_limit_cents")
+  active            Boolean  @default(true)
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  members      BusinessUnitMember[]
+  departments  DepartmentBusinessUnit[]
+  products     ProductBusinessUnit[]
+  requisitions Requisition[]
+  counters     RequisitionCounter[]
+
+  @@unique([companyId, prefix])
+  @@unique([id, companyId])
+  @@map("business_units")
+  @@schema("public")
+}
+
+model BusinessUnitMember {
+  businessUnitId String   @map("business_unit_id") @db.Uuid
+  userId         String   @map("user_id") @db.Uuid
+  companyId      String   @map("company_id") @db.Uuid
+  canRequest     Boolean  @default(true) @map("can_request")
+  canBuy         Boolean  @default(false) @map("can_buy")
+  canReceive     Boolean  @default(false) @map("can_receive")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  businessUnit BusinessUnit @relation(fields: [businessUnitId, companyId], references: [id, companyId], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([businessUnitId, userId])
+  @@index([companyId, userId], map: "business_unit_members_user_idx")
+  @@map("business_unit_members")
+  @@schema("public")
+}
+
+// Setores da conta.
+model Department {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId String   @map("company_id") @db.Uuid
+  name      String
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  businessUnits DepartmentBusinessUnit[]
+  members       DepartmentMember[]
+  requisitions  Requisition[]
+
+  @@unique([id, companyId])
+  @@map("departments")
+  @@schema("public")
+}
+
+model DepartmentBusinessUnit {
+  departmentId   String @map("department_id") @db.Uuid
+  businessUnitId String @map("business_unit_id") @db.Uuid
+  companyId      String @map("company_id") @db.Uuid
+
+  department   Department   @relation(fields: [departmentId, companyId], references: [id, companyId], onDelete: Cascade)
+  businessUnit BusinessUnit @relation(fields: [businessUnitId, companyId], references: [id, companyId], onDelete: Cascade)
+
+  @@id([departmentId, businessUnitId])
+  @@map("department_business_units")
+  @@schema("public")
+}
+
+// Membros do setor e as permissões de cada um nele.
+model DepartmentMember {
+  departmentId  String   @map("department_id") @db.Uuid
+  userId        String   @map("user_id") @db.Uuid
+  companyId     String   @map("company_id") @db.Uuid
+  canCreate     Boolean  @default(true) @map("can_create")
+  canViewSector Boolean  @default(false) @map("can_view_sector")
+  isManager     Boolean  @default(false) @map("is_manager")
+  isDirector    Boolean  @default(false) @map("is_director")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  department Department @relation(fields: [departmentId, companyId], references: [id, companyId], onDelete: Cascade)
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([departmentId, userId])
+  @@index([companyId, userId], map: "department_members_user_idx")
+  @@map("department_members")
+  @@schema("public")
+}
+
+// Catálogo de produtos e serviços, um só para o grupo.
+model Product {
+  id                  String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId           String   @map("company_id") @db.Uuid
+  code                String
+  description         String
+  unit                String
+  category            String?
+  referencePriceCents BigInt?  @map("reference_price_cents")
+  active              Boolean  @default(true)
+  createdById         String?  @map("created_by") @db.Uuid
+  createdAt           DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  createdBy     User?                 @relation("ProductCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  businessUnits    ProductBusinessUnit[]
+  requisitionItems RequisitionItem[]
+
+  @@unique([id, companyId])
+  @@index([companyId, active], map: "products_company_active_idx")
+  @@map("products")
+  @@schema("public")
+}
+
+model ProductBusinessUnit {
+  productId      String @map("product_id") @db.Uuid
+  businessUnitId String @map("business_unit_id") @db.Uuid
+  companyId      String @map("company_id") @db.Uuid
+
+  product      Product      @relation(fields: [productId, companyId], references: [id, companyId], onDelete: Cascade)
+  businessUnit BusinessUnit @relation(fields: [businessUnitId, companyId], references: [id, companyId], onDelete: Cascade)
+
+  @@id([productId, businessUnitId])
+  @@index([companyId, businessUnitId], map: "product_business_units_unit_idx")
+  @@map("product_business_units")
+  @@schema("public")
+}
+
+// ---- Requisições, fase B (supabase/migrations/0004_requisicoes.sql) ----
+// status e stage: lib/requisicoes/lifecycle.ts. number nasce no envio.
+
+model Requisition {
+  id                  String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId           String    @map("company_id") @db.Uuid
+  businessUnitId      String    @map("business_unit_id") @db.Uuid
+  departmentId        String    @map("department_id") @db.Uuid
+  requesterId         String    @map("requester_id") @db.Uuid
+  number              String?
+  status              String    @default("RASCUNHO")
+  stage               String?
+  notes               String    @default("")
+  estimatedTotalCents BigInt    @default(0) @map("estimated_total_cents")
+  approvedTotalCents  BigInt?   @map("approved_total_cents")
+  purchaseTotalCents  BigInt?   @map("purchase_total_cents")
+  requesterIsManager  Boolean   @default(false) @map("requester_is_manager")
+  requesterIsDirector Boolean   @default(false) @map("requester_is_director")
+  purchaseDate        DateTime? @map("purchase_date") @db.Date
+  forecastDate        DateTime? @map("forecast_date") @db.Date
+  arrivalDate         DateTime? @map("arrival_date") @db.Date
+  submittedAt         DateTime? @map("submitted_at") @db.Timestamptz(6)
+  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  businessUnit BusinessUnit       @relation(fields: [businessUnitId, companyId], references: [id, companyId])
+  department   Department         @relation(fields: [departmentId, companyId], references: [id, companyId])
+  requester    User               @relation("RequisitionRequester", fields: [requesterId], references: [id])
+  items        RequisitionItem[]
+  events       RequisitionEvent[]
+  receipts     RequisitionReceipt[]
+
+  @@unique([id, companyId])
+  @@index([companyId, requesterId, status], map: "requisitions_requester_idx")
+  @@index([companyId, businessUnitId, status], map: "requisitions_unit_status_idx")
+  @@index([companyId, departmentId, status], map: "requisitions_department_idx")
+  @@map("requisitions")
+  @@schema("public")
+}
+
+model RequisitionItem {
+  id                     String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  requisitionId          String   @map("requisition_id") @db.Uuid
+  companyId              String   @map("company_id") @db.Uuid
+  productId              String   @map("product_id") @db.Uuid
+  productCode            String   @map("product_code")
+  productDescription     String   @map("product_description")
+  unit                   String
+  quantityMilli          BigInt   @map("quantity_milli")
+  unitPriceCents         BigInt   @map("unit_price_cents")
+  purchaseUnitPriceCents BigInt?  @map("purchase_unit_price_cents")
+  needDate               DateTime @map("need_date") @db.Date
+  equipment              String?
+  brandModel             String   @map("brand_model")
+  useLocation            String   @map("use_location")
+  useDescription         String   @map("use_description")
+  photoPath              String?  @map("photo_path")
+  createdAt              DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  requisition Requisition @relation(fields: [requisitionId, companyId], references: [id, companyId], onDelete: Cascade)
+  product     Product     @relation(fields: [productId, companyId], references: [id, companyId])
+  receiptLines RequisitionReceiptLine[]
+
+  @@unique([id, companyId], map: "requisition_items_id_company_key")
+  @@index([requisitionId, createdAt], map: "requisition_items_requisition_idx")
+  @@map("requisition_items")
+  @@schema("public")
+}
+
+model RequisitionEvent {
+  id            BigInt   @id @default(autoincrement())
+  requisitionId String   @map("requisition_id") @db.Uuid
+  companyId     String   @map("company_id") @db.Uuid
+  actorId       String?  @map("actor_id") @db.Uuid
+  fromStatus    String?  @map("from_status")
+  toStatus      String   @map("to_status")
+  message       String
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  requisition Requisition @relation(fields: [requisitionId, companyId], references: [id, companyId], onDelete: Cascade)
+  actor       User?       @relation("RequisitionEventActor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([requisitionId, createdAt], map: "requisition_events_requisition_idx")
+  @@map("requisition_events")
+  @@schema("public")
+}
+
+// Fase E: lançamentos de recebimento (0005). O estorno aponta o lançamento
+// desfeito e tem linhas com quantidade negativa.
+model RequisitionReceipt {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  requisitionId String   @map("requisition_id") @db.Uuid
+  companyId     String   @map("company_id") @db.Uuid
+  kind          String
+  receivedOn    DateTime @map("received_on") @db.Date
+  actorId       String?  @map("actor_id") @db.Uuid
+  reason        String?
+  reversesId    String?  @unique @map("reverses_id") @db.Uuid
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  requisition Requisition              @relation(fields: [requisitionId, companyId], references: [id, companyId], onDelete: Cascade)
+  actor       User?                    @relation("RequisitionReceiptActor", fields: [actorId], references: [id], onDelete: SetNull)
+  reverses    RequisitionReceipt?      @relation("ReceiptReversal", fields: [reversesId, companyId], references: [id, companyId], onDelete: NoAction, onUpdate: NoAction)
+  reversedBy  RequisitionReceipt[]     @relation("ReceiptReversal")
+  lines       RequisitionReceiptLine[]
+
+  @@unique([id, companyId])
+  @@index([requisitionId, createdAt], map: "requisition_receipts_requisition_idx")
+  @@map("requisition_receipts")
+  @@schema("public")
+}
+
+model RequisitionReceiptLine {
+  id                BigInt @id @default(autoincrement())
+  receiptId         String @map("receipt_id") @db.Uuid
+  requisitionItemId String @map("requisition_item_id") @db.Uuid
+  companyId         String @map("company_id") @db.Uuid
+  quantityMilli     BigInt @map("quantity_milli")
+
+  receipt RequisitionReceipt @relation(fields: [receiptId, companyId], references: [id, companyId], onDelete: Cascade)
+  item    RequisitionItem    @relation(fields: [requisitionItemId, companyId], references: [id, companyId], onDelete: Cascade)
+
+  @@unique([receiptId, requisitionItemId])
+  @@index([requisitionItemId], map: "requisition_receipt_lines_item_idx")
+  @@map("requisition_receipt_lines")
+  @@schema("public")
+}
+
+model RequisitionCounter {
+  businessUnitId String @map("business_unit_id") @db.Uuid
+  companyId      String @map("company_id") @db.Uuid
+  year           Int    @db.SmallInt
+  lastNumber     Int    @map("last_number")
+
+  businessUnit BusinessUnit @relation(fields: [businessUnitId, companyId], references: [id, companyId], onDelete: Cascade)
+
+  @@id([businessUnitId, year])
+  @@map("requisition_counters")
   @@schema("public")
 }
