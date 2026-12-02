@@ -179,7 +179,7 @@
 
   <!-- ============ Medidas ============ -->
   <sys:Double x:Key="Altura.BarraTitulo">44</sys:Double>           <!-- barra compacta no estilo do TOTVS RM (01/12/2026) -->
-  <sys:Double x:Key="Altura.BarraModulos">34</sys:Double>
+  <sys:Double x:Key="Altura.BarraModulos">38</sys:Double>
   <sys:Double x:Key="Altura.Rodape">28</sys:Double>
   <sys:Double x:Key="Altura.TopoJanela">60</sys:Double>
   <sys:Double x:Key="Altura.BotaoModulo">36</sys:Double>
@@ -441,7 +441,7 @@
   <Thickness x:Key="Margem.SetaIdioma">6,0,0,0</Thickness>
 
   <!-- ============ Faixa de ícones e barra lateral (estilo TOTVS RM, pedido de 01/12/2026) ============ -->
-  <sys:Double x:Key="Altura.AbaModulo">28</sys:Double>
+  <sys:Double x:Key="Altura.AbaModulo">32</sys:Double>
   <sys:Double x:Key="Altura.Faixa">96</sys:Double>
   <sys:Double x:Key="Largura.MinBotaoFaixa">58</sys:Double>
   <sys:Double x:Key="Largura.MaxBotaoFaixa">110</sys:Double>
@@ -458,7 +458,7 @@
   <CornerRadius x:Key="Raio.AbaLateral">0,4,4,0</CornerRadius>
   <Thickness x:Key="Padding.BarraTituloCompacta">14,0,4,0</Thickness>
   <Thickness x:Key="Padding.BarraModulosCompacta">8,0,8,0</Thickness>
-  <Thickness x:Key="Padding.AbaModulo">10,0</Thickness>
+  <Thickness x:Key="Padding.AbaModulo">10,0,10,3</Thickness>   <!-- 3 embaixo: folga entre o título e a borda inferior (pedido de 02/12/2026) -->
   <Thickness x:Key="Borda.AbaModulo">1,1,1,0</Thickness>
   <Thickness x:Key="Margem.AbaModulo">0,0,2,-1</Thickness>          <!-- -1 encosta a aba selecionada na faixa -->
   <Thickness x:Key="Padding.Faixa">4,4,4,2</Thickness>

@@ -120,7 +120,7 @@ Decisão de 02/12/2026: o "SUPPLY" grande do Início é **estático**: fica cent
   - uma divisória, depois Minimizar, Maximizar/Restaurar e Fechar (44×44).
 - A barra arrasta a janela.
 
-### 2.2 Abas dos módulos (34 px, fundo branco, borda inferior `Cor.Borda`)
+### 2.2 Abas dos módulos (38 px, fundo branco, borda inferior `Cor.Borda`; abas de 32 px com 3 px de folga abaixo do título)
 
 - **Início** e **Agenda** (texto de 13 px, ícone de 13): abrem direto e ficam laranja quando estão à vista. Depois deles vem uma divisória.
 - Depois vêm os módulos: Compras, Estoque, Logística, Recebimento, Cadastros e Relatórios; uma divisória separa Parametrização.
@@ -162,7 +162,7 @@ Decisão de 02/12/2026: o "SUPPLY" grande do Início é **estático**: fica cent
 - **Barra lateral** (24 px, borda esquerda `Cor.Borda`): abas verticais **Ações rápidas** e **Ajuda**, com texto de 12 px girado e ‹.
   - A aba do painel aberto fica com fundo `Cor.PrimariaClara` e texto `Cor.PrimariaEscura`.
   - Clicar de novo, ou no › do cabeçalho do painel, fecha o painel.
-- **Painel** (250 px, branco, borda esquerda): cabeçalho de 34 px com o título SemiBold de 13 px e ›. O corpo rola. Seções em maiúsculas de 11 px, `Cor.TextoTerciario`.
+- **Painel** (250 px, branco, borda esquerda): cabeçalho de 38 px com o título SemiBold de 13 px e ›. O corpo rola. Seções em maiúsculas de 11 px, `Cor.TextoTerciario`.
   - **Ações rápidas:**
     - ABRIR: Requisições, Cotação e Pedido de compra (Compras) e Agenda, cada um com o ícone do módulo, o nome e o módulo em cinza à direita;
     - TELAS RECENTES: as últimas 8 telas visitadas, a mais recente primeiro. Sem nenhuma: "As telas que você visitar aparecem aqui.".
