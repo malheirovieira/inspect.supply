@@ -324,6 +324,11 @@ O diálogo tem 520 px, margem superior de 72, `Raio.Cartao`, borda `Cor.Borda` e
   - texto: "A aba “X” tem alterações não salvas." ou "N abas têm alterações não salvas: A, B." seguido de "Se continuar, elas serão perdidas.";
   - botão: **Fechar mesmo assim**.
 - **Teclas:** Esc cancela e Enter **não** confirma, para evitar perda acidental.
+- **Fechar o SUPPLY** (decisão de 02/12/2026): o × da janela principal, o Alt+F4 e o fechar pela barra de tarefas abrem o mesmo diálogo, com três botões:
+  - título: "Sair do SUPPLY?";
+  - texto: "Você pode fechar o sistema ou sair da sua conta para entrar com outro usuário.";
+  - botões: "Cancelar" e "Sair da conta" (secundários) e **Fechar o SUPPLY** (primário, laranja);
+  - "Sair da conta" encerra a sessão e volta ao login. Quando o próprio app fecha a janela (sessão expirada ou saída pelo Meu perfil), não pergunta.
 
 ---
 

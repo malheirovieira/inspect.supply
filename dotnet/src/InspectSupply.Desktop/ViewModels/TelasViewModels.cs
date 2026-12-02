@@ -83,18 +83,32 @@ public sealed partial class TelaPendenteViewModel(string titulo, string modulo, 
 }
 
 // Diálogo de confirmação (seção 5.2). Responder() fecha e devolve a escolha.
-public sealed partial class ConfirmacaoViewModel(string titulo, string texto, string botao) : ObservableObject
+// O que a pessoa escolheu na confirmação.
+public enum EscolhaConfirmacao { Cancelar, Confirmar, Alternativa }
+
+// Confirmação no meio da janela. "alternativa" acrescenta um segundo botão de ação (ex.: "Sair
+// da conta" ao fechar o SUPPLY). "perigo": o botão principal fica vermelho (perde dados) ou laranja.
+public sealed partial class ConfirmacaoViewModel(string titulo, string texto, string botao, string? alternativa = null, bool perigo = true)
+    : ObservableObject
 {
-    private readonly TaskCompletionSource<bool> _resposta = new();
+    private readonly TaskCompletionSource<EscolhaConfirmacao> _escolha = new();
 
     public string Titulo { get; } = titulo;
     public string Texto { get; } = texto;
     public string Botao { get; } = botao;
-    public Task<bool> Resposta => _resposta.Task;
+    public string? Alternativa { get; } = alternativa;
+    public bool TemAlternativa => Alternativa is not null;
+    public bool Perigo { get; } = perigo;
+    public bool Primario => !Perigo;
+    public Task<EscolhaConfirmacao> Escolha => _escolha.Task;
+    public Task<bool> Resposta => _escolha.Task.ContinueWith(t => t.Result == EscolhaConfirmacao.Confirmar, TaskContinuationOptions.ExecuteSynchronously);
 
     [RelayCommand]
-    private void Confirmar() => _resposta.TrySetResult(true);
+    private void Confirmar() => _escolha.TrySetResult(EscolhaConfirmacao.Confirmar);
 
     [RelayCommand]
-    private void Cancelar() => _resposta.TrySetResult(false);
+    private void EscolherAlternativa() => _escolha.TrySetResult(EscolhaConfirmacao.Alternativa);
+
+    [RelayCommand]
+    private void Cancelar() => _escolha.TrySetResult(EscolhaConfirmacao.Cancelar);
 }

@@ -806,7 +806,7 @@
                 </Border>
             </Grid>
 
-            <!-- ===================== Confirmação (fechar aba com alterações) ===================== -->
+            <!-- ===================== Confirmação (fechar aba com alterações; fechar o SUPPLY ou sair da conta) ===================== -->
             <Grid Grid.RowSpan="6" DataContext="{Binding Confirmacao}" Visibility="{Binding Converter={StaticResource Visible}}">
                 <Rectangle Fill="{StaticResource Pincel.Overlay}">
                     <Rectangle.InputBindings>
@@ -832,7 +832,12 @@
                                 BorderBrush="{StaticResource Pincel.Borda}" BorderThickness="0,1,0,0" CornerRadius="{StaticResource Raio.CartaoInferior}">
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                                 <Button Content="Cancelar" Command="{Binding CancelarCommand}" Margin="{StaticResource Margem.EntreBotoes}" />
-                                <Button Style="{StaticResource Botao.Perigo}" Content="{Binding Botao}" Command="{Binding ConfirmarCommand}" />
+                                <Button Content="{Binding Alternativa}" Command="{Binding EscolherAlternativaCommand}" Margin="{StaticResource Margem.EntreBotoes}"
+                                        Visibility="{Binding TemAlternativa, Converter={StaticResource Visible}}" />
+                                <Button Style="{StaticResource Botao.Perigo}" Content="{Binding Botao}" Command="{Binding ConfirmarCommand}"
+                                        Visibility="{Binding Perigo, Converter={StaticResource Visible}}" />
+                                <Button Style="{StaticResource Botao.Primario}" Content="{Binding Botao}" Command="{Binding ConfirmarCommand}"
+                                        Visibility="{Binding Primario, Converter={StaticResource Visible}}" />
                             </StackPanel>
                         </Border>
                     </StackPanel>

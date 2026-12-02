@@ -30,7 +30,7 @@ public partial class MainWindow : Window, IAbreRequisicao
         vm.PediuJanelaFiltro += AbrirJanelaFiltro;
         vm.PediuJanelaPerfil += AbrirJanelaPerfil;
         vm.PediuJanelaCadastro += AbrirJanelaCadastro;
-        vm.SaiuDaConta += () => SaiuDaConta?.Invoke();
+        vm.SaiuDaConta += () => { _podeFechar = true; SaiuDaConta?.Invoke(); };
         Loaded += (_, _) =>
         {
             _ = vm.VigiarAvisosAsync(_parar.Token);
@@ -155,4 +155,26 @@ public partial class MainWindow : Window, IAbreRequisicao
         WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
 
     private void OnFechar(object sender, RoutedEventArgs e) => Close();
+
+    // X, Alt+F4 ou fechar pela barra de tarefas: primeiro pergunta (fechar o SUPPLY ou sair da
+    // conta). A pergunta é do ViewModel; aqui só seguramos o fechamento até a resposta.
+    private bool _podeFechar;
+
+    // Fechamento pedido pelo próprio app (sessão expirada, saída da conta): não pergunta.
+    public void FecharSemPerguntar()
+    {
+        _podeFechar = true;
+        Close();
+    }
+
+    protected override async void OnClosing(System.ComponentModel.CancelEventArgs e)
+    {
+        base.OnClosing(e);
+        if (_podeFechar || e.Cancel) return;
+        e.Cancel = true;
+        if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
+        if (!await _vm.PerguntarSaidaAsync()) return;
+        _podeFechar = true;
+        Close();
+    }
 }

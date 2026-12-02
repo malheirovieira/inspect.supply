@@ -417,6 +417,24 @@ public sealed partial class ShellViewModel : ObservableObject
         SaiuDaConta?.Invoke();
     }
 
+    // X da janela principal (pedido de 02/12/2026): pergunta se é para fechar o SUPPLY ou só
+    // sair da conta. Devolve true quando a janela pode fechar; a saída da conta é feita aqui.
+    public async Task<bool> PerguntarSaidaAsync()
+    {
+        if (Confirmacao is not null) return false;
+        FecharMenus();
+        AvisosAbertos = false;
+        var dialogo = new ConfirmacaoViewModel("Sair do SUPPLY?",
+            "Você pode fechar o sistema ou sair da sua conta para entrar com outro usuário.",
+            "Fechar o SUPPLY", alternativa: "Sair da conta", perigo: false);
+        Confirmacao = dialogo;
+        EscolhaConfirmacao escolha;
+        try { escolha = await dialogo.Escolha; }
+        finally { Confirmacao = null; }
+        if (escolha == EscolhaConfirmacao.Alternativa) await SairAsync();
+        return escolha == EscolhaConfirmacao.Confirmar;
+    }
+
     // ---- Avisos do sino ----
 
     public async Task AtualizarAvisosAsync()

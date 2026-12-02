@@ -64,7 +64,7 @@ public partial class App : Application
         // Solta a referência antes de fechar, para o Closed da janela não encerrar o app.
         var shell = _shell;
         _shell = null;
-        shell?.Close();
+        shell?.FecharSemPerguntar();
         if (Windows.OfType<LoginWindow>().Any()) return;
         var login = new LoginWindow(ReadLinkUrl);
         login.SignedIn += () => { login.Hide(); OpenShell(); login.Close(); };
