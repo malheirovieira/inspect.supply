@@ -30,8 +30,8 @@
     <Style x:Key="Texto.MarcaDagua" TargetType="c:TextoEspacado">
         <Setter Property="Texto" Value="SUPPLY" />
         <Setter Property="FontSize" Value="{StaticResource Fonte.Tamanho.MarcaDagua}" />
-        <Setter Property="FontWeight" Value="{StaticResource Peso.Logo}" />
-        <Setter Property="Espacamento" Value="{StaticResource Espacamento.Logo}" />
+        <Setter Property="FontWeight" Value="{StaticResource Peso.MarcaDagua}" />
+        <Setter Property="Espacamento" Value="{StaticResource Espacamento.MarcaDagua}" />
         <Setter Property="Foreground" Value="{StaticResource Pincel.MarcaDagua}" />
         <Setter Property="HorizontalAlignment" Value="Center" />
         <Setter Property="VerticalAlignment" Value="Center" />

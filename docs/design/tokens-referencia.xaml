@@ -119,6 +119,10 @@
   <!-- Marca "SUPPLY": o mesmo padrão em todo lugar (barra, login, Início, janelas): peso Normal e letras bem juntas (pedido de 01/12/2026). -->
   <sys:Int32 x:Key="Espacamento.Logo">-70</sys:Int32>
   <FontWeight x:Key="Peso.Logo">Normal</FontWeight>
+  <!-- "SUPPLY" grande do Início: em 128 px o mesmo peso e espaçamento parecem mais grossos e soltos que a marca do
+       canto (em 16 px o Windows ajusta as letras). Light e letras mais juntas deixam o desenho igual ao do canto (pedido de 02/12/2026). -->
+  <FontWeight x:Key="Peso.MarcaDagua">Light</FontWeight>
+  <sys:Int32 x:Key="Espacamento.MarcaDagua">-85</sys:Int32>
 
   <!-- ============ Medidas ============ -->
   <sys:Double x:Key="Altura.BarraTitulo">44</sys:Double>           <!-- barra compacta no estilo do TOTVS RM (01/12/2026) -->
@@ -395,6 +399,7 @@
   <sys:Double x:Key="Fonte.Tamanho.Avatar">9</sys:Double>
   <sys:Double x:Key="Largura.BarraLateral">24</sys:Double>
   <sys:Double x:Key="Largura.PainelLateral">250</sys:Double>
+  <Thickness x:Key="Margem.MarcaDagua">0,0,24,0</Thickness>       <!-- "SUPPLY" do Início: desconta a barra lateral (Largura.BarraLateral) -->
   <sys:Double x:Key="Altura.ItemLateral">26</sys:Double>
   <CornerRadius x:Key="Raio.AbaModulo">4,4,0,0</CornerRadius>
   <CornerRadius x:Key="Raio.AbaLateral">0,4,4,0</CornerRadius>

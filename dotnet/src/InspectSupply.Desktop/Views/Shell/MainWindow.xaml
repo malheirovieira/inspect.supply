@@ -464,6 +464,11 @@
                 </DockPanel>
             </Border>
 
+            <!-- Sem aba ativa: "SUPPLY" no centro da área abaixo dos módulos. Ocupa da faixa ao fim da
+                 área de trabalho, para não descer quando a faixa fixa ou a linha de abas aparecem (pedido de 02/12/2026). -->
+            <c:TextoEspacado Grid.Row="2" Grid.RowSpan="3" Style="{StaticResource Texto.MarcaDagua}" Margin="{StaticResource Margem.MarcaDagua}"
+                             Visibility="{Binding Abas.TemAtiva, Converter={StaticResource Visible}, ConverterParameter=invert}" />
+
             <!-- ===================== Faixa de ícones ===================== -->
             <!-- Fixa: ocupa a linha. Recolhida: aparece por cima do conteúdo ao clicar num módulo. -->
             <Border Grid.Row="2" Style="{StaticResource Faixa.Fundo}" Visibility="{Binding Faixa.Fixa, Converter={StaticResource Visible}}"
@@ -554,9 +559,8 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
 
-                <!-- Sem aba ativa: "SUPPLY" no centro (Início). As telas ficam vivas ao trocar de aba. -->
+                <!-- As telas ficam vivas ao trocar de aba. O "SUPPLY" do Início fica na grade de fora. -->
                 <Grid Grid.Column="0" ClipToBounds="True">
-                    <c:TextoEspacado Style="{StaticResource Texto.MarcaDagua}" />
                     <ItemsControl ItemsSource="{Binding Abas.Abas}" Focusable="False" Background="{StaticResource Pincel.Superficie}"
                                   Visibility="{Binding Abas.TemAtiva, Converter={StaticResource Visible}}">
                         <ItemsControl.ItemsPanel>

@@ -92,6 +92,8 @@ Decisão de 02/12/2026: **todas as janelas têm cantos levemente arredondados**,
 
 Decisão de 02/12/2026: os nomes das abas dos módulos (início, agenda, compras…) e da faixa (botões e grupos) aparecem **em caixa baixa**, pelo `CaixaBaixaConverter`; o nome original segue nos ViewModels, nas abas abertas e na pesquisa. O traço de todos os ícones (`Icone.Traco`) passou de 1,2 para 1, sem aspecto de negrito.
 
+Decisão de 02/12/2026: o "SUPPLY" grande do Início é **estático**: fica centralizado na área abaixo da barra de módulos inteira (faixa, linha de abas e área de trabalho) e não desce quando a faixa fixa abre. Some quando há aba ativa. Para parecer igual à marca do canto em 128 px, usa peso `Peso.MarcaDagua` (Light) e `Espacamento.MarcaDagua` (-85), na mesma cor cinza `Cor.MarcaDagua`.
+
 - **À esquerda:**
   - "SUPPLY" (`Texto.Marca`), seguido de uma divisória;
   - o **botão da empresa** (decisões de 01/12/2026): ícone `Icone.Empresa`, o **código** e a **razão social** da empresa selecionada (ou o nome fantasia, se faltar a razão social), seguidos de ▾ (vira ˄ com o menu aberto). Clicar abre o **menu da empresa**:
