@@ -245,7 +245,7 @@
   <Thickness x:Key="Margem.Sombra">12</Thickness>                    <!-- espaço em volta de popups para a sombra aparecer -->
   <sys:Double x:Key="Altura.Divisoria">22</sys:Double>
   <sys:Double x:Key="Largura.Divisoria">1</sys:Double>
-  <sys:Double x:Key="Largura.ScrollBar">10</sys:Double>     <!-- área da barra; o polegar visível tem 6 (margem de 2) -->
+  <sys:Double x:Key="Largura.ScrollBar">8</sys:Double>      <!-- área da barra; o polegar visível tem 4 (margem de 2) -->
   <sys:Double x:Key="Distancia.PainelMenu">8</sys:Double>           <!-- 44 do topo do botão de 36 -->
   <sys:Double x:Key="Espaco.TituloColunas">16</sys:Double>
   <Color x:Key="Cor.PerigoEscura">#912018</Color>
@@ -409,7 +409,8 @@
   <sys:Double x:Key="Largura.SegundoValor">150</sys:Double>
   <Thickness x:Key="Padding.CartaoCondicao">10</Thickness>
   <Thickness x:Key="Margem.CaixaSalvos">0,0,0,4</Thickness>
-  <Thickness x:Key="Margem.PolegarRolagem">2</Thickness>           <!-- barra de rolagem simples: polegar de 6 px afastado da borda -->
+  <Thickness x:Key="Margem.PolegarRolagem">2</Thickness>           <!-- barra de rolagem simples: polegar de 4 px afastado da borda, sem trilho (pedido de 02/12/2026) -->
+  <CornerRadius x:Key="Raio.PolegarRolagem">2</CornerRadius>     <!-- metade da largura do polegar: com raio maior o WPF deforma a barra (grossa e fina) -->
 
   <!-- ============ Login (protótipo Main.dc.html, "exatamente assim": pedido de 01/12/2026) ============ -->
   <sys:Double x:Key="Janela.LarguraLogin">1080</sys:Double>
