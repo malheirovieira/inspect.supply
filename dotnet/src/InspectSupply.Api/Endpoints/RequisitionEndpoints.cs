@@ -15,7 +15,7 @@ public static class RequisitionEndpoints
     private static async Task<(Session Session, Membership Member, Scopes Scopes)> ViewerAsync(HttpContext http, RequisitionQueries queries)
     {
         var s = http.GetSession();
-        var member = await queries.LoadMembershipAsync(s.CompanyId, s.UserId);
+        var member = await queries.LoadMembershipAsync(s.CompanyId, s.UserId, s.Role);
         return (s, member, Access.ViewScopes(s.UserId, s.Role, member));
     }
 

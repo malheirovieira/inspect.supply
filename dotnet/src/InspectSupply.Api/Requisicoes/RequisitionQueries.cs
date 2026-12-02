@@ -55,8 +55,16 @@ public sealed class RequisitionQueries(NpgsqlDataSource db, SupabaseStorage stor
 
     // ---- Permissões da pessoa ----
 
-    public async Task<Membership> LoadMembershipAsync(IDbConnection conn, Guid companyId, Guid userId, IDbTransaction? tx = null)
+    // Administrador vale tudo (decisão de 02/12/2026): tem todas as permissões em todas as
+    // empresas e setores da conta, inclusive os criados depois (Access.ForAdmin). O papel vem da sessão.
+    public async Task<Membership> LoadMembershipAsync(IDbConnection conn, Guid companyId, Guid userId, string role, IDbTransaction? tx = null)
     {
+        if (role == Roles.Admin)
+        {
+            var allUnits = await conn.QueryAsync<Guid>("select id from public.business_units where company_id = @companyId", new { companyId }, tx);
+            var allDepartments = await conn.QueryAsync<Guid>("select id from public.departments where company_id = @companyId", new { companyId }, tx);
+            return Access.ForAdmin(allUnits, allDepartments);
+        }
         var units = await conn.QueryAsync<UnitMemberRow>(
             "select business_unit_id, can_request, can_buy, can_receive from public.business_unit_members where company_id = @companyId and user_id = @userId",
             new { companyId, userId }, tx);
@@ -68,10 +76,10 @@ public sealed class RequisitionQueries(NpgsqlDataSource db, SupabaseStorage stor
             departments.Select(d => new DepartmentMembership(d.DepartmentId, d.CanCreate, d.CanViewSector, d.IsManager, d.IsDirector)).ToList());
     }
 
-    public async Task<Membership> LoadMembershipAsync(Guid companyId, Guid userId)
+    public async Task<Membership> LoadMembershipAsync(Guid companyId, Guid userId, string role)
     {
         await using var conn = await db.OpenConnectionAsync();
-        return await LoadMembershipAsync(conn, companyId, userId);
+        return await LoadMembershipAsync(conn, companyId, userId, role);
     }
 
     public async Task<IReadOnlyList<RequestOptionDto>> RequestOptionsAsync(Guid companyId, Membership member)

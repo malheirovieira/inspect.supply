@@ -63,7 +63,7 @@ public static class AuthEndpoints
         app.MapGet("/me", async (HttpContext http, RequisitionQueries queries, NpgsqlDataSource db) =>
         {
             var s = http.GetSession();
-            var member = await queries.LoadMembershipAsync(s.CompanyId, s.UserId);
+            var member = await queries.LoadMembershipAsync(s.CompanyId, s.UserId, s.Role);
             // Setores da pessoa (Meu perfil: "Setor e perfil de acesso", definido pela TI).
             await using var conn = await db.OpenConnectionAsync();
             var setores = (await conn.QueryAsync<string>(

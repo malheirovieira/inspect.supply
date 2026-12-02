@@ -30,6 +30,13 @@ public static class Access
     public static readonly IReadOnlyList<string> PurchasingStatuses =
         [Status.AguardandoCompra, Status.Comprada, Status.RecebidaParcial, Status.Concluida, Status.Cancelada];
 
+    // Administrador vale tudo (decisão de 02/12/2026): pedir, comprar e receber em todas as
+    // empresas; criar, ver o setor, gestor e diretor em todos os setores. Continua sem aprovar
+    // o próprio pedido (AwaitsMyApproval) e sem ver o rascunho alheio (CanView).
+    public static Membership ForAdmin(IEnumerable<Guid> businessUnitIds, IEnumerable<Guid> departmentIds) => new(
+        businessUnitIds.Distinct().Select(id => new UnitMembership(id, CanRequest: true, CanBuy: true, CanReceive: true)).ToList(),
+        departmentIds.Distinct().Select(id => new DepartmentMembership(id, CanCreate: true, CanViewSector: true, IsManager: true, IsDirector: true)).ToList());
+
     public static IReadOnlyList<RequestOption> RequestOptions(Membership member, IEnumerable<UnitOption> units, IReadOnlyList<DepartmentOption> departments)
     {
         var requestable = member.Units.Where(u => u.CanRequest).Select(u => u.BusinessUnitId).ToHashSet();

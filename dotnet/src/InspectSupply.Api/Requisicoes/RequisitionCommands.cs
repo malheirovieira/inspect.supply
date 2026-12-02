@@ -138,7 +138,7 @@ public sealed class RequisitionCommands(NpgsqlDataSource db, RequisitionQueries 
     public async Task<ActionResult> CreateDraftAsync(Session s, CreateDraftRequest input)
     {
         await using var conn = await db.OpenConnectionAsync();
-        var member = await queries.LoadMembershipAsync(conn, s.CompanyId, s.UserId);
+        var member = await queries.LoadMembershipAsync(conn, s.CompanyId, s.UserId, s.Role);
         var unitIds = (await conn.QueryAsync<Guid>(
             """
             select dbu.business_unit_id from public.departments d
@@ -344,7 +344,7 @@ public sealed class RequisitionCommands(NpgsqlDataSource db, RequisitionQueries 
         var req = await LoadAsync(conn, s.CompanyId, id);
         if (req is null) return ActionResult.Fail("Requisição não encontrada.");
 
-        var member = await queries.LoadMembershipAsync(conn, s.CompanyId, s.UserId);
+        var member = await queries.LoadMembershipAsync(conn, s.CompanyId, s.UserId, s.Role);
         var managers = await ManagersAsync(conn, s.CompanyId, req.DepartmentId);
         var unitIds = await conn.QueryAsync<Guid>("select business_unit_id from public.department_business_units where department_id = @departmentId and company_id = @companyId", new { departmentId = req.DepartmentId, companyId = s.CompanyId });
         var canCreate = req.UnitActive && req.DepartmentActive && Access.CanRequestIn(member, req.BusinessUnitId, req.DepartmentId, unitIds);
@@ -404,7 +404,7 @@ public sealed class RequisitionCommands(NpgsqlDataSource db, RequisitionQueries 
         await using var conn = await db.OpenConnectionAsync();
         var req = await LoadAsync(conn, s.CompanyId, id);
         if (req is null) return ActionResult.Fail("Requisição não encontrada.");
-        var member = await queries.LoadMembershipAsync(conn, s.CompanyId, s.UserId);
+        var member = await queries.LoadMembershipAsync(conn, s.CompanyId, s.UserId, s.Role);
         var inSector = member.In(req.DepartmentId);
         LifecycleAction action = rejectReason is null ? new LifecycleAction.Aprovar() : new LifecycleAction.Reprovar(Clip(rejectReason));
 
@@ -453,7 +453,7 @@ public sealed class RequisitionCommands(NpgsqlDataSource db, RequisitionQueries 
         await using var conn = await db.OpenConnectionAsync();
         var req = preloaded ?? await LoadAsync(conn, s.CompanyId, id);
         if (req is null) return ActionResult.Fail("Requisição não encontrada.");
-        var member = await queries.LoadMembershipAsync(conn, s.CompanyId, s.UserId);
+        var member = await queries.LoadMembershipAsync(conn, s.CompanyId, s.UserId, s.Role);
         var managers = await ManagersAsync(conn, s.CompanyId, req.DepartmentId);
         var lifecycleAction = action(req);
         var decision = Lifecycle.Decide(
@@ -573,7 +573,7 @@ public sealed class RequisitionCommands(NpgsqlDataSource db, RequisitionQueries 
         await using var conn = await db.OpenConnectionAsync();
         var req = await LoadAsync(conn, s.CompanyId, id);
         if (req is null) return ActionResult.Fail("Requisição não encontrada.");
-        var member = await queries.LoadMembershipAsync(conn, s.CompanyId, s.UserId);
+        var member = await queries.LoadMembershipAsync(conn, s.CompanyId, s.UserId, s.Role);
         var canReceive = member.CanReceiveIn(req.BusinessUnitId);
         var items = req.Items.Select(i => new ReceiptItem(i.Id, i.QuantityMilli, i.ReceivedMilli)).ToList();
 
@@ -612,7 +612,7 @@ public sealed class RequisitionCommands(NpgsqlDataSource db, RequisitionQueries 
         await using var conn = await db.OpenConnectionAsync();
         var req = await LoadAsync(conn, s.CompanyId, id);
         if (req is null) return ActionResult.Fail("Requisição não encontrada.");
-        var member = await queries.LoadMembershipAsync(conn, s.CompanyId, s.UserId);
+        var member = await queries.LoadMembershipAsync(conn, s.CompanyId, s.UserId, s.Role);
         var canReceive = member.CanReceiveIn(req.BusinessUnitId);
         var reason = Clip(reasonRaw);
 
