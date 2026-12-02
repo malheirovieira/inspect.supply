@@ -3,20 +3,22 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:c="clr-namespace:InspectSupply.Desktop.Controles">
     <!-- Lista de Requisições: a barra de filtros e a grade ocupam a aba inteira, sem cartão
-         (estilo TOTVS, pedido de 02/12/2026). Nas telas de cadastro, a inclusão fica no fim da barra. -->
+         (estilo TOTVS, pedido de 02/12/2026). Nas telas de lançamento, o Incluir (+) abre a barra. -->
     <DockPanel>
         <Border Style="{StaticResource Superficie.Tela}">
             <DockPanel>
                 <!-- Barra de filtros: só a busca à vista; o filtro abre pelo ícone (pedido de 01/12/2026). -->
                 <Border DockPanel.Dock="Top" Padding="{StaticResource Padding.BarraFiltros}" BorderBrush="{StaticResource Pincel.Borda}" BorderThickness="0,0,0,1">
                     <DockPanel>
-                        <Button x:Name="NewButton" DockPanel.Dock="Right" Style="{StaticResource Botao.Inclusao}" Click="OnNew" Visibility="Collapsed">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="+" FontSize="{StaticResource Fonte.Tamanho.Padrao}" Margin="{StaticResource Margem.IconeTexto}" VerticalAlignment="Center" />
-                                <TextBlock Text="Nova requisição" VerticalAlignment="Center" />
-                            </StackPanel>
-                        </Button>
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <!-- Incluir (+, tecla Insert), como no RM: cria a requisição (rascunho), que depois é
+                                 enviada ao gestor/diretoria e, aprovada, ao comprador (pedido de 02/12/2026). -->
+                            <StackPanel x:Name="NewGroup" Orientation="Horizontal" Visibility="Collapsed">
+                                <Button x:Name="NewButton" Style="{StaticResource Botao.Incluir}" Click="OnNew">
+                                    <c:Icone Geometria="{StaticResource Icone.Mais}" Tamanho="{StaticResource Tamanho.IconeBarra}" Traco="{StaticResource Icone.TracoIncluir}" />
+                                </Button>
+                                <Border Style="{StaticResource Divisoria.Vertical}" />
+                            </StackPanel>
                             <Grid x:Name="SearchBox" Width="{StaticResource Largura.CampoBusca}">
                                 <TextBox x:Name="Search" Style="{StaticResource Campo.Busca}" KeyDown="OnSearchKey"
                                          c:Ui.Placeholder="Número, produto ou solicitante" />

@@ -1073,13 +1073,19 @@
     </Style>
     <Style x:Key="Botao.IconeContorno" TargetType="Button" BasedOn="{StaticResource Botao.Ferramenta}" />
     <Style x:Key="Botao.IconePrimario" TargetType="Button" BasedOn="{StaticResource Botao.Ferramenta}" />
-    <!-- Inclusão nas telas de cadastro ("+ Nova requisição"): ação principal, mesma altura e cantos dos botões de ferramenta. -->
-    <Style x:Key="Botao.Inclusao" TargetType="Button" BasedOn="{StaticResource Botao.Primario}">
-        <Setter Property="Height" Value="{StaticResource Tamanho.BotaoFerramenta}" />
-        <Setter Property="Padding" Value="{StaticResource Padding.BotaoInclusao}" />
-        <Setter Property="Margin" Value="{StaticResource Margem.BotaoFiltro}" />
-        <Setter Property="FontSize" Value="{StaticResource Fonte.Tamanho.Pequeno}" />
-        <Setter Property="c:Ui.Raio" Value="{StaticResource Raio.Controle}" />
+    <!-- Incluir (+), como no TOTVS RM (pedido de 02/12/2026): primeiro botão da barra das telas de
+         lançamento, com o + laranja. Sem permissão fica apagado e a dica diz o motivo. -->
+    <Style x:Key="Botao.Incluir" TargetType="Button" BasedOn="{StaticResource Botao.Ferramenta}">
+        <Setter Property="Foreground" Value="{StaticResource Pincel.Primaria}" />
+        <Setter Property="ToolTipService.ShowOnDisabled" Value="True" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Foreground" Value="{StaticResource Pincel.PrimariaEscura}" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Foreground" Value="{StaticResource Pincel.Inativo}" />
+            </Trigger>
+        </Style.Triggers>
     </Style>
     <!-- Ícone do estado vazio: quadrado cinza com cantos arredondados. -->
     <Style x:Key="Vazio.Icone" TargetType="Border">

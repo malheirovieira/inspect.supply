@@ -57,7 +57,14 @@ public partial class ListPage : UserControl
     {
         _mode = mode;
         SearchBox.Visibility = mode == ListMode.Approvals ? Visibility.Collapsed : Visibility.Visible;
-        NewButton.Visibility = mode == ListMode.Requisitions && ApiClient.Current.Me?.CanRequest == true ? Visibility.Visible : Visibility.Collapsed;
+        // Incluir: sempre à vista na tela de Requisições; sem permissão de pedir, fica apagado
+        // e a dica explica (antes o botão sumia e a pessoa não sabia por quê).
+        var podePedir = ApiClient.Current.Me?.CanRequest == true;
+        NewGroup.Visibility = mode == ListMode.Requisitions ? Visibility.Visible : Visibility.Collapsed;
+        NewButton.IsEnabled = podePedir;
+        NewButton.ToolTip = podePedir
+            ? "Incluir requisição (Insert)"
+            : "Você ainda não pode criar requisições: falta a permissão de pedir numa empresa e de criar num setor. Fale com o administrador.";
     }
 
     private ViewModels.TelaRequisicoesViewModel? Tela => DataContext as ViewModels.TelaRequisicoesViewModel;
@@ -128,7 +135,7 @@ public partial class ListPage : UserControl
         switch (e.Key)
         {
             case Key.Enter: e.Handled = true; OpenSelected(); break;
-            case Key.Insert when NewButton.Visibility == Visibility.Visible: e.Handled = true; OnNew(sender, e); break;
+            case Key.Insert when NewGroup.Visibility == Visibility.Visible && NewButton.IsEnabled: e.Handled = true; OnNew(sender, e); break;
             case Key.Delete: e.Handled = true; _ = DeleteSelectedAsync(); break;
         }
     }

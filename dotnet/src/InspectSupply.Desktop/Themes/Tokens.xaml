@@ -210,6 +210,7 @@
   <sys:Double x:Key="Icone.Tamanho">16</sys:Double>
   <sys:Double x:Key="Icone.TamanhoModulo">15</sys:Double>
   <sys:Double x:Key="Icone.Traco">1</sys:Double>          <!-- traço fino, sem "negrito" (pedido de 02/12/2026; era 1.2) -->
+  <sys:Double x:Key="Icone.TracoIncluir">1.8</sys:Double>   <!-- + do Incluir: traço mais forte, para destacar a ação principal da barra -->
 
   <!-- ============ Sombras (Direction 270) ============ -->
   <DropShadowEffect x:Key="Sombra.Menu" Color="{StaticResource Cor.Sombra}" BlurRadius="8" ShadowDepth="2" Direction="270" Opacity="0.12" />
@@ -362,7 +363,6 @@
   <sys:Double x:Key="Largura.TextoVazio">400</sys:Double>
   <CornerRadius x:Key="Raio.Tela">2</CornerRadius>              <!-- cantos quase retos no conteúdo das abas: cartão, campos e botões (pedido de 01/12/2026) -->
   <sys:Double x:Key="Raio.TelaValor">2</sys:Double>
-  <Thickness x:Key="Padding.BotaoInclusao">14,0</Thickness>
   <CornerRadius x:Key="Raio.CartaoTela">6</CornerRadius>         <!-- arredondamento leve dos cartões grandes das telas (pedido de 01/12/2026) -->
   <sys:Double x:Key="Raio.CartaoTelaValor">6</sys:Double>
 
