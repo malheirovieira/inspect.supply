@@ -13,6 +13,16 @@ public sealed class RecursoConverter : IValueConverter
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => DependencyProperty.UnsetValue;
 }
 
+// Texto em caixa baixa (abas dos módulos e faixa, pedido de 02/12/2026): o nome continua
+// com maiúscula no ViewModel e na pesquisa; só a barra mostra tudo minúsculo.
+public sealed class CaixaBaixaConverter : IValueConverter
+{
+    public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        value is string texto ? texto.ToLower(CultureInfo.GetCultureInfo("pt-BR")) : value;
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => DependencyProperty.UnsetValue;
+}
+
 // Foto: URL (string) ou bytes (byte[]) -> imagem. Falha de carga vira "sem foto".
 public sealed class ImagemConverter : IValueConverter
 {

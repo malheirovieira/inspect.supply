@@ -28,6 +28,7 @@
     <Window.Resources>
         <c:RecursoConverter x:Key="Recurso" />
         <c:InverterBoolConverter x:Key="Inverter" />
+        <c:CaixaBaixaConverter x:Key="CaixaBaixa" />
         <c:ImagemConverter x:Key="Imagem" />
         <c:DeslocamentoPainelConverter x:Key="DeslocamentoPainel" />
 
@@ -68,7 +69,7 @@
                     <DataTemplate DataType="{x:Type vm:GrupoFaixa}">
                         <Border BorderBrush="{StaticResource Pincel.Borda}" BorderThickness="0,0,1,0" Padding="{StaticResource Padding.GrupoFaixa}">
                             <DockPanel>
-                                <TextBlock DockPanel.Dock="Bottom" Text="{Binding Nome}" Style="{StaticResource Texto.GrupoFaixa}" />
+                                <TextBlock DockPanel.Dock="Bottom" Text="{Binding Nome, Converter={StaticResource CaixaBaixa}}" Style="{StaticResource Texto.GrupoFaixa}" />
                                 <ItemsControl ItemsSource="{Binding Itens}" Focusable="False">
                                     <ItemsControl.ItemsPanel>
                                         <ItemsPanelTemplate>
@@ -82,7 +83,7 @@
                                                 <StackPanel>
                                                     <c:Icone Geometria="{Binding Icone, Converter={StaticResource Recurso}}" Tamanho="{StaticResource Tamanho.IconeFaixa}"
                                                              HorizontalAlignment="Center" Margin="{StaticResource Margem.IconeFaixa}" />
-                                                    <TextBlock Text="{Binding Nome}" Style="{StaticResource Texto.BotaoFaixa}" />
+                                                    <TextBlock Text="{Binding Nome, Converter={StaticResource CaixaBaixa}}" Style="{StaticResource Texto.BotaoFaixa}" />
                                                 </StackPanel>
                                             </Button>
                                         </DataTemplate>
@@ -420,13 +421,13 @@
                         <Button Style="{StaticResource Botao.AbaModulo}" Command="{Binding AbrirInicioCommand}" c:Ui.Ativo="{Binding InicioAtivo}">
                             <StackPanel Orientation="Horizontal">
                                 <c:Icone Geometria="{StaticResource Icone.Inicio}" Tamanho="{StaticResource Tamanho.IconeModulo}" Margin="{StaticResource Margem.Tecla}" />
-                                <TextBlock Text="Início" />
+                                <TextBlock Text="início" />
                             </StackPanel>
                         </Button>
                         <Button Style="{StaticResource Botao.AbaModulo}" Command="{Binding AbrirAgendaCommand}" c:Ui.Ativo="{Binding AgendaAtivo}">
                             <StackPanel Orientation="Horizontal">
                                 <c:Icone Geometria="{StaticResource Icone.Agenda}" Tamanho="{StaticResource Tamanho.IconeModulo}" Margin="{StaticResource Margem.Tecla}" />
-                                <TextBlock Text="Agenda" />
+                                <TextBlock Text="agenda" />
                             </StackPanel>
                         </Button>
                         <Border Style="{StaticResource Divisoria.Vertical}" />
@@ -452,7 +453,7 @@
                                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                                 <c:Icone Geometria="{Binding Icone, Converter={StaticResource Recurso}}" Tamanho="{StaticResource Tamanho.IconeModulo}"
                                                          Margin="{StaticResource Margem.Tecla}" />
-                                                <TextBlock Text="{Binding Nome}" VerticalAlignment="Center" />
+                                                <TextBlock Text="{Binding Nome, Converter={StaticResource CaixaBaixa}}" VerticalAlignment="Center" />
                                             </StackPanel>
                                         </Border>
                                     </StackPanel>

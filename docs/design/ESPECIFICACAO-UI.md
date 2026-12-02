@@ -90,6 +90,8 @@ Decisão de 01/12/2026: a barra de cima é escura para separar o cabeçalho da �
 
 Decisão de 02/12/2026: **todas as janelas têm cantos levemente arredondados**, o canto padrão do Windows 11 (cerca de 8 px), pedido ao sistema por `Services/CantosJanela.cs` quando cada janela carrega. Maximizada, a janela volta ao canto reto. No Windows 10 os cantos ficam retos.
 
+Decisão de 02/12/2026: os nomes das abas dos módulos (início, agenda, compras…) e da faixa (botões e grupos) aparecem **em caixa baixa**, pelo `CaixaBaixaConverter`; o nome original segue nos ViewModels, nas abas abertas e na pesquisa. O traço de todos os ícones (`Icone.Traco`) passou de 1,2 para 1, sem aspecto de negrito.
+
 - **À esquerda:**
   - "SUPPLY" (`Texto.Marca`), seguido de uma divisória;
   - o **botão da empresa** (decisões de 01/12/2026): ícone `Icone.Empresa`, o **código** e a **razão social** da empresa selecionada (ou o nome fantasia, se faltar a razão social), seguidos de ▾ (vira ˄ com o menu aberto). Clicar abre o **menu da empresa**:

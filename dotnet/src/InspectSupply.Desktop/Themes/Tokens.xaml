@@ -205,7 +205,7 @@
   <sys:Double x:Key="Janela.AlturaMinima">320</sys:Double>
   <sys:Double x:Key="Icone.Tamanho">16</sys:Double>
   <sys:Double x:Key="Icone.TamanhoModulo">15</sys:Double>
-  <sys:Double x:Key="Icone.Traco">1.2</sys:Double>
+  <sys:Double x:Key="Icone.Traco">1</sys:Double>          <!-- traço fino, sem "negrito" (pedido de 02/12/2026; era 1.2) -->
 
   <!-- ============ Sombras (Direction 270) ============ -->
   <DropShadowEffect x:Key="Sombra.Menu" Color="{StaticResource Cor.Sombra}" BlurRadius="8" ShadowDepth="2" Direction="270" Opacity="0.12" />
