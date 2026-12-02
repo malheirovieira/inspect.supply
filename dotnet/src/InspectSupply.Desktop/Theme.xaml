@@ -300,9 +300,13 @@
         <Setter Property="CanUserDeleteRows" Value="False" />
         <Setter Property="CanUserResizeRows" Value="False" />
         <Setter Property="SelectionMode" Value="Single" />
-        <Setter Property="HeadersVisibility" Value="Column" />
-        <Setter Property="GridLinesVisibility" Value="Horizontal" />
+        <!-- Grade no estilo TOTVS (pedido de 02/12/2026): coluna fina de linha à esquerda e linhas
+             verticais entre as colunas. Os estilos da coluna de linha ficam no Controls.xaml. -->
+        <Setter Property="HeadersVisibility" Value="All" />
+        <Setter Property="RowHeaderWidth" Value="{StaticResource Largura.CabecalhoLinha}" />
+        <Setter Property="GridLinesVisibility" Value="All" />
         <Setter Property="HorizontalGridLinesBrush" Value="{StaticResource Border}" />
+        <Setter Property="VerticalGridLinesBrush" Value="{StaticResource Border}" />
         <Setter Property="Background" Value="White" />
         <Setter Property="RowBackground" Value="White" />
         <Setter Property="BorderThickness" Value="0" />
@@ -316,7 +320,7 @@
         <Setter Property="FontSize" Value="12.5" />
         <Setter Property="Padding" Value="10,10" />
         <Setter Property="BorderBrush" Value="{StaticResource Border}" />
-        <Setter Property="BorderThickness" Value="0,0,0,1" />
+        <Setter Property="BorderThickness" Value="0,0,1,1" />
     </Style>
     <Style TargetType="DataGridCell">
         <Setter Property="Padding" Value="10,0" />

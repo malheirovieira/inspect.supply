@@ -37,12 +37,9 @@
             <v:ListPage Margin="{StaticResource Padding.Tela}" />
         </DataTemplate>
 
-        <!-- Tela pendente: só o cartão tracejado ocupando a área (sem título nem descrição). -->
+        <!-- Tela pendente: área branca encostada nas bordas, com o aviso no centro (estilo TOTVS). -->
         <DataTemplate DataType="{x:Type vm:TelaPendenteViewModel}">
-            <Grid Margin="{StaticResource Padding.Tela}">
-                <Rectangle Fill="{StaticResource Pincel.Superficie}" Stroke="{StaticResource Pincel.BordaCampo}"
-                           StrokeDashArray="{StaticResource Traco.Tracejado}" StrokeThickness="1"
-                           RadiusX="{StaticResource Raio.CartaoTelaValor}" RadiusY="{StaticResource Raio.CartaoTelaValor}" />
+            <Grid Margin="{StaticResource Padding.Tela}" Background="{StaticResource Pincel.Superficie}">
                 <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{StaticResource Padding.CartaoPendente}">
                     <TextBlock Text="Esta tela ainda não foi desenhada. O conteúdo do processo aparece aqui."
                                Foreground="{StaticResource Pincel.TextoSecundario}" TextWrapping="Wrap" TextAlignment="Center" />

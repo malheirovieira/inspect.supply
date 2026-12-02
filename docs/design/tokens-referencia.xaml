@@ -292,7 +292,9 @@
   <Thickness x:Key="Padding.CampoCaminho">12,0</Thickness>
   <Thickness x:Key="Margem.CampoCaminho">8,0,0,0</Thickness>
   <Thickness x:Key="Margem.SetaCaminho">6,0</Thickness>
-  <Thickness x:Key="Padding.Tela">8</Thickness>                  <!-- conteúdo das abas ocupa quase toda a área (pedido de 01/12/2026) -->
+  <Thickness x:Key="Padding.Tela">0</Thickness>                  <!-- conteúdo das abas encosta nas bordas, sem cartão, como no TOTVS (pedido de 02/12/2026; era 8) -->
+  <sys:Double x:Key="Largura.CabecalhoLinha">18</sys:Double>     <!-- coluna fina à esquerda da grade: afasta os dados da borda e marca a linha atual -->
+  <sys:Double x:Key="Tamanho.MarcadorLinha">10</sys:Double>      <!-- setinha da linha atual na coluna da esquerda -->
   <Thickness x:Key="Margem.CabecalhoTela">0,0,0,24</Thickness>
   <Thickness x:Key="Padding.BarraFiltros">16,12</Thickness>
   <Thickness x:Key="Padding.CampoBusca">38,0,12,0</Thickness>

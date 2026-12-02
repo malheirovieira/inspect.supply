@@ -2,10 +2,10 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:c="clr-namespace:InspectSupply.Desktop.Controles">
-    <!-- Lista de Requisições: abre direto no cartão com a barra de filtros (sem título nem
-         descrição, pedido de 01/12/2026). Nas telas de cadastro, a inclusão fica no fim da barra. -->
+    <!-- Lista de Requisições: a barra de filtros e a grade ocupam a aba inteira, sem cartão
+         (estilo TOTVS, pedido de 02/12/2026). Nas telas de cadastro, a inclusão fica no fim da barra. -->
     <DockPanel>
-        <Border Style="{StaticResource Cartao}">
+        <Border Style="{StaticResource Superficie.Tela}">
             <DockPanel>
                 <!-- Barra de filtros: só a busca à vista; o filtro abre pelo ícone (pedido de 01/12/2026). -->
                 <Border DockPanel.Dock="Top" Padding="{StaticResource Padding.BarraFiltros}" BorderBrush="{StaticResource Pincel.Borda}" BorderThickness="0,0,0,1">

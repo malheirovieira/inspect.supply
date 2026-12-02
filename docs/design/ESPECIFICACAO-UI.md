@@ -208,13 +208,13 @@ Decisão de 02/12/2026: o "SUPPLY" grande do Início é **estático**: fica cent
   - **Atualizar** (⟳, 20×20, também **F5**): recarrega os dados da tela.
   - A aba ativa fica um pouco mais larga (`Largura.AbaAtiva` = 228) para caber os dois botões. O caminho "Módulo › Tela" aparece na dica da aba.
   - O título da aba ativa fica em peso normal, sem negrito (pedido de 01/12/2026). A aba ativa se destaca pelo fundo branco, pelo contorno e pelo ícone laranja.
-- **Conteúdo** com fundo branco e **margem de 8 px**: a tela ocupa quase toda a área. Sem aba ativa, aparece o "SUPPLY" do Início.
+- **Conteúdo** com fundo branco **encostado nas bordas da aba** (`Padding.Tela` = 0), sem cartão, sem contorno e sem cantos, como as janelas do TOTVS (decisão de 02/12/2026; antes era margem de 8 px com cartão). Sem aba ativa, aparece o "SUPPLY" do Início.
 - **Decisão de 01/12/2026:** as telas **não têm título nem descrição** (o nome já está na aba). Abrem direto na filtragem. Cantos quase retos (`Raio.Tela` = 2) no cartão, nos campos e nos botões do conteúdo.
 - **Telas de lista:**
-  - cartão (borda `Cor.Borda`, `Raio.Tela`) ocupando a área, com a **barra de filtros** no topo (padding 12 16, linha embaixo): busca com lupa (380 px), "Exibir" + lista (200 px), ambos **preenchidos** (fundo `Cor.Hover`, sem contorno, 36 px); à direita, "limpar" (× com contorno, 36×36), **pesquisar** (lupa, laranja, 36×36) e, **nas telas de cadastro**, o botão de inclusão (laranja, 36 px, por exemplo "+ Nova requisição");
-  - abaixo, a tabela;
+  - área branca sem cartão (`Superficie.Tela`) ocupando a aba inteira, com a **barra de filtros** no topo (padding 12 16, linha embaixo): busca com lupa (380 px), "Exibir" + lista (200 px), ambos **preenchidos** (fundo `Cor.Hover`, sem contorno, 36 px); à direita, "limpar" (× com contorno, 36×36), **pesquisar** (lupa, laranja, 36×36) e, **nas telas de cadastro**, o botão de inclusão (laranja, 36 px, por exemplo "+ Nova requisição");
+  - abaixo, a tabela no **estilo TOTVS** (decisão de 02/12/2026): uma **coluna fina de linha** à esquerda (`Largura.CabecalhoLinha` = 18, fundo `Cor.SuperficieSuave`, linha à direita), que afasta os dados da borda e mostra uma setinha laranja (`Icone.SetaDireita`, 10 px) na linha selecionada; o canto de cima no mesmo tom; e **linhas verticais** `Cor.Borda` entre as colunas, além das horizontais;
   - **estado vazio:** ícone num quadrado cinza de 46 px, título de 15 px SemiBold e texto de 14 px centralizados.
-- **Telas pendentes:** só o cartão tracejado ocupando a área, com a frase "Esta tela ainda não foi desenhada...".- Cada aba mantém a sua tela viva: filtros, rolagem e seleção continuam como estavam ao trocar de aba.
+- **Telas pendentes:** área branca encostada nas bordas (sem o cartão tracejado), com a frase "Esta tela ainda não foi desenhada...".- Cada aba mantém a sua tela viva: filtros, rolagem e seleção continuam como estavam ao trocar de aba.
 ### 3.3 Comportamento
 
 1. **Abrir:** pelo menu, pela pesquisa ou pelo botão Agenda. Se a tela **já estiver aberta**, só ativa a aba dela. Nunca abre uma cópia.

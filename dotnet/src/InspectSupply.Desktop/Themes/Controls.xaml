@@ -960,6 +960,41 @@
         <Setter Property="FontSize" Value="{StaticResource Fonte.Tamanho.TituloJanela}" />
         <Setter Property="Foreground" Value="{StaticResource Pincel.Texto}" />
     </Style>
+    <!-- Área de uma tela dentro da aba: fundo branco encostado nas bordas, sem contorno nem
+         cantos, como as janelas do TOTVS (pedido de 02/12/2026). -->
+    <Style x:Key="Superficie.Tela" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource Pincel.Superficie}" />
+    </Style>
+
+    <!-- Grade: coluna fina de linha à esquerda (setinha laranja na linha atual) e o canto de cima
+         no mesmo tom, sem o botão cinza padrão do Windows (pedido de 02/12/2026). -->
+    <Style TargetType="DataGridRowHeader">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="DataGridRowHeader">
+                    <Border Background="{StaticResource Pincel.SuperficieSuave}" BorderBrush="{StaticResource Pincel.Borda}" BorderThickness="0,0,1,1">
+                        <c:Icone x:Name="Marcador" Geometria="{StaticResource Icone.SetaDireita}" Tamanho="{StaticResource Tamanho.MarcadorLinha}"
+                                 Foreground="{StaticResource Pincel.Primaria}" HorizontalAlignment="Center" Visibility="Hidden" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=DataGridRow}}" Value="True">
+                            <Setter TargetName="Marcador" Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="{ComponentResourceKey ResourceId=DataGridSelectAllButtonStyle, TypeInTargetAssembly={x:Type DataGrid}}" TargetType="Button">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border Background="{StaticResource Pincel.SuperficieSuave}" BorderBrush="{StaticResource Pincel.Borda}" BorderThickness="0,0,1,1" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <Style x:Key="Cartao" TargetType="Border">
         <Setter Property="Background" Value="{StaticResource Pincel.Superficie}" />
         <Setter Property="BorderBrush" Value="{StaticResource Pincel.Borda}" />
