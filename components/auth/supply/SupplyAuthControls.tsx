@@ -1,30 +1,10 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import Link from "next/link";
 import { Loader2 } from "lucide-react";
 import { GoogleIcon, MicrosoftIcon, AppleIcon } from "@/components/auth/BrandIcons";
 import { postLoginHref } from "@/lib/auth/postLogin";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
-
-// Mesma chave e mesma persistência de e-mail do login anterior.
-// "Manter acesso" não muda cookies, duração ou regras da sessão Supabase.
-export const REMEMBER_EMAIL_KEY = "inspect-supply:remember-email";
-export function rememberAccessEmail(email: string, remember: boolean) {
-  try {
-    if (remember) localStorage.setItem(REMEMBER_EMAIL_KEY, email);
-    else localStorage.removeItem(REMEMBER_EMAIL_KEY);
-  } catch { /* Storage indisponível: a autenticação continua normalmente. */ }
-}
-
-export function RememberAccess({ checked, onChange, tight = false }: { checked: boolean; onChange: (checked: boolean) => void; tight?: boolean }) {
-  return (
-    <div className={`ta-check${tight ? " ta-check--tight" : ""}`}>
-      <input id="remember" name="remember" type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />
-      <label htmlFor="remember">Manter acesso</label>
-    </div>
-  );
-}
 
 export function AuthSubmitButton({ loading, disabled, tight = false, children }: { loading: boolean; disabled?: boolean; tight?: boolean; children: ReactNode }) {
   return (
@@ -41,9 +21,8 @@ export function AuthLegal({ signup = false }: { signup?: boolean }) {
   return (
     <p className={`ta-legal${signup ? " ta-legal--center" : ""}`}>
       {signup ? "Ao clicar em Aceite e cadastre-se, você aceita o " : "Ao continuar, você aceita o "}
-      <Link href="/termos">Contrato do Usuário</Link>, a <Link href="/politica-de-privacidade">Política de Privacidade</Link> e a {" "}
-      {/* TODO: ligar à Política de Cookies quando a rota existir. */}
-      <Link href="#">Política de Cookies</Link> do Supply.
+      {/* As páginas legais ainda não existem. */}
+      <a href="#">Contrato do Usuário</a>, a <a href="#">Política de Privacidade</a> e a <a href="#">Política de Cookies</a> do Supply.
     </p>
   );
 }

@@ -1,7 +1,9 @@
-// Abas da Parametrização (/configuracoes?aba=…). Fase 0: só Dados da empresa;
-// usuários e alçadas entram como telas próprias (ver soonFeatures.ts).
+// Abas da Parametrização (/configuracoes?aba=…).
 export const PARAM_TABS = [
   { key: "empresa", label: "Dados da empresa", description: "Atualize os dados cadastrais, contatos e endereço da empresa." },
+  { key: "usuarios", label: "Usuários e acesso", description: "Convide as pessoas, defina o papel de cada uma e desative quem saiu." },
+  { key: "empresas", label: "Empresas do grupo", description: "Empresas que fazem requisições, a sigla da numeração e as alçadas de aprovação." },
+  { key: "setores", label: "Setores e permissões", description: "Setores e o que cada pessoa pode fazer: criar, ver e aprovar requisições." },
 ] as const;
 
 export type SettingsTabKey = (typeof PARAM_TABS)[number]["key"];

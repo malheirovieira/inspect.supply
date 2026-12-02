@@ -96,7 +96,11 @@ export function AccountButton({ profile, onProfileSaved }: { profile: UserProfil
         className="shell-topbar__account"
         data-topbar-account
       >
-        <UserAvatar name={profile.displayName} src={profile.avatarUrl} className="size-8 bg-[var(--shell-avatar-bg)] text-[11.5px] font-semibold text-[var(--shell-ink)]" />
+        {profile.avatarUrl ? (
+          <UserAvatar name={profile.displayName} src={profile.avatarUrl} className="size-8 bg-[var(--shell-avatar-bg)] text-[11.5px] font-semibold text-[var(--shell-ink)]" />
+        ) : (
+          <span className="supply-brand-avatar"><img src="/logo-s.png" alt="" /></span>
+        )}
       </button>
       <ProfileDialog ref={profileRef} profile={profile} onSaved={onProfileSaved} showSignOut />
     </>

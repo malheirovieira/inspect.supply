@@ -29,10 +29,10 @@ const ids = (s: TabsState) => s.tabs.map((tab) => tab.id);
 
 describe("tabForRoute — tela de cada rota", () => {
   it.each([
-    ["/produtos", "produtos", "Produtos", "cadastros"],
-    ["/produtos/123/editar", "produtos", "Produtos", "cadastros"],
-    ["/produtos/novo", "produtos", "Produtos", "cadastros"],
-    ["/fornecedores/abc", "fornecedores", "Fornecedores", "cadastros"],
+    ["/produtos", "produtos", "Produtos", "estoque"],
+    ["/produtos/123/editar", "produtos", "Produtos", "estoque"],
+    ["/produtos/novo", "produtos", "Produtos", "estoque"],
+    ["/fornecedores/abc", "fornecedores", "Fornecedores", "fornecedores"],
     ["/compras/pedidos/novo", "pedidos", "Pedidos de compra", "compras"],
     ["/compras/cotacoes/c1", "cotacoes", "Cotações", "compras"],
     // Parametrização é UMA aba só, qualquer que seja a seção.
@@ -49,9 +49,8 @@ describe("tabForRoute — tela de cada rota", () => {
   });
 
   it("tela \"Em breve\" vira aba com o nome da tela", () => {
-    expect(tabForRoute("/em-breve/requisicoes", employee)).toEqual({ id: "em-breve-requisicoes", label: "Requisições", icon: "requisicoes" });
+    expect(tabForRoute("/em-breve/cotacoes", admin)).toEqual({ id: "em-breve-cotacoes", label: "Cotações", icon: "compras" });
   });
-
   it("Supply News vira aba; a Home não", () => {
     expect(tabForRoute("/novidades", admin)).toEqual({ id: "novidades", label: "Supply News", icon: "novidades" });
     expect(tabForRoute("/dashboard", employee)).toBeNull();
@@ -164,7 +163,7 @@ describe("storage — nada de texto livre", () => {
     s = visitRoute(s, resolveAdmin("/produtos/u1/editar?q=529.982.247-25"), "/produtos/u1/editar?q=529.982.247-25", 2);
     const raw = serializeTabs(s);
     expect(raw).not.toMatch(/q=|Maria|Silva|529|982|247/);
-    expect(JSON.parse(raw).tabs[0]).toEqual({ id: "produtos", route: "/produtos/u1/editar", label: "Produtos", icon: "cadastros", scrollTop: 0, openedAt: 1 });
+    expect(JSON.parse(raw).tabs[0]).toEqual({ id: "produtos", route: "/produtos/u1/editar", label: "Produtos", icon: "estoque", scrollTop: 0, openedAt: 1 });
   });
   it("só os campos permitidos vão para o storage", () => {
     const withExtra = { ...open(["/compras/cotacoes"]), extra: "x" } as TabsState;
@@ -194,10 +193,10 @@ describe("restoreTabs", () => {
   it("descarta aba cuja identidade não bate com a rota e rótulo adulterado", () => {
     const raw = JSON.stringify({ v: 1, activeId: "pedidos", tabs: [
       { id: "pedidos", route: "/produtos", label: "Pedidos de compra", icon: "compras", scrollTop: 0, openedAt: 1 },
-      { id: "produtos", route: "/produtos?q=Maria", label: "Maria Silva", icon: "cadastros", scrollTop: 0, openedAt: 2 },
+      { id: "produtos", route: "/produtos?q=Maria", label: "Maria Silva", icon: "estoque", scrollTop: 0, openedAt: 2 },
     ] });
     const s = restoreTabs(raw, resolveAdmin);
-    expect(s.tabs).toEqual([{ id: "produtos", route: "/produtos", label: "Produtos", icon: "cadastros", scrollTop: 0, openedAt: 2 }]);
+    expect(s.tabs).toEqual([{ id: "produtos", route: "/produtos", label: "Produtos", icon: "estoque", scrollTop: 0, openedAt: 2 }]);
     expect(s.activeId).toBeNull();
   });
 

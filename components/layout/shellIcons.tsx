@@ -36,8 +36,17 @@ function icon(...shapes: Shape[]): ShellIcon {
   };
 }
 
+// Módulos do Supply (docs/supply-design/telas/Shell.dc.html).
+export const AgendaIcon = icon({ d: "M5 4.5h14a2 2 0 012 2V19a2 2 0 01-2 2H5a2 2 0 01-2-2V6.5a2 2 0 012-2zM3 9.5h18M8 3v3M16 3v3" });
+export const AssistantIcon = icon({ d: "M21 12a8 8 0 01-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1121 12z" });
+export const FactoryIcon = icon({ d: "M3 21V9l6-4v4l6-4v4l6-4v16zM8 21v-4h3v4" });
+export const WrenchIcon = icon({ d: "M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.8-3.8a6 6 0 01-7.9 7.9l-6.9 6.9a2.1 2.1 0 01-3-3l6.9-6.9a6 6 0 017.9-7.9z" });
+export const AttachIcon = icon({ d: "M21 11.5l-8.5 8.5a5.5 5.5 0 01-7.8-7.8l8.5-8.5a3.7 3.7 0 015.2 5.2l-8.5 8.5a1.8 1.8 0 01-2.6-2.6l7.8-7.8" });
+export const SendIcon = icon({ d: "M12 19V5M6 11l6-6 6 6" });
+export const PanelToggleIcon = icon({ d: "M5 4h14a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2zM9 4v16M16 10l-2 2 2 2" });
+
 // Módulos do trilho (navVals do protótipo).
-export const HomeIcon = icon({ d: "M3 11l9-8 9 8M5 10v10h14V10" });
+export const HomeIcon = icon({ d: "M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z" });
 export const CalendarIcon = icon({ d: "M3 5h18v16H3zM3 10h18M8 3v4M16 3v4" });
 export const InboxIcon = icon({ d: "M4 13l2-8h12l2 8v6H4zM4 13h5l1 2h4l1-2h5" });
 export const ChartIcon = icon({ d: "M5 20V10M12 20V4M19 20v-7" });
@@ -96,6 +105,6 @@ export const BubbleIcon = icon({ d: "M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1
 export const GearIcon = icon({ d: "M12 15a3 3 0 100-6 3 3 0 000 6zM19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z" });
 
 // Módulos do Supply (mesmo estilo dos de cima).
-export const BoxIcon = icon({ d: "M3 7.5l9-4.5 9 4.5v9L12 21l-9-4.5zM3 7.5L12 12l9-4.5M12 12v9" });
-export const CartIcon = icon({ d: "M3 4h2l2.4 11h10.8L21 7H6.2" }, { circle: [9.5, 19.5, 1.2] }, { circle: [17.5, 19.5, 1.2] });
-export const TruckIcon = icon({ d: "M3 6h11v10H3zM14 9h4l3 3v4h-7" }, { circle: [7, 18, 1.8] }, { circle: [17, 18, 1.8] });
+export const BoxIcon = icon({ d: "M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8" });
+export const CartIcon = icon({ d: "M2 3h3l2.7 12.4a1 1 0 001 .8h8.9a1 1 0 001-.8L20 7H6" }, { circle: [9, 20, 1.4] }, { circle: [18, 20, 1.4] });
+export const TruckIcon = icon({ d: "M2 6h11v10H2zM13 9h4l4 4v3h-8" }, { circle: [6.5, 17.5, 1.8] }, { circle: [17.5, 17.5, 1.8] });

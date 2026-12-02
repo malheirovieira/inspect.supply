@@ -8,8 +8,8 @@ import { SOON_FEATURES, soonHref } from "@/lib/config/soonFeatures";
 
 // soon: tela planejada, ainda não construída ("Em breve" — abre a janela "Em
 // desenvolvimento"); description: texto do menu.
-export type RailNavLink = { id: string; name: string; href: string; soon?: true; description?: string };
-export type RailNavModule = Pick<RailModule, "id" | "name" | "description" | "icon" | "group" | "startupOnly"> & { links: RailNavLink[] };
+export type RailNavLink = { id: string; name: string; href: string; soon?: true; quiet?: true; description?: string; tabLabel?: string };
+export type RailNavModule = Pick<RailModule, "id" | "name" | "description" | "icon" | "group" | "startupOnly" | "menu"> & { links: RailNavLink[] };
 
 const allowed = (roles: readonly string[], viewer: NavigationViewer) => Boolean(viewer.role && roles.includes(viewer.role));
 
@@ -19,10 +19,10 @@ function linksFor(module: RailModule, viewer: NavigationViewer): RailNavLink[] {
     : [];
   const own: RailNavLink[] = (module.links ?? [])
     .filter((l) => allowed(l.roles, viewer))
-    .map(({ id, name, href, description }) => ({ id, name, href, ...(description ? { description } : {}) }));
+    .map(({ id, name, href, description, tabLabel }) => ({ id, name, href, ...(description ? { description } : {}), ...(tabLabel ? { tabLabel } : {}) }));
   // Planejadas ("Em breve") depois das prontas, na ordem do cadastro.
   const soon = SOON_FEATURES.filter((f) => f.rail === module.id && allowed(f.roles, viewer)).map(
-    (f): RailNavLink => ({ id: `em-breve-${f.slug}`, name: f.name, href: soonHref(f.slug), soon: true, description: f.description })
+    (f): RailNavLink => ({ id: `em-breve-${f.slug}`, name: f.name, href: soonHref(f.slug), soon: true, ...(f.quiet ? { quiet: true } : {}), description: f.description })
   );
   return [...tabs, ...own, ...soon];
 }
@@ -31,7 +31,7 @@ export function railModules(viewer: NavigationViewer, registry: readonly RailMod
   return registry
     .filter((m) => allowed(m.roles, viewer))
     .sort((a, b) => a.order - b.order)
-    .map((m) => ({ id: m.id, name: m.name, description: m.description, icon: m.icon, group: m.group, ...(m.startupOnly ? { startupOnly: true } : {}), links: linksFor(m, viewer) }))
+    .map((m) => ({ id: m.id, name: m.name, description: m.description, icon: m.icon, group: m.group, ...(m.startupOnly ? { startupOnly: true } : {}), ...(m.menu ? { menu: true } : {}), links: linksFor(m, viewer) }))
     .filter((m) => m.links.length > 0);
 }
 
@@ -65,7 +65,7 @@ export function tabForRoute(route: string, modules: RailNavModule[]): { id: stri
   if (navModule.links.find((l) => l.id === active.linkId)?.href === "/dashboard") return null;
   if (navModule.id === "configuracoes") return { id: "configuracoes", label: navModule.name, icon: navModule.id };
   const link = navModule.links.find((l) => l.id === active.linkId)!;
-  return { id: link.id, label: link.name, icon: navModule.id };
+  return { id: link.id, label: link.tabLabel ?? link.name, icon: navModule.id };
 }
 
 // Dica da aba ("Módulo › Tela"); módulo de uma tela só com o mesmo nome: só ele.

@@ -1,6 +1,5 @@
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
-import { GeistSans } from "geist/font/sans";
 import { AppShell } from "@/components/layout/AppShell";
 import { PageTransition } from "@/components/layout/PageTransition";
 import { NotificationsProvider } from "@/components/layout/NotificationsProvider";
@@ -34,7 +33,7 @@ export default async function DashboardGroupLayout({ children, modal }: { childr
   };
 
   return (
-    <div className={`${GeistSans.variable} shell-font`}>
+    <div className="shell-font">
       <NotificationsProvider key={`${session.companyId}:${session.userId}`} enabled={!embeddedTab}>
         <AppShell
           profile={profile}

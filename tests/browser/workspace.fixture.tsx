@@ -19,7 +19,7 @@ import { RAIL_MODULES, type RailModule } from "@/lib/config/supplyModules";
 // existem de verdade): o cadastro real ganha estas rotas, o teste só muda o
 // conteúdo das páginas.
 const TEST_REGISTRY: RailModule[] = RAIL_MODULES.map((m) =>
-  m.id === "cadastros" ? { ...m, links: [{ id: "produtos", name: "Produtos", href: "/produtos", roles: m.roles }] }
+  m.id === "estoque" ? { ...m, links: [{ id: "produtos", name: "Produtos", href: "/produtos", roles: m.roles }] }
   : m.id === "compras" ? { ...m, links: [{ id: "pedidos", name: "Pedidos de compra", href: "/compras/pedidos", roles: m.roles }] }
   : m);
 const modules = railModules({ role: "ADMIN" }, TEST_REGISTRY);

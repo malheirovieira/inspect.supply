@@ -4,32 +4,34 @@ import type { RailModuleId } from "@/lib/config/supplyModules";
 // breve"; clicar abre a janela "Em desenvolvimento" (rota /em-breve/<slug>,
 // interceptada em @modal). Quando a tela for construída, sai daqui e entra
 // nos links do módulo em lib/config/supplyModules.ts.
-export type SoonFeature = { slug: string; name: string; description: string; rail: RailModuleId; roles: readonly string[] };
+// quiet: sem o selo no menu (o design mostra a tela como pronta), mas ainda
+// abre "Em desenvolvimento".
+export type SoonFeature = { slug: string; name: string; description: string; rail: RailModuleId; roles: readonly string[]; quiet?: true };
 
 const PURCHASING = ["ADMIN", "BUYER"] as const;
-const EVERYONE = ["ADMIN", "BUYER", "REQUESTER"] as const;
 
 export const SOON_FEATURES: readonly SoonFeature[] = [
-  // Fase 1 — Cadastros
-  { slug: "produtos", name: "Produtos e serviços", description: "Itens que a empresa compra, com unidade, categoria e código.", rail: "cadastros", roles: PURCHASING },
-  { slug: "categorias", name: "Categorias", description: "Agrupe os produtos para filtrar e analisar os gastos.", rail: "cadastros", roles: PURCHASING },
-  { slug: "unidades", name: "Unidades de medida", description: "Unidade, caixa, quilo, metro e as demais unidades de compra.", rail: "cadastros", roles: PURCHASING },
-  { slug: "fornecedores", name: "Fornecedores", description: "Cadastro dos fornecedores com CNPJ, contatos e endereço.", rail: "cadastros", roles: PURCHASING },
-  { slug: "centros-de-custo", name: "Centros de custo", description: "Áreas que recebem as despesas das compras.", rail: "cadastros", roles: PURCHASING },
-  { slug: "usuarios", name: "Usuários e acesso", description: "Convide as pessoas e defina o papel de cada uma.", rail: "configuracoes", roles: ["ADMIN"] },
-  // Fase 2 — Requisições
-  { slug: "requisicoes", name: "Requisições", description: "Peça os itens que sua área precisa e acompanhe o andamento.", rail: "requisicoes", roles: EVERYONE },
-  { slug: "aprovacoes", name: "Aprovações", description: "Requisições que aguardam a sua aprovação.", rail: "requisicoes", roles: EVERYONE },
-  { slug: "alcadas", name: "Alçadas de aprovação", description: "Quem aprova cada requisição, por valor e centro de custo.", rail: "configuracoes", roles: ["ADMIN"] },
-  // Fase 3 — Cotação
+  // Gestão (textos do design: placeholders)
+  { slug: "indicadores", name: "Indicadores", description: "Acompanhe ruptura, giro de estoque e nível de serviço.", rail: "gestao", roles: PURCHASING, quiet: true },
+  { slug: "desempenho-fornecedores", name: "Desempenho de fornecedores", description: "Avalie prazo, qualidade e custo de cada fornecedor.", rail: "gestao", roles: PURCHASING, quiet: true },
+  { slug: "previsao-demanda", name: "Previsão de demanda", description: "Projete o consumo por item e por período.", rail: "gestao", roles: PURCHASING },
+  { slug: "planejamento-suprimentos", name: "Planejamento de suprimentos", description: "Planeje compras e reposição por categoria.", rail: "gestao", roles: PURCHASING },
+  { slug: "projecao-custos", name: "Projeção de custos", description: "Projete o custo de compras e de frete ao longo do ano.", rail: "gestao", roles: PURCHASING },
+  { slug: "contratos-precos", name: "Contratos e preços", description: "Preços negociados e vigência dos contratos.", rail: "gestao", roles: PURCHASING },
+  { slug: "classificacao-abc-xyz", name: "Classificação ABC/XYZ", description: "Classifique itens por valor e variabilidade de consumo.", rail: "gestao", roles: PURCHASING },
+  { slug: "plano-contingencia", name: "Plano de contingência", description: "Fornecedores alternativos para os itens críticos.", rail: "gestao", roles: PURCHASING },
+  { slug: "melhoria-continua", name: "Melhoria contínua", description: "Planos de ação para metas de custo e nível de serviço.", rail: "gestao", roles: PURCHASING },
+  // Fornecedores
+  { slug: "categorias", name: "Categorias", description: "Agrupe fornecedores e produtos para filtrar e analisar os gastos.", rail: "fornecedores", roles: PURCHASING },
+  // Compras
   { slug: "cotacoes", name: "Cotações", description: "Peça preços a vários fornecedores e compare no mapa de cotação.", rail: "compras", roles: PURCHASING },
-  // Fase 4 — Pedido de compra
   { slug: "pedidos", name: "Pedidos de compra", description: "Emita, aprove e envie os pedidos aos fornecedores.", rail: "compras", roles: PURCHASING },
-  // Depois
-  { slug: "recebimento", name: "Recebimento", description: "Registre a entrada dos materiais e confira com o pedido.", rail: "recebimento", roles: PURCHASING },
-  { slug: "estoque", name: "Estoque", description: "Saldos, movimentações e ponto de reposição.", rail: "recebimento", roles: PURCHASING },
-  { slug: "contratos", name: "Contratos", description: "Contratos com fornecedores, vigência e reajustes.", rail: "compras", roles: PURCHASING },
-  { slug: "indicadores", name: "Indicadores de compras", description: "Gastos por área, prazos de entrega e economia nas cotações.", rail: "indicadores", roles: PURCHASING },
+  // Estoque
+  { slug: "unidades", name: "Unidades de medida", description: "Unidade, caixa, quilo, metro e as demais unidades de compra.", rail: "estoque", roles: PURCHASING },
+  { slug: "estoque", name: "Saldos de estoque", description: "Saldos, movimentações e ponto de reposição.", rail: "estoque", roles: PURCHASING },
+  // Logística
+  // Parametrização
+  { slug: "centros-de-custo", name: "Centros de custo", description: "Áreas que recebem as despesas das compras.", rail: "configuracoes", roles: ["ADMIN"] },
 ];
 
 export const soonHref = (slug: string) => `/em-breve/${slug}`;

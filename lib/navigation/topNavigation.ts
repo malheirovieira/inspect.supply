@@ -4,7 +4,7 @@ import type { RailNavModule } from "./railNavigation";
 // tests/unit/topNavigation.test.ts. Os módulos e as telas vêm de
 // railModules (papel, telas reais e "Em breve"). Aqui só a forma de mostrar:
 //   - módulo com 1 item = link direto, sem seta;
-//   - módulo com 2+ itens = botão que abre o dropdown;
+//   - módulo com 2+ itens (ou marcado `menu`) = botão que abre o dropdown;
 //   - Parametrização (rodapé do trilho) = módulo no fim da barra, separado;
 //   - Supply News permanece no mapa de rotas, sem atalho de menu.
 
@@ -19,7 +19,7 @@ export type TopNavModel = {
 };
 
 export function toEntry(module: RailNavModule): TopNavEntry {
-  return module.links.length === 1 ? { kind: "link", module, href: module.links[0].href } : { kind: "menu", module };
+  return module.links.length === 1 && !module.menu ? { kind: "link", module, href: module.links[0].href } : { kind: "menu", module };
 }
 
 export function topNavModel(modules: readonly RailNavModule[]): TopNavModel {

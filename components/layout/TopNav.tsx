@@ -140,7 +140,7 @@ export function TopNav({ modules, pathname, search, counts, dots, start, end }: 
           <Link href={link.href} className="shell-topnav__item" data-topnav-item data-topnav-link={link.id} data-soon={link.soon || undefined}>
             <span className="shell-topnav__item-copy">
               <span className="shell-topnav__item-label">
-                {link.soon ? <SoonTitle name={link.name} /> : link.name}
+                {link.soon && !link.quiet ? <SoonTitle name={link.name} /> : link.name}
               </span>
               {description && <span className="shell-topnav__item-desc">{description}</span>}
             </span>
@@ -165,7 +165,7 @@ export function TopNav({ modules, pathname, search, counts, dots, start, end }: 
     const Icon = entry.module.icon;
     return (
       <>
-        <Icon size={17} strokeWidth={1.7} aria-hidden="true" />
+        <Icon size={16} strokeWidth={1.7} aria-hidden="true" />
         {entry.module.name}
         {dots[entry.module.id] && <span aria-hidden="true" className="shell-topnav__dot" />}
       </>

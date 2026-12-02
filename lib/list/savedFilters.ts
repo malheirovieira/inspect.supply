@@ -10,6 +10,11 @@ export const MAX_SAVED_PARAMS = 2000;
 
 const COMMON = ["ordem", CONDITION_KEY];
 export const SAVED_FILTER_SCREENS: Record<string, readonly string[]> = {
+  fornecedores: ["status", ...COMMON],
+  produtos: ["status", ...COMMON],
+  requisicoes: ["status", ...COMMON],
+  "fila-compras": ["status", ...COMMON],
+  recebimento: ["status", ...COMMON],
   colaboradores: ["status", ...COMMON],
   vagas: ["status", "setor", "modelo", ...COMMON],
   "banco-de-talentos": ["situacao", "competencia", "disc", "origem", ...COMMON],

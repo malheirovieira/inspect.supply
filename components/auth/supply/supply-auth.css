@@ -6,7 +6,7 @@ html:has(.ta-page) { scrollbar-gutter: auto; }
   flex-direction: column;
   background: var(--auth-bg-page);
   color: var(--auth-text-primary);
-  font-family: var(--font-auth-body), var(--auth-font-body);
+  font-family: var(--auth-font-body);
   font-size: 16px;
   line-height: normal;
   -webkit-font-smoothing: antialiased;
@@ -18,31 +18,34 @@ html:has(.ta-page) { scrollbar-gutter: auto; }
   outline: 2px solid var(--auth-link);
   outline-offset: 2px;
 }
-.ta-header { padding: 20px 32px 0; display: flex; align-items: center; }
+.ta-header { padding: 22px 36px; display: flex; align-items: center; }
 .ta-page .ta-logo {
-  font-family: var(--font-auth-logo), var(--auth-font-logo);
-  font-size: 32px;
-  font-weight: 800;
-  letter-spacing: -0.01em;
-  line-height: 1.2;
+  font-family: var(--auth-font-logo);
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: normal;
   color: var(--auth-text-primary);
   text-decoration: none;
 }
-.ta-main { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 48px 16px; }
+.ta-main { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 28px 16px 40px; }
 .ta-main--signup { padding-top: 24px; }
 .ta-card {
   width: 100%;
   max-width: var(--auth-card-width);
-  padding: 36px 32px;
+  padding: 28px;
   border-radius: var(--auth-radius-card);
   background: var(--auth-bg-card);
   box-shadow: var(--auth-shadow-card);
 }
 .ta-card--signup { max-width: var(--auth-signup-width); padding: 28px 28px 24px; }
-.ta-title { margin: 0 0 8px; font-size: 32px; font-weight: 400; letter-spacing: -0.02em; line-height: 1.2; }
+.ta-title { margin: 0; font-size: 34px; font-weight: 400; letter-spacing: -0.02em; line-height: 1.2; }
 .ta-title--page { margin-bottom: 24px; max-width: 640px; text-align: center; line-height: 1.25; }
-.ta-subtitle { margin: 0 0 28px; font-size: 14px; color: var(--auth-text-secondary); }
-.ta-social-list { display: flex; flex-direction: column; gap: 10px; }
+.ta-subtitle { margin: 10px 0 18px; font-size: 14px; color: var(--auth-text-secondary); }
+.ta-page .ta-link { padding: 0; border: 0; background: none; color: var(--auth-link); font: inherit; font-weight: 500; cursor: pointer; }
+.ta-page .ta-link:hover { text-decoration: underline; }
+.ta-signup-note { display: block; margin-top: 6px; font-size: 13px; }
+.ta-social-list { display: flex; flex-direction: column; gap: 8px; }
 .ta-social {
   height: var(--auth-social-height);
   border: 1px solid var(--auth-border);
@@ -51,7 +54,7 @@ html:has(.ta-page) { scrollbar-gutter: auto; }
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 12px;
   font-size: 14px;
   font-weight: 500;
   line-height: 1;
@@ -60,35 +63,35 @@ html:has(.ta-page) { scrollbar-gutter: auto; }
 }
 .ta-social > svg { width: 18px; height: 18px; flex-shrink: 0; }
 .ta-social:hover { background: var(--auth-social-hover); }
-.ta-legal { margin: 14px 0 0; font-size: 12px; line-height: 1.4; color: var(--auth-text-secondary); }
+.ta-legal { margin: 16px 0 0; font-size: 12px; line-height: 1.55; color: var(--auth-text-secondary); }
 .ta-legal--center { text-align: center; margin-top: 18px; line-height: 1.5; }
-.ta-divider { display: flex; align-items: center; gap: 16px; margin: 20px 0; }
+.ta-divider { display: flex; align-items: center; gap: 14px; margin: 16px 0; }
 .ta-divider::before, .ta-divider::after { content: ""; flex: 1; height: 1px; background: var(--auth-divider); }
-.ta-divider span { font-size: 13px; color: var(--auth-text-secondary); }
+.ta-divider span { font-size: 12px; color: var(--auth-text-secondary); }
 .ta-field { display: flex; flex-direction: column; gap: 8px; }
-.ta-field + .ta-field { margin-top: 18px; }
+.ta-field + .ta-field { margin-top: 16px; }
 .ta-label { font-size: 13px; font-weight: 500; color: var(--auth-text-primary); }
 .ta-input {
   height: var(--auth-control-height);
   width: 100%;
   min-width: 0;
-  border: 1px solid var(--auth-border);
+  border: 0;
   border-radius: var(--auth-radius-control);
   padding: 0 14px;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 400;
   color: var(--auth-text-primary);
   background: var(--auth-bg-input);
   transition: border-color .15s, background .15s, box-shadow .15s;
 }
-.ta-input:focus { outline: none; border-color: var(--auth-link); background: var(--auth-bg-card); box-shadow: 0 0 0 3px var(--auth-focus-ring); }
-.ta-input[aria-invalid="true"] { border-color: var(--auth-error); }
+.ta-input:focus { outline: 2px solid var(--supply-orange); outline-offset: 1px; }
+.ta-input[aria-invalid="true"] { outline: 2px solid var(--auth-error); outline-offset: 1px; }
 .ta-password-wrap { position: relative; display: flex; align-items: center; }
 .ta-input--with-action { padding-right: 52px; }
 .ta-eye {
   position: absolute;
-  right: 3px;
-  width: 44px;
+  right: 6px;
+  width: 40px;
   height: 40px;
   border: 0;
   border-radius: calc(var(--auth-radius-control) - 2px);
@@ -105,15 +108,15 @@ html:has(.ta-page) { scrollbar-gutter: auto; }
 .ta-check input { width: 20px; height: 20px; margin: 0; accent-color: var(--auth-primary-bg); cursor: pointer; }
 .ta-check label { font-size: 14px; cursor: pointer; }
 .ta-primary {
-  margin-top: 24px;
+  margin-top: 16px;
   width: 100%;
   height: var(--auth-control-height);
   border: 0;
   border-radius: var(--auth-radius-control);
   background: var(--auth-primary-bg);
   color: var(--auth-primary-text);
-  font-size: 15px;
-  font-weight: 500;
+  font-size: 14px;
+  font-weight: 600;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -130,17 +133,17 @@ html:has(.ta-page) { scrollbar-gutter: auto; }
 .ta-error, .ta-hint { margin: 0; font-size: 13px; line-height: 1.4; }
 .ta-error { color: var(--auth-error); }
 .ta-hint { color: var(--auth-text-secondary); }
-.ta-form > .ta-error { margin-top: 16px; }
+.ta-form > .ta-error { margin-top: 12px; }
 .ta-step-title { margin: 0 0 8px; font-size: 20px; font-weight: 500; }
 .ta-back { margin-top: 18px; padding: 0; background: none; border: 0; color: var(--auth-link); font-size: 14px; cursor: pointer; }
 .ta-back:hover { text-decoration: underline; }
 .ta-footer {
-  padding: 0 16px 20px;
+  padding: 0 24px 22px;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   align-items: center;
-  gap: 4px 14px;
+  gap: 6px 26px;
   font-size: 12px;
   color: var(--auth-text-secondary);
 }

@@ -33,6 +33,7 @@ export function ListPage({
   footer,
   replace,
   dialog,
+  notice,
   children,
 }: {
   title: string;
@@ -50,11 +51,14 @@ export function ListPage({
   // Cadastro/lançamento em janela por cima da lista (pedido de 2026-10-28):
   // a primeira tela fica só de consulta.
   dialog?: CadastroJanelaConfig;
+  // Aviso entre o título e o cartão (ex.: falta permissão para a ação principal).
+  notice?: ReactNode;
   children?: ReactNode;
 }) {
   return (
     <div className="shell-list shell-list--std" data-list-page>
       <PageHeading title={title} subtitle={subtitle} actions={actions} />
+      {notice && <div className="shell-list__notice">{notice}</div>}
       {dialog && <CadastroJanela {...dialog} />}
       {replace ? (
         <div className="shell-list__card shell-list__replace">{replace}</div>

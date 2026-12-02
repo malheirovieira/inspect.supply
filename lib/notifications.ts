@@ -17,6 +17,7 @@ export const NOTIFICATION_TYPES = [
   "CANDIDATE_HIRED", // candidato entrou em "Contratado" sem admissão ainda — admissão pendente
   "PROFILE_CHANGE_REQUESTED", // colaborador pediu para alterar os próprios dados (o DP aprova)
   "PROFILE_CHANGE_DECIDED", // aviso pessoal ao colaborador: o DP aprovou ou recusou o pedido
+  "REQUISITION_STATUS", // requisição mudou de situação (lib/requisicoes/notify.ts)
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 

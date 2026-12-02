@@ -10,29 +10,29 @@
 :root {
   /* Autenticação Talent: docs/redesign/talent-auth/talent-auth/SPEC.md.
      Tokens próprios para não alterar as demais telas do sistema. */
-  --auth-bg-page: #f3f4f4;
+  --auth-bg-page: #f2f4f4;
   --auth-bg-card: #ffffff;
-  --auth-bg-input: #f6f7f9;
+  --auth-bg-input: #f3f4f6;
   --auth-text-primary: #1a1d23;
-  --auth-text-secondary: #5b6472;
-  --auth-border: #dde2e9;
-  --auth-divider: #e6e9ee;
-  --auth-link: #26497f;
+  --auth-text-secondary: #5b6470;
+  --auth-border: #dcdfe2;
+  --auth-divider: #e3e6e8;
+  --auth-link: #c44700;
   --auth-primary-bg: var(--auth-text-primary);
   --auth-primary-hover: #3a3f48;
   --auth-primary-text: var(--auth-bg-card);
-  --auth-social-hover: #eef1f6;
-  --auth-focus-ring: rgba(38, 73, 127, 0.15);
+  --auth-social-hover: #f6f7f8;
+  --auth-focus-ring: rgba(232, 90, 0, 0.18);
   --auth-error: var(--red-text);
-  --auth-radius-card: 16px;
+  --auth-radius-card: 20px;
   --auth-radius-control: 10px;
-  --auth-shadow-card: 0 1px 2px rgba(20, 30, 50, 0.04), 0 4px 16px rgba(20, 30, 50, 0.05);
+  --auth-shadow-card: 0 1px 2px rgba(26, 29, 35, 0.04), 0 8px 30px rgba(26, 29, 35, 0.06);
   --auth-card-width: 466px;
   --auth-signup-width: 420px;
   --auth-control-height: 46px;
   --auth-social-height: 44px;
-  --auth-font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-  --auth-font-logo: "Nunito", system-ui, sans-serif;
+  --auth-font-body: var(--font-inter), "Inter", system-ui, sans-serif;
+  --auth-font-logo: var(--font-inter), "Inter", system-ui, sans-serif;
 
   /* ==========================================================================
      Visual Fluent 2 (Microsoft Fluent Design System) — neutros, status,
@@ -62,13 +62,13 @@
   --divider: rgba(0, 0, 0, 0.06);    /* colorNeutralStroke2 */
   --stroke-accessible: #616161; /* colorNeutralStrokeAccessible — era a linha de baixo dos campos; sem uso desde 2026-10-05 (campos com borda leve uniforme) */
   /* Azul = ação principal (v2): botão primário, borda de foco, links de ação. */
-  --accent: #2b5a92;            /* primary (branco 7.0:1) */
-  --accent-hover: #234b7a;      /* hover do primário */
-  --accent-pressed: #1c3d63;    /* pressionado */
-  --accent-link: #2b5a92;       /* links */
-  --accent-surface: #eaf4ff;    /* seleção, não lido, badge da marca */
-  --accent-deep: #133c55;       /* azul-profundo: navegação, avatar, KPI selecionado (branco 11.6:1) */
-  --accent-sky: #59a5d8;        /* azul-céu: SÓ decoração (ícones grandes, gráficos) — 2.7:1, nunca texto */
+  --accent: #cf4900;            /* primary (branco 7.0:1) */
+  --accent-hover: #b53f00;      /* hover do primário */
+  --accent-pressed: #9e3900;    /* pressionado */
+  --accent-link: #c44700;       /* links */
+  --accent-surface: #ffe8d6;    /* seleção, não lido, badge da marca */
+  --accent-deep: #9e3900;       /* azul-profundo: navegação, avatar, KPI selecionado (branco 11.6:1) */
+  --accent-sky: #e85a00;        /* azul-céu: SÓ decoração (ícones grandes, gráficos) — 2.7:1, nunca texto */
   /* Vermelho real (v2, 2026-10-10): só atenção, erro e destrutivo. Passa o
      AA como texto sobre branco (4.8:1) — substitui o #FF2C2C. */
   --red: #dc2626;
@@ -141,7 +141,7 @@
   --sidebar-muted: #71717a;     /* rótulo "MÓDULOS" — 4,8:1, AA (a spec pede #8b8b93, 3,4:1) */
   --sidebar-icon-muted: #8b8b93; /* chevrons (gráfico: 3:1 basta) */
   --sidebar-hover: #f3f4f6;
-  --sidebar-active: #eaf1fa;    /* fundo do item ativo */
+  --sidebar-active: #ffe8d6;    /* fundo do item ativo */
   --sidebar-active-text: var(--accent); /* texto/ícone do item ativo (#2b5a92) */
   --sidebar-border: #eceef1;    /* divisórias */
   --sidebar-line: #e5e7eb;      /* linha vertical dos subitens */
@@ -161,44 +161,44 @@
   --rail-active-bg: var(--shell-home-word); /* seleção cinza, como “Talent” no Início */
   --panel-active-bg: var(--shell-home-word); /* submenu selecionado */
   --tooltip-bg: #1b1f23;                /* tooltip do trilho */
-  --tabstrip-bg: #e6e9ed;               /* faixa de abas */
+  --tabstrip-bg: #e6e9eb;               /* faixa de abas */
   --tab-hover-bg: var(--white);         /* a própria aba continua branca no hover */
   --tab-separator: #c3c9d0;             /* separador entre abas */
   --tab-outline: #d3d8de;               /* contorno leve das abas e base da faixa (pedido de 2026-10-26) */
   --overlay-search: rgba(20, 28, 40, 0.32); /* escurecimento da busca */
-  --overlay-modal: rgba(20, 28, 40, 0.1);   /* escurecimento das janelas (bem leve desde 2026-10-28) */
-  --overlay-blur: 0.5px;                    /* desfoque mínimo atrás das janelas */
-  --today-bg: #fcf0f4;                  /* dia atual na Agenda */
+  --overlay-modal: rgba(26, 29, 35, 0.38);   /* escurecimento das janelas (bem leve desde 2026-10-28) */
+  --overlay-blur: 0px;                    /* desfoque mínimo atrás das janelas */
+  --today-bg: #fff3ea;                  /* dia atual na Agenda */
   --search-attached-border: #c9ced4;    /* busca aberta: campo + resultados grudados (Fase 1) */
   --search-key-border: #d9dde1;         /* etiquetas "Ctrl K" / "Esc" no campo */
   --tab-close-hover: #d2d8df;           /* × da aba e "Fechar todas" no hover (Fase 2) */
   /* Fidelidade ao protótipo (diretriz de 2026-10-23: casca IDÊNTICA a
      docs/redesign/prototipo/): valores exatos de lá, só para a casca nova —
      no lugar dos tokens "próximos" do v2. */
-  --shell-ink: #1b1f23;                 /* texto principal (título do painel, aba ativa) */
+  --shell-ink: #1a1d23;                 /* texto principal (título do painel, aba ativa) */
   --shell-ink-2: #2b3238;               /* ícones do trilho, submenus */
   --shell-ink-3: #3d454c;               /* ícones do topo, abas inativas, × */
-  --shell-muted: #4a525a;               /* empresa, descrição, contadores, etiquetas */
+  --shell-muted: #5b6470;               /* empresa, descrição, contadores, etiquetas */
   --shell-muted-2: #5e666e;             /* grupos da busca */
-  --shell-placeholder: #636b73;         /* "Pesquisar" e a lupa */
-  --shell-accent: #284d87;              /* ícone da aba ativa, ponto, links, foco */
-  --shell-active-ink: #1f3d6e;          /* ícone e submenu ativos */
-  --shell-line: #e6e8ea;                /* bordas do trilho, painel e topo */
+  --shell-placeholder: #5f6772;         /* "Pesquisar" e a lupa */
+  --shell-accent: #c44700;              /* ícone da aba ativa, ponto, links, foco */
+  --shell-active-ink: #9e3900;          /* ícone e submenu ativos */
+  --shell-line: #e3e6e8;                /* bordas do trilho, painel e topo */
   --shell-group-line: #e8eaed;          /* divisórias dos grupos do trilho */
   --shell-soft-line: #eef0f2;           /* rodapé do painel; campo/rodapé da busca */
   --shell-rail-hover: #e9ecef;          /* ícone do trilho no hover */
   --shell-nav-hover: #f2f4f6;           /* submenu, botão do topo e resultado no hover */
-  --shell-page-bg: #f3f4f4;             /* fundo suave de avisos da casca */
-  --shell-field-bg: #f0f2f3;            /* campo de busca fechado */
+  --shell-page-bg: #f2f4f4;             /* fundo suave de avisos da casca */
+  --shell-field-bg: #f1f3f4;            /* campo de busca fechado */
   --shell-company-border: #e1e4e8;      /* quadrado da empresa */
-  --shell-avatar-bg: #f9d3e0;           /* avatar do usuário */
-  --shell-search-active: #e4ecf8;       /* resultado em foco na busca */
-  --shell-search-active-detail: #3d5a88; /* "· módulo" do resultado em foco */
+  --shell-avatar-bg: #ffe8d6;           /* avatar do usuário */
+  --shell-search-active: #ffe8d6;       /* resultado em foco na busca */
+  --shell-search-active-detail: #9e3900; /* "· módulo" do resultado em foco */
   --shell-search-footer-bg: #fbfbfc;    /* rodapé "↑ ↓ navegar · Enter abrir · Esc fechar" */
   --shell-home-word: #dcdfe3;           /* "Talent" da Home */
   --shell-nav-panel-width: 560px;
   --shell-nav-panel-narrow: 400px;
-  --shell-nav-panel-radius: 12px;
+  --shell-nav-panel-radius: 16px;
   --shell-nav-item-radius: 8px;         /* módulos, Maju e selos "Em breve" */
   --shell-nav-panel-gap: 6px;
   --shell-nav-motion-duration: 180ms;
@@ -208,20 +208,20 @@
   --shell-popover-border: #e6e8ea;      /* popover "Exibição" */
   --shell-popover-shadow: 0 12px 32px rgba(10, 20, 40, 0.14);
   --shell-seg-shadow: 0 1px 2px rgba(20, 30, 50, 0.14); /* opção ativa do segmentado */
-  --shell-control-border: #dde1e5;      /* botões contornados e pílulas */
-  --shell-row-hover: #f7f9fc;           /* linha no hover */
-  --shell-row-selected: #f5f8fd;        /* linha marcada (seleção, desligada na Fase 3) */
+  --shell-control-border: #dcdfe2;      /* botões contornados e pílulas */
+  --shell-row-hover: #fff8f2;           /* linha no hover */
+  --shell-row-selected: #fff3ea;        /* linha marcada (seleção, desligada na Fase 3) */
   --shell-group-bg: #f7f8f9;            /* cabeçalho de grupo */
   --shell-group-count-bg: #e9ecee;      /* contador do grupo */
   --shell-label: #3d454c;               /* rótulos do popover */
-  --shell-empty-icon-bg: #eef1f5;       /* quadrado do ícone do estado vazio */
-  --shell-bulk-bg: #f1f5fb;             /* barra de seleção */
-  --shell-bulk-line: #dce6f4;
-  --shell-bulk-border: #c5d5ec;
+  --shell-empty-icon-bg: #ffe8d6;       /* quadrado do ícone do estado vazio */
+  --shell-bulk-bg: #fff3ea;             /* barra de seleção */
+  --shell-bulk-line: #ffd9bd;
+  --shell-bulk-border: #ffb98a;
   /* Selos de situação (seção 2 da especificação; "Afastado" = rosa da marca,
      nunca laranja/âmbar — CLAUDE.md). */
-  --shell-pill-active-ink: #284d87;
-  --shell-pill-active-border: #c5d5ec;
+  --shell-pill-active-ink: #9e3900;
+  --shell-pill-active-border: #ffb98a;
   --shell-pill-muted-ink: #3d454c;
   --shell-pill-muted-border: #d9dde1;
   --shell-pill-muted-dot: #6b737a;
@@ -229,28 +229,28 @@
   --shell-pill-leave-border: #f3c6d9;
   --shell-pill-leave-dot: #c2477e;
   /* Ficha em modal (Fase 4 — Ficha.dc.html). */
-  --shell-record-shadow: 0 24px 60px rgba(10, 20, 40, 0.28);
-  --shell-avatar-soft: #e9eff8;         /* avatar/iniciais da ficha */
+  --shell-record-shadow: 0 24px 70px rgba(26, 29, 35, 0.28);
+  --shell-avatar-soft: #ffe8d6;         /* avatar/iniciais da ficha */
   --shell-notice-bg: #1b1f23;           /* aviso de sucesso da casca */
   --shell-notice-shadow: 0 8px 24px rgba(10, 20, 40, 0.24);
   /* Novidades e Agenda (Fase 5A — Novidades.dc.html, Agenda.dc.html). */
   --shell-card-hover-shadow: 0 4px 14px rgba(20, 30, 50, 0.08); /* cartão clicável no hover */
-  --shell-banner-azul: #284d87;         /* destaque (tema do cadastro) */
+  --shell-banner-azul: #cf4900;         /* destaque (tema do cadastro) */
   --shell-banner-rosa: #9b2c5e;
   --shell-banner-grafite: #3d454c;
   --shell-banner-ring: rgba(255, 255, 255, 0.18);
   --shell-banner-badge: rgba(255, 255, 255, 0.12);
-  --shell-art-soft: #e4ecf8;            /* quadro do artigo sem imagem */
-  --shell-ev-interview-bg: #284d87;     /* Agenda: etiquetas e legenda por tipo */
+  --shell-art-soft: #ffe8d6;            /* quadro do artigo sem imagem */
+  --shell-ev-interview-bg: #c44700;     /* Agenda: etiquetas e legenda por tipo */
   --shell-ev-interview-ink: #ffffff;
   --shell-ev-holiday-bg: #e9ecee;
   --shell-ev-holiday-dot: #d9dde1;
   --shell-ev-deadline-bg: #f2c4d3;
   --shell-ev-admission-bg: #bde3cb;
-  --shell-ev-company-bg: #d3e1f3;
+  --shell-ev-company-bg: #ffe8d6;
   --shell-ev-ink: #1b1f23;
   /* Menu superior (variante "top" — prototipo-menu-superior/Main.dc.html). */
-  --shell-dropdown-shadow: 0 18px 36px rgba(10, 20, 40, 0.16);
+  --shell-dropdown-shadow: 0 14px 44px rgba(26, 29, 35, 0.14);
   /* v2 (2026-10-10): a ação principal voltou a ser AZUL (--accent). O
      --nav-ink ficou só para SELEÇÃO — opção ativa do segmentado, aba ativa,
      KPI/chip selecionado — em #0a0a0a (text/primary). */
@@ -268,7 +268,7 @@
   --control-bg: #e9ecee;        /* botão secundário, tiles, chips */
   --control-bg-hover: #e1e4e7;
   --bg-subtle: #f5f7f7;         /* blocos internos de destaque dentro de cards */
-  --focus-halo: #dcebfa;        /* halo de 3px em volta do campo em foco */
+  --focus-halo: #ffe8d6;        /* halo de 3px em volta do campo em foco */
   --heading-divider: #dfe3e6;   /* linha sob o título da página */
   --row-divider: #f0f1f3;       /* linhas de tabela e divisórias internas */
   --table-head-bg: #fafafb;
@@ -277,23 +277,23 @@
   --shortcut-desc: #52525b;
   /* Início estilo portal (v2 rev. 2, 4.1). */
   --tile-icon-bg: #f1f3f5;      /* quadrado do ícone do acesso rápido */
-  --highlight-azul: linear-gradient(135deg, #1e3a5f 0%, #2b5a92 55%, #6d8fc0 100%);
+  --highlight-azul: linear-gradient(135deg, #9e3900 0%, #cf4900 55%, #e85a00 100%);
   --highlight-rosa: linear-gradient(135deg, #0a0a0a 0%, #3b2433 60%, #b4667f 100%);
   --highlight-grafite: linear-gradient(135deg, #141416 0%, #27272a 55%, #52525b 100%);
-  --insight-ink: #831843;       /* lâmpada do insight, sobre o rosa da marca */
+  --insight-ink: #9e3900;       /* lâmpada do insight, sobre o rosa da marca */
   --band-bg: #141416;           /* faixa "Conteúdos para o RH" */
   --band-muted: #a1a1aa;        /* 7,3:1 sobre a faixa */
   --band-body: #d4d4d8;
-  --article-art-1: linear-gradient(135deg, #2b5a92, #6d8fc0);
+  --article-art-1: linear-gradient(135deg, #cf4900, #ffb98a);
   --article-art-2: linear-gradient(135deg, #3f3f46, #71717a);
   --article-art-3: linear-gradient(135deg, #b4667f, #f0a8c3);
-  --article-art-4: linear-gradient(135deg, #1e3a5f, #2b5a92);
+  --article-art-4: linear-gradient(135deg, #9e3900, #cf4900);
   /* Topo do card de parceiro (cor pela posição; o cadastro não tem cor). */
-  --partner-art-1: linear-gradient(135deg, #fcd3e4, #f7a9c6);
-  --partner-art-2: linear-gradient(135deg, #d2e5fc, #9ec4f1);
-  --partner-art-3: linear-gradient(135deg, #e9ecee, #cfd5da);
-  --partner-art-4: linear-gradient(135deg, #dcfce7, #a7e3bd);
-  --partner-art-5: linear-gradient(135deg, #d2e5fc, #fcd3e4);
+  --partner-art-1: linear-gradient(135deg, #ffe8d6, #ffb98a);
+  --partner-art-2: linear-gradient(135deg, #fff3ea, #ffd9bd);
+  --partner-art-3: linear-gradient(135deg, #f2f4f4, #dcdfe2);
+  --partner-art-4: linear-gradient(135deg, #fff3ea, #ffb98a);
+  --partner-art-5: linear-gradient(135deg, #ffe8d6, #fff3ea);
   --dot-idle: #d4d4d8;          /* pontinhos dos carrosséis */
   /* Agenda (4.2): cores por tipo de evento e o dia de hoje. */
   --agenda-interview-bg: var(--accent);
@@ -304,12 +304,12 @@
   --agenda-deadline-text: #831843;
   --agenda-admission-bg: #dcfce7;
   --agenda-admission-text: #15803d;
-  --agenda-company-bg: #eaf1fa;   /* datas da empresa (0067): azul claro do v2 */
-  --agenda-company-text: #1e3f66;
-  --agenda-today-bg: #fdf2f6;
+  --agenda-company-bg: #ffe8d6;   /* datas da empresa (0067): azul claro do v2 */
+  --agenda-company-text: #9e3900;
+  --agenda-today-bg: #fff3ea;
   --text-body: #27272a;         /* parágrafos longos */
-  --brand-pink: #fcd3e4;
-  --brand-blue: #d2e5fc;
+  --brand-pink: #ffe8d6;
+  --brand-blue: #ffe8d6;
   --radius-control: 10px;       /* TODO botão e campo — nada de pílula */
   --control-height: 42px;
   --control-height-sm: 34px;    /* tabelas e cards densos */
@@ -429,7 +429,7 @@
      (2026-09-30): mantém paleta/tipografia/botões Fluent, mas traz de volta
      o raio e a sombra suaves do passe "Apple HIG" só pra essas superfícies.
      --radius-md/--radius-sm acima (botões, campos, badges) NÃO mudam. */
-  --radius-lg: 14px;                               /* v2: card, modal */
+  --radius-lg: 16px;                               /* v2: card, modal */
   --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);   /* v2: card plano, sombra quase imperceptível */
   --shadow-hover: 0 1px 2px rgba(15, 23, 42, 0.06), 0 8px 24px rgba(15, 23, 42, 0.08); /* v2 rev. 2: card clicável no hover */
   --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.08);    /* menus, painéis, login */
@@ -2689,12 +2689,12 @@ select.fin-input {
 .shell-home {
   line-height: normal;
 }
-/* Fonte Geist (next/font, sem CDN) em todo o sistema com a chave ligada —
+/* Fonte Inter (next/font, sem CDN) em todo o sistema —
    wrapper sem caixa (display: contents) no layout do dashboard, para valer
    também na Maju e nos diálogos. */
 .shell-font {
   display: contents;
-  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
   font-family: var(--font-sans);
 }
 
@@ -5587,7 +5587,7 @@ body:has(.rx-savebar) { --maju-offset: 72px; }
 .shell-btn--outline { border: 1px solid var(--shell-control-border); background: var(--white); color: var(--shell-ink); }
 .shell-btn--outline:not(:disabled):hover { background: var(--shell-nav-hover); }
 .shell-btn--sm { height: 36px; }
-.shell-btn--primary { gap: 10px; height: 42px; padding: 0 20px; background: var(--shell-accent); color: var(--white); font-size: 14px; }
+.shell-btn--primary { gap: 10px; height: 42px; padding: 0 20px; background: var(--accent); color: var(--white); font-size: 14px; }
 
 /* Barra de filtros: busca + Exibir + (espaço) + Exibição. */
 .shell-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 16px; }
