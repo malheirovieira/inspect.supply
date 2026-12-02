@@ -1,0 +1,63 @@
+<!-- senha.php -->
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inserir senha</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <style>
+    body {
+      background: linear-gradient(135deg, #0C1949, #2E3A63);
+      min-height: 100vh;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .form-container {
+      background: #ffffff;
+      color: #000;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 0 15px rgba(0, 0, 0, 0.2);
+      width: 100%;
+      max-width: 450px;
+    }
+    .form-container h2 {
+      margin-bottom: 20px;
+      color: #0C1949;
+    }
+    .btn-primary {
+      background-color: #0D6EFD;
+      border: none;
+    }
+    .btn-primary:hover {
+      background-color: #0b5ed7;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="form-container">
+    <h2 class="text-center"><i class="bi bi-shield-lock"></i> Inserir Senha</h2>
+
+    <?php if (isset($_GET['erro'])): ?>
+      <div class="alert alert-danger text-center">Senha incorreta!</div>
+    <?php endif; ?>
+
+    <form action="salvar_senha.php" method="POST">
+      <div class="mb-3">
+        <label for="senha" class="form-label">Digite a senha</label>
+        <input type="password" class="form-control" id="senha" name="senha" required>
+      </div>
+      <div class="d-grid">
+        <button type="submit" class="btn btn-primary">Entrar</button>
+      </div>
+    </form>
+  </div>
+
+</body>
+</html>

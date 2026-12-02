@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Requisição de Compra</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: rgb(255, 255, 255);
+      margin: 0;
+      padding: 20px;
+    }
+
+    .logo {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo img {
+      height: 60px;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 20px;
+      margin-bottom: 10px;
+    }
+
+    .requisicao-numero {
+      text-align: right;
+      font-size: 18px;
+      font-weight: bold;
+      border: 1px solid black;
+      padding: 5px 10px;
+      display: inline-block;
+      margin-top: 5px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+
+    th, td {
+      border: 1px solid black;
+      padding: 8px;
+      text-align: left;
+      font-size: 13px;
+    }
+
+    th {
+      background-color: #dff9fa;
+    }
+
+    .descricao-uso {
+      background-color: #dff9fa;
+      font-weight: bold;
+      text-align: center;
+    }
+
+    .observacao {
+      margin-top: 20px;
+      font-size: 13px;
+    }
+
+    .texto-vermelho {
+		margin-top: 20px;
+      color: red;
+      font-weight: bold;
+      text-align: center;
+      font-size: 12px;
+    }
+
+    .no-border {
+      border: none;
+    }
+
+    @media print {
+      body {
+        background: white;
+        margin: 0;
+      }
+
+      .logo img {
+        height: 50px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="logo">
+    <img src="/img/logo_engebag.png" alt="Logo Empresa">
+    <div>
+      <div class="requisicao-numero">REQUISIÇÃO DE COMPRA Nº => XXXX</div>
+    </div>
+  </div>
+
+  <table>
+    <tr>
+      <th>DATA:</th>
+      <td>XXXXXXX</td>
+      <th>SOLICITANTE:</th>
+      <td>XXXXXXX</td>
+    </tr>
+    <tr>
+      <th>DEPTO.:</th>
+      <td>XXXXXXX</td>
+      <th>EMPRESA:</th>
+      <td>XXXXXXX</td>
+    </tr>
+  </table>
+
+  <div class="texto-vermelho">
+    TODOS OS CÓDIGOS DEVEM SER COLOCADOS UM APÓSTROFE ANTES. EX: '12.001.0004
+  </div>
+
+  <table>
+    <tr>
+      <th>CÓD. ITEM</th>
+      <th>DESCRIÇÃO ITEM</th>
+      <th>QTDE</th>
+      <th>UNID. MEDIDA</th>
+      <th>MARCA / MODELO / OBSERVAÇÃO</th>
+      <th>LOCAL DE USO</th>
+      <th>EQUIPAMENTO Nº</th>
+      <th>DATA DA NECESSIDADE</th>
+      <th>STATUS</th>
+      <th>COMPRADOR</th>
+    </tr>
+    <tr>
+      <td>XXXXX</td>
+      <td>XXXXX</td>
+      <td>XXXXX</td>
+      <td>XXXXX</td>
+      <td>XXXXX</td>
+      <td>XXXXX</td>
+      <td>XXXXX</td>
+      <td>XXXXX</td>
+      <td>XXXXX</td>
+      <td>XXXXX</td>
+    </tr>
+    <!-- Linhas adicionais vazias -->
+    <tr>      
+      <td>XXXXX</td>
+      <td>XXXXX</td>
+      <td>XXXXX</td>
+      <td>XXXXX</td>
+      <td>XXXXX</td>
+      <td>XXXXX</td>
+      <td>XXXXX</td>
+      <td>XXXXX</td>
+      <td>XXXXX</td>
+      <td>XXXXX</td>
+</tr>
+  </table>
+
+  <table>
+    <tr>
+	   <td class="descricao-uso">Cód. Item</td>
+      <td colspan="2" class="descricao-uso">DESCRIÇÃO DO USO</td>
+    </tr>
+    <tr>
+	<td></td>
+      <td colspan="2">.</td>
+    </tr>
+  </table>
+
+  <table>
+    <tr>
+      <th>ITEM</th>
+      <th>FORNECEDOR ATUAL</th>
+      <th>CONTATO</th>
+      <th>TELEFONE</th>
+      <th>EMAIL</th>
+      <th>ÚLTIMA COMPRA</th>
+      <th>FORNECEDOR</th>
+      <th>PREÇO</th>
+    </tr>
+    <tr>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+  </table>
+
+  <div class="observacao">
+    <strong>Observação:</strong>
+  </div>
+
+</body>
+</html>

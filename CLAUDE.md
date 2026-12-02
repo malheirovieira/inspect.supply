@@ -1,79 +1,165 @@
 # Inspect Supply — instruções para o Claude
 
-**Leia primeiro `docs/ESPECIFICACAO.md`** (produto, módulos, fases e o estado
-atual) e, ao assumir o trabalho, `docs/PASSAGEM-2026-10-30.md`.
+## Produto
 
-O Supply é o sistema de compras / supply chain da Inspect, construído sobre a
-casca do **Inspect Talent** (repositório `malheirovieira/inspect.human`):
-mesmo layout, mesmos padrões de tela e a mesma forma de trabalhar. Começa
-interno (uma empresa) e vira produto depois — por isso já é multiempresa.
+O **SUPPLY** é o sistema de compras da **EngeBag**: um app desktop em C# (WPF, pasta
+`dotnet/`) que fala com uma API ASP.NET Core e substitui a versão web (Next.js).
+Atende Compras, Estoque, Logística, Recebimento, Cadastros e Relatórios; **não tem
+produção nem entrada de notas fiscais**. A interface segue o pacote `docs/design/`
+(vale nesta ordem: `LEIA-ME.md` > `prototipo/*.dc.html` > `ESPECIFICACAO-UI.md`).
+As Requisições (reconstrução do sistema PHP) já funcionam e ficam ligadas aos menus
+Solicitação de compra, Aprovação de compras, Pedido de compra e Conferência física.
 
-## Regras que valem sempre
+## Documentos de referência
+
+| O quê | Onde |
+| --- | --- |
+| Análise do sistema PHP e plano das Requisições | `docs/docs/requisicoes-plano.md` |
+| Código PHP legado (senhas trocadas por `***`) | `docs/legado/requisicao/` |
+| Design do app desktop (vale este) | `docs/design/` (`LEIA-ME.md`, `prototipo/*.dc.html`, `ESPECIFICACAO-UI.md`, tokens e ícones) |
+| Design antigo da versão web | `docs/supply-design/` (`README.md`, `telas/*.dc.html`, `canvas.json`) |
+| Design system herdado do Talent | `components/ui/redesign/` e `app/globals.css` |
+
+## Regras fixas
 
 - **Responder sempre em português (pt-BR).**
-- Nome do sistema: **Supply** (na tela) / **Inspect Supply** (formal). Título
-  da aba do navegador: "Página - Supply".
-- **Git:**
-  - `main` = produção; trabalhar em branch `feat/…`, `fix/…` por tema;
-  - commitar só quando a usuária pedir, commits separados por tema
-    (`Feat:` / `Style:` / `Fix:` / `Docs:`, em português);
-  - merge/push para a `main` **só com confirmação explícita**;
-  - nunca usar `--force`.
-- **Banco (Supabase do Supply, projeto `dsjiuojsjaqwefmtbsyw`):**
-  - SQL manual em `supabase/migrations/NNNN_*.sql`; **não** usar `prisma migrate`;
-  - mostrar o SQL e esperar a aprovação antes de aplicar;
-  - tabela nova leva RLS ligado + `revoke` de anon/authenticated na própria migration;
-  - depois, atualizar `prisma/schema.prisma` e rodar `npx prisma generate`.
-- **Multiempresa:** `companyId`, `userId` e `role` vêm só de
-  `requireSession()` / `requireRole()` (`lib/session.ts`). Toda query filtra
-  por `session.companyId`. Nunca aceitar esses valores do cliente.
-- **Segredos:** nunca ler, exibir nem commitar o `.env.local`. A usuária
-  preenche a chave secreta e a senha do banco; nunca pedir que mande no chat.
-- **Cor:** só variáveis CSS / tokens do Tailwind (`app/globals.css`), nunca
-  hex no código. O visual é o da casca nova do Talent (menu superior).
-- **Validar toda entrega:**
-  - `npx tsc --noEmit -p .` limpo;
-  - `npm test` passando;
-  - `npm run build` passando;
-  - no navegador: `npx tailwindcss -i app/globals.css -o .next/static/css/fixture.css`
-    e `npm run check:browser` (Chrome local, sem banco); com banco, testar a
-    tela de verdade em `npm run dev` (porta 3100).
-- **Em pedido com "[DECISÃO]" ou "pare e pergunte":** investigar, mostrar o
-  que encontrou e perguntar, com uma recomendação.
+- **Segredos:** nunca colocar senha, chave ou token no código, nos testes ou nos
+  docs; tudo vem de variável de ambiente (`.env.local`; modelo em `.env.example`).
+  Nunca ler, exibir nem commitar o `.env.local`, e nunca pedir segredo no chat.
+- **Toda ação valida no servidor** (Server Action ou Route Handler), nesta ordem:
+  1. quem é o usuário: `requireSession()` / `requireRole()` de `lib/session.ts`;
+  2. se ele tem permissão para aquela ação naquele registro (papel, dono, setor);
+  3. se o status atual do registro permite a ação: a regra de transição mora numa
+     função pura testada, e o `UPDATE` repete o status esperado no `WHERE`.
+  Nada disso confia em valor vindo do cliente.
+- **Multiempresa:** `companyId`, `userId` e `role` vêm só da sessão. Toda query
+  filtra por `session.companyId`. Mudança de status grava o histórico (quem,
+  quando, o quê) na mesma transação.
+- **Código em `docs/legado/` é só referência:** não executar, não copiar, não
+  importar. Ele serve para entender as regras; o comportamento novo é o da
+  especificação.
+- **Git:** `main` = produção; trabalhar em branch `feat/…` ou `fix/…`. Commitar só
+  quando a usuária pedir, separado por tema (`Feat:` / `Fix:` / `Style:` / `Docs:`,
+  em português). Push e merge na `main` só com confirmação explícita. Nunca `--force`.
+- **Banco:** SQL manual em `supabase/migrations/NNNN_*.sql` (nunca `prisma migrate`).
+  Mostrar o SQL e esperar aprovação antes de aplicar. Tabela nova leva RLS ligado
+  e `revoke` de anon/authenticated na própria migration; depois, atualizar
+  `prisma/schema.prisma` e rodar `npx prisma generate`.
+- **Em pedido com "[DECISÃO]" ou "pare e pergunte":** investigar, mostrar o que
+  encontrou e perguntar, com uma recomendação.
 
-## Casca (vinda do Talent)
+## Stack
 
-- Moldura em `components/layout/AppShell.tsx`: barra do topo (nome da
-  empresa · busca) e barra de módulos (`TopNav`) com a foto na ponta
-  esquerda e janelas abertas · Ajuda · sino na direita; no celular, gaveta.
-- **Menu:** `lib/config/supplyModules.ts` (módulos, papéis, links) +
-  `lib/config/soonFeatures.ts` (telas planejadas, selo "Em breve", janela
-  "Em desenvolvimento" em `/em-breve/<slug>`). Montagem em
-  `lib/navigation/railNavigation.ts`. **Tela nova = sai de `SOON_FEATURES` e
-  entra nos `links` do módulo.**
-- **Abas como janelas** (`TabWindows`, `WorkTabsProvider`, regras em
-  `lib/navigation/tabWindows.ts`): cada tela é um iframe (`?__supply_tab=1`)
-  que nunca recarrega ao mover/redimensionar; Alt+Q alterna; meia tela
-  arrastando à borda; ponte `EmbeddedTabBridge` ↔ moldura pelo canal
-  `supply:workspace:v1`. Supply News abre no login e só volta no próximo.
-- **Padrões de tela** (copiados do Talent, em `components/ui/redesign/`):
-  lista com `ListPage`/`FilterBar`/`ListFilterDialog` (Pesquisar · Ordenar ·
-  Exibir · funil; abre sem dados até aplicar; filtros salvos por usuário em
-  `saved_list_filters`, chaves permitidas em `lib/list/savedFilters.ts`);
-  cadastro em janela `CadastroJanela`/`RecordDialog` (redimensiona, maximiza,
-  confirma ao fechar com alteração); registro existente abre bloqueado
-  (`EditLock`); selos `StatusBadge`; avisos `Alert`; `showShellNotice()`.
-- Alteração não salva: `<form>` da página é vigiado; estado fora de form
-  usa `useUnsavedChanges(dirty)`.
-- Sair da conta: no Meu perfil (foto) e, no app desktop, no X da janela
-  (evento `supply:desktop-sign-out`, que a `TopBar` escuta). O app desktop do
-  Supply ainda não existe: será uma cópia do wrapper Electron do Talent
-  (`C:\Users\Info\Documents\talent-desktop`) apontando para o endereço do
-  Supply e disparando este evento.
+- Next.js 14 (App Router) · React 18 · TypeScript estrito.
+- Supabase: Auth (login, senha, recuperação por link) e Postgres (região São Paulo,
+  projeto `dsjiuojsjaqwefmtbsyw`). Storage disponível para arquivos.
+- Prisma 7 (`prisma/schema.prisma`, adaptador `pg`) como ORM; o acesso é só pelo
+  servidor (RLS ligado e sem políticas).
+- Tailwind + variáveis CSS · Radix (menu) · lucide-react · zod (validação).
+- Vitest (testes) · Chrome headless (verificação visual) · deploy na Vercel.
+- Já instalado e ainda sem uso no Supply: `resend` (e-mail). `pdf-lib` gera o PDF da requisição.
 
-## Papéis
+## Comandos
 
-`ADMIN` (Administrador: tudo + Parametrização), `BUYER` (Comprador:
-cadastros, compras, recebimento, indicadores), `REQUESTER` (Requisitante:
-requisições e aprovações). Quem aprova vem das **alçadas** (Fase 2), não de
-um papel.
+| Para | Comando |
+| --- | --- |
+| Rodar (porta 3100) | `npm run dev` |
+| Tipos | `npx tsc --noEmit -p .` |
+| Testes | `npm test` (Vitest, projeto `unit`) |
+| Build | `npm run build` |
+| Janelas e abas no navegador, sem banco | `npx tailwindcss -i app/globals.css -o .next/static/css/fixture.css` e `npm run check:browser` |
+| Telas contra o design, sem banco | `npm run check:design` (fotos a 1440px, medidas da moldura, cliques) |
+| Cliente Prisma | `npx prisma generate` |
+| Migration | SQL em `supabase/migrations/`, aplicado no SQL Editor do Supabase após aprovação |
+| Primeira empresa e admin | `npm run first-admin -- --empresa "…" --nome "…" --email …` |
+
+Toda entrega: `tsc` limpo, `npm test` e `npm run build` passando e, ao mexer em
+tela, `check:browser` e `check:design`. Com banco, testar a tela de verdade em `npm run dev`.
+
+## Estrutura
+
+- `app/(dashboard)/<rota>/page.tsx`: telas logadas (Server Components que chamam
+  `requireSession`/`requireRole`); `actions.ts` ao lado com as Server Actions.
+- `app/login`, `app/recuperar-senha`, `app/trocar-senha`, `app/auth/*`: entrada.
+- `components/<módulo>/`: componentes de tela; `components/ui/redesign/`: padrões.
+- `lib/`: regras puras e testáveis (`lib/<módulo>/*.ts`) e configuração (`lib/config`).
+- `services/`: consultas ao banco usadas pelas telas.
+- `lib/content/supplyContent.ts`: textos de exemplo e placeholders.
+- `tests/unit/*.test.ts` (Vitest) e `tests/browser/` (fixtures do Chrome).
+- `middleware.ts`: só renova a sessão do Supabase e repassa o caminho; não decide acesso.
+
+## Convenções de código
+
+- Regra de negócio em função pura em `lib/`, com teste em `tests/unit/`; a tela e a
+  action só chamam a regra.
+- Server Action valida a entrada com zod, aplica as três checagens das regras fixas
+  e devolve `{ ok }` ou `{ error }` com mensagem em português; nunca expõe erro técnico.
+- Comentários e textos de tela em português; nomes de código em inglês, seguindo o
+  arquivo vizinho.
+- Cor só por variável CSS ou token (`app/globals.css`), nunca hex em componente.
+  Ajustes de medida do design ficam em `app/supply-screens.css`.
+- Textos de exemplo ficam em `lib/content/supplyContent.ts`, nunca soltos na tela.
+- Acessibilidade: botões reais, `label` em todo campo e `aria-label` em botão só de ícone.
+
+## Padrões de tela (design)
+
+- **Moldura** (`components/layout/AppShell.tsx`): barra do topo de 62px (empresa ·
+  busca Ctrl K) e barra de módulos de 48px (logo S/foto · módulos com dropdown ·
+  janelas · Ajuda · sino). Telas abrem como **abas em janelas** (36px de abas + 40px de
+  barra com voltar · recarregar · trilha), cada uma em iframe (`?__supply_tab=1`).
+- **Menu:** `lib/config/supplyModules.ts` (módulos, papéis e links) e
+  `lib/config/soonFeatures.ts` (telas "Em breve"). Tela nova sai de `SOON_FEATURES`
+  e entra nos `links` do módulo. Módulos: Início · Agenda · Assistente IA | Gestão ·
+  Fornecedores · Compras · Estoque · Logística | Parametrização.
+- **Lista:** `ListPage` + `FilterBar gate` (Pesquisar · Ordenar · Exibir · funil · X ·
+  lupa). Abre sem dados até a lupa; filtros salvos por usuário (chaves em
+  `lib/list/savedFilters.ts`). Exemplo: `components/fornecedores/SuppliersList.tsx`.
+- **Cadastro em janela:** `CadastroJanela`/`RecordDialog` (arrasta, redimensiona,
+  maximiza e confirma ao fechar com alteração). As etapas seguem
+  `components/fornecedores/SupplierWizard.tsx` (etapas à esquerda, contador de
+  obrigatórios no rodapé).
+- Selo de status `StatusBadge`, aviso `Alert`, mensagem curta `showShellNotice()`,
+  registro bloqueado `EditLock`, sino em `lib/notifications.ts`.
+- **Tokens:** laranja `#E85A00` só em decoração e texto grande; botão `#CF4900`;
+  link e texto pequeno `#C44700`. Fonte Inter; raio de 10px em botão e campo e de
+  16px em card e modal.
+
+## Papéis e permissões
+
+- Papel geral (`users.role`, menu em `lib/config/supplyModules.ts`): `ADMIN`
+  (tudo + Parametrização), `BUYER` (Comprador) e `REQUESTER` (Requisitante).
+- Permissões das Requisições (especificação, seção 3), em tabelas próprias:
+  - por **empresa do grupo** (`business_unit_members`): pedir, comprar, receber;
+  - por **setor** (`department_members`): criar, ver o setor, gestor, diretor.
+- Alçadas por empresa em `business_units` (centavos). A regra de quem aprova e de
+  cada transição de status é `lib/requisicoes/lifecycle.ts`; recebimento por item
+  em `lib/requisicoes/receipt.ts`.
+- Cadastros prontos (fase A): Parametrização › Empresas do grupo e Setores e
+  permissões; Estoque › Produtos e serviços (catálogo do grupo).
+- Fase B (Compras › Requisições, `app/(dashboard)/compras/requisicoes/`): rascunho
+  (empresa e setor), itens com foto (bucket privado `requisition-photos`, link
+  temporário), envio com número `SIGLA-NNNN/AA` (contador em `requisition_counters`)
+  e histórico em `requisition_events`. Quem cria e quem vê: `lib/requisicoes/access.ts`;
+  regras do item: `lib/requisicoes/items.ts`.
+- Fase C (Compras › Aprovações, `app/(dashboard)/compras/aprovacoes/`): fila do que
+  aguarda a etapa da pessoa (gestor ou diretor do setor, nunca o próprio pedido:
+  `awaitsMyApproval`); a ficha abre com Aprovar (o estimado vira o aprovado) e
+  Reprovar (motivo; volta como Devolvida). A mesma ficha aprova a partir de Requisições.
+- Fase D (Compras › Fila de compras, `app/(dashboard)/compras/fila/`): para quem tem
+  "comprar" na empresa. Registrar compra (data, previsão e valor de cada item; acima do
+  aprovado volta para aprovação e, aprovada, o total da compra vira o aprovado),
+  devolver, cancelar, alterar previsão e reabrir, todos com motivo. Botões por status e
+  validação da compra: `lib/requisicoes/purchase.ts`.
+- Fase E (Logística › Recebimento, `app/(dashboard)/logistica/recebimento/`): para quem
+  tem "receber" na empresa. Cada recebimento é um lançamento (`requisition_receipts`,
+  linhas em `requisition_receipt_lines`, migration 0005); desfazer grava um ESTORNO com
+  motivo e quantidades negativas, nunca apaga. Status por item e formulário:
+  `lib/requisicoes/receipt.ts`.
+- Fase F: aviso pessoal no sino a cada mudança de status, na mesma transação (quem
+  avisar: `lib/requisicoes/notify.ts`; gravação: `services/requisicoesNotify.ts`); PDF
+  em `/compras/requisicoes/<id>/pdf` (`lib/requisicoes/pdf.ts`, `pdf-lib`); previsões de
+  chegada das compradas na Agenda, com link para a requisição.
+- Usuários: Parametrização › Usuários e acesso convida (login no Supabase Auth com
+  senha temporária mostrada uma vez e troca obrigatória), muda o papel, desativa
+  (bloqueia o login no Auth e `users.active = false`) e gera nova senha. Regras e
+  travas (nunca ficar sem administrador) em `lib/users/userAccess.ts`.

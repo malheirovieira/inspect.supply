@@ -1,0 +1,4 @@
+Código legado do sistema de requisição (PHP), somente para referência.
+Senhas, usuários de banco e credenciais de e-mail foram substituídos por *** .
+Removidos: vendor/, PHPMailer/, composer.phar e uploads/ (fotos dos itens).
+Não execute este código. Use-o para entender as regras de negócio.

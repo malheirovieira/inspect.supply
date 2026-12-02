@@ -19,3 +19,6 @@ supabase/.temp/
 
 # Cache do TypeScript
 *.tsbuildinfo
+
+# Pacote do design: o conteúdo fica em docs/supply-design/
+docs/*.zip
