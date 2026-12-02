@@ -22,6 +22,7 @@ public partial class App : Application
         // Minimizar e Fechar da barra escura das janelas (AppWindow e as demais com SystemCommands).
         CommandManager.RegisterClassCommandBinding(typeof(Window), new CommandBinding(SystemCommands.CloseWindowCommand, (s, _) => SystemCommands.CloseWindow((Window)s)));
         CommandManager.RegisterClassCommandBinding(typeof(Window), new CommandBinding(SystemCommands.MinimizeWindowCommand, (s, _) => SystemCommands.MinimizeWindow((Window)s)));
+        CantosJanela.Registrar();
         DispatcherUnhandledException += OnUnhandled;
         ApiClient.Initialize(ReadApiUrl());
         ApiClient.Current.SessionExpired += () => Dispatcher.InvokeAsync(ShowLogin);

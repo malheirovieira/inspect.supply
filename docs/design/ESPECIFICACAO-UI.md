@@ -88,6 +88,8 @@ As barras foram compactadas. O menu suspenso dos módulos deu lugar a uma **faix
 
 Decisão de 01/12/2026: a barra de cima é escura para separar o cabeçalho da área de trabalho. Os tons são neutros, sem azul. Os textos ficam em `Cor.TextoBarra` (#E8E8EA) e os ícones e botões da janela em `Cor.TextoBarraApoio` (#B1B1B6), que fica branco no hover. O hover dos botões de texto usa `Cor.HoverBarra`. A pesquisa fica mais escura que a barra, como o campo de endereço: fundo `Cor.PesquisaBarra` (#1E1E20) com borda `Cor.BordaPesquisaBarra`, e as divisórias também usam essa cor. A marca segue em laranja. Os menus que abrem da barra (empresa e notificações) continuam brancos. Os estilos são os `*Escura`/`*Escuro` do Controls.xaml. **Todas as janelas próprias do Windows** usam a mesma barra escura (SUPPLY | ícone e título | Minimizar e Fechar): Meu perfil, Filtros, Dados da empresa, Nova empresa e Grupo empresarial, e também as janelas antigas pelo estilo `AppWindow` (ficha da requisição, nova requisição, item, compra, recebimento, motivo e troca de senha). Diálogo fora da barra de tarefas não mostra o Minimizar.
 
+Decisão de 02/12/2026: **todas as janelas têm cantos levemente arredondados**, o canto padrão do Windows 11 (cerca de 8 px), pedido ao sistema por `Services/CantosJanela.cs` quando cada janela carrega. Maximizada, a janela volta ao canto reto. No Windows 10 os cantos ficam retos.
+
 - **À esquerda:**
   - "SUPPLY" (`Texto.Marca`), seguido de uma divisória;
   - o **botão da empresa** (decisões de 01/12/2026): ícone `Icone.Empresa`, o **código** e a **razão social** da empresa selecionada (ou o nome fantasia, se faltar a razão social), seguidos de ▾ (vira ˄ com o menu aberto). Clicar abre o **menu da empresa**:
@@ -406,7 +408,7 @@ Conteúdo com padding 24 28 28 e espaço 20.
 ## 8. Implementação em WPF (MVVM com CommunityToolkit.Mvvm)
 
 - **Barra de rolagem simples (decisão de 01/12/2026), igual em todo o app:** área de 10 px, trilho `Cor.Fundo` arredondado e polegar de 6 px `Cor.Inativo` (hover `Cor.TextoTerciario`, arrastando `Cor.TextoSecundario`), sem setas.
-- **Temas:** `Themes/Tokens.xaml`, `Themes/Icons.xaml` e `Themes/Controls.xaml`, que traz os botões primário, secundário, de perigo e de ícone, TextBox, PasswordBox, ComboBox, ScrollBar fina, ToolTip e o selo pílula.
+- **Temas:** `Themes/Tokens.xaml`, `Themes/Icons.xaml` e `Themes/Controls.xaml`, que traz os botões primário, secundário, de perigo e de ícone, TextBox, PasswordBox, ComboBox, ScrollBar fina (polegar uniforme de 4 px, sem trilho, raio `Raio.PolegarRolagem`), ToolTip e o selo pílula.
 - **Code-behind:** só o que for puramente visual, como minimizar a janela, rolar a linha de abas e o foco. Todo o resto fica nos ViewModels, com `[ObservableProperty]` e `[RelayCommand]`.
 - **ViewModels e serviços:**
   - `ShellViewModel`: módulos, menu aberto, janelas, pesquisa, perfil e aviso;
