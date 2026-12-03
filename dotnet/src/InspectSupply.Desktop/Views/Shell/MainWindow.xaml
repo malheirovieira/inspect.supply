@@ -723,7 +723,8 @@
 
             <!-- ===================== Pesquisa global (Ctrl+K) ===================== -->
             <!-- Camada escura sobre a janela inteira, inclusive as barras; o cartão cai em cima da barra de pesquisa. -->
-            <Grid x:Name="CamadaPesquisa" Grid.RowSpan="6" DataContext="{Binding Pesquisa}"
+            <!-- ZIndex 2: acima da faixa fixa (ZIndex 1), que também fica cinza com a camada escura. -->
+            <Grid x:Name="CamadaPesquisa" Grid.RowSpan="6" Panel.ZIndex="2" DataContext="{Binding Pesquisa}"
                   Visibility="{Binding Aberta, Converter={StaticResource Visible}}" IsVisibleChanged="OnPesquisaVisivel">
                 <Rectangle Fill="{StaticResource Pincel.Overlay}">
                     <Rectangle.InputBindings>
@@ -812,7 +813,8 @@
             </Grid>
 
             <!-- ===================== Confirmação (fechar aba com alterações; fechar o SUPPLY ou sair da conta) ===================== -->
-            <Grid Grid.RowSpan="6" DataContext="{Binding Confirmacao}" Visibility="{Binding Converter={StaticResource Visible}}">
+            <!-- ZIndex 2: acima da faixa fixa (ZIndex 1), que também fica cinza com a camada escura. -->
+            <Grid Grid.RowSpan="6" Panel.ZIndex="2" DataContext="{Binding Confirmacao}" Visibility="{Binding Converter={StaticResource Visible}}">
                 <Rectangle Fill="{StaticResource Pincel.Overlay}">
                     <Rectangle.InputBindings>
                         <MouseBinding MouseAction="LeftClick" Command="{Binding CancelarCommand}" />
