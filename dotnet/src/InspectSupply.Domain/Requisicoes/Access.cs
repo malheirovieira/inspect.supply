@@ -21,7 +21,7 @@ public sealed record DepartmentOption(Guid Id, string Name, bool Active, IReadOn
 public sealed record RequestOption(UnitOption Unit, IReadOnlyList<DepartmentOption> Departments);
 
 // Escopos de visão: as próprias sempre; o setor (ver o setor, gestor ou
-// diretor) e Compras/Recebimento da empresa, nunca o rascunho alheio.
+// diretor) e Compras/Recebimento da empresa, nunca o rascunho alheio. O administrador vê tudo.
 public sealed record Scopes(Guid UserId, bool Admin, IReadOnlyList<Guid> DepartmentIds, IReadOnlyList<Guid> PurchasingUnitIds);
 
 public static class Access
@@ -30,9 +30,10 @@ public static class Access
     public static readonly IReadOnlyList<string> PurchasingStatuses =
         [Status.AguardandoCompra, Status.Comprada, Status.RecebidaParcial, Status.Concluida, Status.Cancelada];
 
-    // Administrador vale tudo (decisão de 02/12/2026): pedir, comprar e receber em todas as
-    // empresas; criar, ver o setor, gestor e diretor em todos os setores. Continua sem aprovar
-    // o próprio pedido (AwaitsMyApproval) e sem ver o rascunho alheio (CanView).
+    // Administrador vale tudo (decisões de 02 e 03/12/2026): pedir, comprar e receber em todas
+    // as empresas; criar, ver o setor, gestor e diretor em todos os setores; aprova também o
+    // próprio pedido (AwaitsMyApproval) e vê, edita, envia e exclui as requisições dos outros,
+    // inclusive rascunhos (CanView, Lifecycle.CanEdit/CanDelete).
     public static Membership ForAdmin(IEnumerable<Guid> businessUnitIds, IEnumerable<Guid> departmentIds) => new(
         businessUnitIds.Distinct().Select(id => new UnitMembership(id, CanRequest: true, CanBuy: true, CanReceive: true)).ToList(),
         departmentIds.Distinct().Select(id => new DepartmentMembership(id, CanCreate: true, CanViewSector: true, IsManager: true, IsDirector: true)).ToList());
@@ -64,18 +65,17 @@ public static class Access
         member.Departments.Where(d => d.IsManager).Select(d => d.DepartmentId).ToList(),
         member.Departments.Where(d => d.IsDirector).Select(d => d.DepartmentId).ToList());
 
-    public static bool AwaitsMyApproval(string status, string? stage, Guid requesterId, Guid departmentId, Guid userId, Membership member)
+    public static bool AwaitsMyApproval(string status, string? stage, Guid requesterId, Guid departmentId, Guid userId, Membership member, bool admin = false)
     {
-        if (status != Status.EmAprovacao || stage is null || requesterId == userId) return false;
+        if (status != Status.EmAprovacao || stage is null || (requesterId == userId && !admin)) return false;
         var (gestor, diretor) = ApprovalDepartments(member);
         return (stage == Stage.Gestor ? gestor : diretor).Contains(departmentId);
     }
 
     public static bool CanView(Guid requesterId, string status, Guid departmentId, Guid businessUnitId, Scopes scopes)
     {
-        if (requesterId == scopes.UserId) return true;
+        if (requesterId == scopes.UserId || scopes.Admin) return true;
         if (status == Status.Rascunho) return false;
-        if (scopes.Admin) return true;
         if (scopes.DepartmentIds.Contains(departmentId)) return true;
         return scopes.PurchasingUnitIds.Contains(businessUnitId) && PurchasingStatuses.Contains(status);
     }

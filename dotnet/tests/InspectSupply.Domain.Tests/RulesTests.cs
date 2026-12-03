@@ -141,7 +141,7 @@ public class AccessTests
 
         var admin = Access.ViewScopes(Me, Roles.Admin, Member());
         Assert.True(Access.CanView(Other, Status.Devolvida, D2, U2, admin));
-        Assert.False(Access.CanView(Other, Status.Rascunho, D2, U2, admin));
+        Assert.True(Access.CanView(Other, Status.Rascunho, D2, U2, admin));   // vê tudo (decisão de 03/12/2026)
     }
 
     [Fact]

@@ -106,7 +106,8 @@ public sealed class RequisitionQueries(NpgsqlDataSource db, SupabaseStorage stor
     private static string VisibleWhere(Scopes scopes, DynamicParameters p)
     {
         p.Add("viewerId", scopes.UserId);
-        if (scopes.Admin) return "(r.requester_id = @viewerId or r.status <> 'RASCUNHO')";
+        // Administrador vê tudo, inclusive os rascunhos dos outros (decisão de 03/12/2026).
+        if (scopes.Admin) return "true";
         p.Add("scopeDepartments", scopes.DepartmentIds.ToArray());
         p.Add("scopeUnits", scopes.PurchasingUnitIds.ToArray());
         p.Add("purchasingStatuses", Access.PurchasingStatuses.ToArray());
@@ -143,8 +144,8 @@ public sealed class RequisitionQueries(NpgsqlDataSource db, SupabaseStorage stor
             {
                 var (gestor, diretor) = Access.ApprovalDepartments(member);
                 if (gestor.Count == 0 && diretor.Count == 0) return [];
-                where.Add("r.status = 'EM_APROVACAO' and r.requester_id <> @viewerId and ((r.stage = 'GESTOR' and r.department_id = any(@gestor)) or (r.stage = 'DIRETOR' and r.department_id = any(@diretor)))");
-                p.Add("viewerId", scopes.UserId); p.Add("gestor", gestor.ToArray()); p.Add("diretor", diretor.ToArray());
+                where.Add("r.status = 'EM_APROVACAO' and (r.requester_id <> @viewerId or @viewerAdmin) and ((r.stage = 'GESTOR' and r.department_id = any(@gestor)) or (r.stage = 'DIRETOR' and r.department_id = any(@diretor)))");
+                p.Add("viewerId", scopes.UserId); p.Add("viewerAdmin", scopes.Admin); p.Add("gestor", gestor.ToArray()); p.Add("diretor", diretor.ToArray());
                 break;
             }
 
@@ -308,9 +309,9 @@ public sealed class RequisitionQueries(NpgsqlDataSource db, SupabaseStorage stor
                 i.PurchaseUnitPriceCents, i.NeedDate, i.Equipment, i.BrandModel, i.UseLocation, i.UseDescription,
                 i.PhotoPath is not null && links.TryGetValue(i.PhotoPath, out var url) ? url : null)).ToList(),
             events.Select(e => new RequisitionEventRow(e.Id, e.ActorName, e.FromStatus, e.ToStatus, e.Message, Utc(e.CreatedAt))).ToList(),
-            Editable: Lifecycle.CanEdit(r.Status, r.RequesterId, scopes.UserId),
-            Deletable: Lifecycle.CanDelete(r.Status, r.RequesterId, scopes.UserId),
-            Approvable: Access.AwaitsMyApproval(r.Status, r.Stage, r.RequesterId, r.DepartmentId, scopes.UserId, member),
+            Editable: Lifecycle.CanEdit(r.Status, r.RequesterId, scopes.UserId, scopes.Admin),
+            Deletable: Lifecycle.CanDelete(r.Status, r.RequesterId, scopes.UserId, scopes.Admin),
+            Approvable: Access.AwaitsMyApproval(r.Status, r.Stage, r.RequesterId, r.DepartmentId, scopes.UserId, member, scopes.Admin),
             BuyerActions: Purchase.BuyerActionsFor(r.Status, r.BusinessUnitId, member, anyReceived),
             ReceiverActions: Receipt.ReceiverActionsFor(r.Status, r.BusinessUnitId, canUndo, member));
     }

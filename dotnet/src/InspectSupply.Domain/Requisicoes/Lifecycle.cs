@@ -61,7 +61,8 @@ public sealed record Actor(
     bool IsManager = false,   // gestor do setor da requisição
     bool IsDirector = false,  // diretor do setor da requisição
     bool CanBuy = false,      // na empresa da requisição
-    bool CanReceive = false); // na empresa da requisição
+    bool CanReceive = false,  // na empresa da requisição
+    bool IsAdmin = false);    // administrador: age também nas requisições dos outros (decisão de 03/12/2026)
 
 // O que a regra precisa saber da requisição.
 public sealed record RequisitionState(
@@ -132,13 +133,13 @@ public static class Lifecycle
 
     private static bool ReasonOk(string reason) => reason.Trim().Length >= MinReason;
 
-    // Edição de cabeçalho e itens: só o dono, em Rascunho ou Devolvida.
-    public static bool CanEdit(string status, Guid requesterId, Guid userId) =>
-        requesterId == userId && (status == Status.Rascunho || status == Status.Devolvida);
+    // Edição de cabeçalho e itens: o dono (ou o administrador), em Rascunho ou Devolvida.
+    public static bool CanEdit(string status, Guid requesterId, Guid userId, bool admin = false) =>
+        (requesterId == userId || admin) && (status == Status.Rascunho || status == Status.Devolvida);
 
-    // Exclusão: só o Rascunho (ainda sem número), e só pelo dono.
-    public static bool CanDelete(string status, Guid requesterId, Guid userId) =>
-        requesterId == userId && status == Status.Rascunho;
+    // Exclusão: só o Rascunho (ainda sem número), pelo dono ou pelo administrador.
+    public static bool CanDelete(string status, Guid requesterId, Guid userId, bool admin = false) =>
+        (requesterId == userId || admin) && status == Status.Rascunho;
 
     // Decide se a ação pode acontecer agora e qual o próximo estado.
     // `ctx.Today` vem do servidor (São Paulo, Calendar.TodayIso).
@@ -152,7 +153,7 @@ public static class Lifecycle
             case LifecycleAction.Enviar:
             {
                 if (req.Status != Status.Rascunho && req.Status != Status.Devolvida) return Decision.Fail("Só um rascunho ou uma requisição devolvida pode ser enviada.");
-                if (!own || !actor.CanCreate) return Decision.Fail("Só quem criou a requisição pode enviá-la.");
+                if ((!own && !actor.IsAdmin) || !actor.CanCreate) return Decision.Fail("Só quem criou a requisição pode enviá-la.");
                 if (req.ItemCount < 1) return Decision.Fail("Adicione ao menos um item antes de enviar.");
                 if (req.EstimatedTotal <= 0) return Decision.Fail("O total estimado precisa ser maior que zero.");
                 var next = Next(req.EstimatedTotal);
@@ -163,7 +164,8 @@ public static class Lifecycle
             case LifecycleAction.Aprovar or LifecycleAction.Reprovar:
             {
                 if (req.Status != Status.EmAprovacao || req.Stage is null) return Decision.Fail("Esta requisição não está aguardando aprovação.");
-                if (own) return Decision.Fail("Quem pede não aprova o próprio pedido.");
+                // Administrador aprova também o próprio pedido (decisão de 03/12/2026).
+                if (own && !actor.IsAdmin) return Decision.Fail("Quem pede não aprova o próprio pedido.");
                 var allowed = req.Stage == Stage.Gestor ? actor.IsManager : actor.IsDirector;
                 if (!allowed) return Decision.Fail(req.Stage == Stage.Gestor ? "Só o gestor do setor aprova esta requisição." : "Só o diretor aprova esta requisição.");
                 var role = req.Stage == Stage.Gestor ? "gestor" : "diretor";

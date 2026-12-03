@@ -133,8 +133,10 @@ tela, `check:browser` e `check:design`. Com banco, testar a tela de verdade em `
   - por **setor** (`department_members`): criar, ver o setor, gestor, diretor.
   - **Administrador vale tudo** (decisão de 02/12/2026, API do desktop): quem tem o papel
     `ADMIN` recebe todas essas permissões em todas as empresas e setores da conta, inclusive
-    os criados depois (`Access.ForAdmin`). Continua sem aprovar o próprio pedido e sem ver o
-    rascunho alheio. Os avisos do sino seguem só as tabelas.
+    os criados depois (`Access.ForAdmin`). Desde 03/12/2026 faz **de tudo**: aprova também o
+    próprio pedido e vê, edita, envia e exclui as requisições dos outros, inclusive rascunhos
+    (`Actor.IsAdmin`, `Scopes.Admin`). Cada ação fica no histórico com o nome de quem fez. Os
+    avisos do sino seguem só as tabelas.
 - Alçadas por empresa em `business_units` (centavos). A regra de quem aprova e de
   cada transição de status é `lib/requisicoes/lifecycle.ts`; recebimento por item
   em `lib/requisicoes/receipt.ts`.

@@ -14,7 +14,7 @@ public static partial class Usuarios
 
     public static readonly IReadOnlyDictionary<string, string> Dicas = new Dictionary<string, string>
     {
-        [Roles.Admin] = "Tudo, inclusive a Parametrização e este cadastro. Tem todas as permissões das requisições em todas as empresas e setores.",
+        [Roles.Admin] = "Tudo, inclusive a Parametrização e este cadastro. Faz tudo nas requisições, em todas as empresas e setores, inclusive aprovar o próprio pedido.",
         [Roles.Buyer] = "Compras, catálogo, fornecedores, estoque e logística, conforme a seção Permissões.",
         [Roles.Requester] = "Faz requisições e acompanha as suas, conforme a seção Permissões.",
     };

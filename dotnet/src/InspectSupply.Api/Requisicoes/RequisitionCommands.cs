@@ -117,7 +117,7 @@ public sealed class RequisitionCommands(NpgsqlDataSource db, RequisitionQueries 
         var req = await conn.QuerySingleOrDefaultAsync<EditableRow>(
             "select id, status, requester_id, business_unit_id from public.requisitions where id = @id and company_id = @companyId",
             new { id, companyId = s.CompanyId });
-        return req is not null && Lifecycle.CanEdit(req.Status, req.RequesterId, s.UserId) ? req : null;
+        return req is not null && Lifecycle.CanEdit(req.Status, req.RequesterId, s.UserId, s.Role == Roles.Admin) ? req : null;
     }
 
     // Total recalculado a partir dos itens gravados, na mesma transação.
@@ -186,8 +186,8 @@ public sealed class RequisitionCommands(NpgsqlDataSource db, RequisitionQueries 
         var check = Items.ValidateNotes(notes);
         if (!check.Ok) return ActionResult.Fail(check.Error!, new Dictionary<string, string> { ["notes"] = check.Error! });
         var updated = await conn.ExecuteAsync(
-            "update public.requisitions set notes = @notes, updated_at = now() where id = @id and company_id = @companyId and requester_id = @userId and status = any(@editable)",
-            new { notes = check.Value, id, companyId = s.CompanyId, userId = s.UserId, editable = Editable });
+            "update public.requisitions set notes = @notes, updated_at = now() where id = @id and company_id = @companyId and (requester_id = @userId or @admin) and status = any(@editable)",
+            new { notes = check.Value, id, companyId = s.CompanyId, userId = s.UserId, admin = s.Role == Roles.Admin, editable = Editable });
         return updated == 0 ? Locked : ActionResult.Success(id);
     }
 
@@ -329,10 +329,11 @@ public sealed class RequisitionCommands(NpgsqlDataSource db, RequisitionQueries 
         await using var conn = await db.OpenConnectionAsync(ct);
         var req = await LoadAsync(conn, s.CompanyId, id);
         const string onlyDraft = "Só o seu rascunho pode ser excluído.";
-        if (req is null || !Lifecycle.CanDelete(req.Status, req.RequesterId, s.UserId)) return ActionResult.Fail(onlyDraft);
+        var admin = s.Role == Roles.Admin;
+        if (req is null || !Lifecycle.CanDelete(req.Status, req.RequesterId, s.UserId, admin)) return ActionResult.Fail(onlyDraft);
         var deleted = await conn.ExecuteAsync(
-            "delete from public.requisitions where id = @id and company_id = @companyId and requester_id = @userId and status = 'RASCUNHO'",
-            new { id, companyId = s.CompanyId, userId = s.UserId });
+            "delete from public.requisitions where id = @id and company_id = @companyId and (requester_id = @userId or @admin) and status = 'RASCUNHO'",
+            new { id, companyId = s.CompanyId, userId = s.UserId, admin });
         if (deleted == 0) return ActionResult.Fail(onlyDraft);
         await storage.RemoveAsync(Items.PhotoBucket, req.Items.Where(i => i.PhotoPath is not null).Select(i => i.PhotoPath!).ToList(), ct);
         return ActionResult.Success(id);
@@ -348,14 +349,19 @@ public sealed class RequisitionCommands(NpgsqlDataSource db, RequisitionQueries 
         var managers = await ManagersAsync(conn, s.CompanyId, req.DepartmentId);
         var unitIds = await conn.QueryAsync<Guid>("select business_unit_id from public.department_business_units where department_id = @departmentId and company_id = @companyId", new { departmentId = req.DepartmentId, companyId = s.CompanyId });
         var canCreate = req.UnitActive && req.DepartmentActive && Access.CanRequestIn(member, req.BusinessUnitId, req.DepartmentId, unitIds);
-        var inSector = member.In(req.DepartmentId);
+        // O administrador pode enviar a requisição de outra pessoa (decisão de 03/12/2026): o papel
+        // no setor, que decide a faixa de aprovação, é sempre o de quem criou.
+        var admin = s.Role == Roles.Admin;
+        var requesterMember = req.RequesterId == s.UserId ? member : await queries.LoadMembershipAsync(conn, s.CompanyId, req.RequesterId,
+            await conn.ExecuteScalarAsync<string>("select role from public.users where id = @id and company_id = @companyId", new { id = req.RequesterId, companyId = s.CompanyId }) ?? "");
+        var inSector = requesterMember.In(req.DepartmentId);
         var role = new RequesterRole(inSector?.IsManager ?? false, inSector?.IsDirector ?? false);
         var total = req.EstimatedTotalCents;
         var today = Dates.TodayIso();
 
         var decision = Lifecycle.Decide(
             new RequisitionState(req.Status, null, req.RequesterId, role, managers > 0, req.Items.Count, total, null, false),
-            new Actor(s.UserId, CanCreate: canCreate, IsManager: role.IsManager, IsDirector: role.IsDirector),
+            new Actor(s.UserId, CanCreate: canCreate, IsManager: role.IsManager, IsDirector: role.IsDirector, IsAdmin: admin),
             new LifecycleAction.Enviar(),
             new LifecycleContext(today, req.Limits));
         if (!decision.Ok) return ActionResult.Fail(decision.Error!);
@@ -380,14 +386,14 @@ public sealed class RequisitionCommands(NpgsqlDataSource db, RequisitionQueries 
                 """
                 update public.requisitions set number = @number, status = @status, stage = @stage, submitted_at = now(), updated_at = now(),
                   requester_is_manager = @isManager, requester_is_director = @isDirector, approved_total_cents = @approved
-                where id = @id and company_id = @companyId and requester_id = @userId and status = @expected
+                where id = @id and company_id = @companyId and (requester_id = @userId or @admin) and status = @expected
                 """,
                 new
                 {
                     number, status = decision.NextStatus, stage = decision.NextStage, isManager = role.IsManager, isDirector = role.IsDirector,
                     // Na alçada do comprador não há etapa de aprovação: o estimado já vale como aprovado.
                     approved = decision.NextStatus == Status.AguardandoCompra ? total : (long?)null,
-                    id, companyId = s.CompanyId, userId = s.UserId, expected = req.Status,
+                    id, companyId = s.CompanyId, userId = s.UserId, admin, expected = req.Status,
                 }, tx);
             if (updated == 0) throw new ChangedException();
             await AddEventAsync(conn, tx, s.CompanyId, req.Id, s.UserId, req.Status, decision.NextStatus, decision.Event);
@@ -410,7 +416,7 @@ public sealed class RequisitionCommands(NpgsqlDataSource db, RequisitionQueries 
 
         var decision = Lifecycle.Decide(
             State(req, sectorHasManager: true, anyReceived: false),
-            new Actor(s.UserId, IsManager: inSector?.IsManager ?? false, IsDirector: inSector?.IsDirector ?? false),
+            new Actor(s.UserId, IsManager: inSector?.IsManager ?? false, IsDirector: inSector?.IsDirector ?? false, IsAdmin: s.Role == Roles.Admin),
             action, new LifecycleContext(Dates.TodayIso(), req.Limits));
         if (!decision.Ok) return FailDecision(decision, rejectReason is not null);
 

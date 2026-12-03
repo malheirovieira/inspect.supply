@@ -140,12 +140,14 @@ public partial class ListPage : UserControl
         }
     }
 
-    // Só o rascunho da própria pessoa pode ser excluído (a API confere de novo).
+    // Só o rascunho pode ser excluído: o da própria pessoa ou, para o administrador, qualquer um
+    // (decisão de 03/12/2026; a API confere de novo).
     private async Task DeleteSelectedAsync()
     {
         if (Table.SelectedItem is not RequisitionRowView view) return;
         var owner = Window.GetWindow(this);
-        if (view.Row.Status != "RASCUNHO" || !view.Row.Mine)
+        var admin = ApiClient.Current.Me?.Role == Roles.Admin;
+        if (view.Row.Status != "RASCUNHO" || (!view.Row.Mine && !admin))
         {
             MessageBox.Show(owner, "Só os seus rascunhos podem ser excluídos.", "Excluir", MessageBoxButton.OK, MessageBoxImage.Information);
             return;

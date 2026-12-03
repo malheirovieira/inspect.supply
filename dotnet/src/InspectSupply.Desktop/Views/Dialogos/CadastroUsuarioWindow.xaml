@@ -168,7 +168,7 @@
                                 <Border Style="{StaticResource Alerta.Aviso}" Margin="{StaticResource Margem.SecaoPerfil}"
                                         Visibility="{Binding EhAdministrador, Converter={StaticResource Visible}}">
                                     <TextBlock TextWrapping="Wrap"
-                                               Text="Administrador já tem todas as permissões em todas as empresas e setores, inclusive os criados depois (só não aprova o próprio pedido). As marcações abaixo servem para os avisos do sino." />
+                                               Text="Administrador já tem todas as permissões em todas as empresas e setores, inclusive os criados depois, e pode agir em qualquer requisição. As marcações abaixo servem para os avisos do sino." />
                                 </Border>
 
                                 <!-- Por empresa do grupo -->
