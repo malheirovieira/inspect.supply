@@ -169,6 +169,11 @@ tela, `check:browser` e `check:design`. Com banco, testar a tela de verdade em `
   com as seções Dados e Permissões (por empresa: pedir, comprar, receber; por setor: criar, ver o
   setor, gestor, diretor). API em `Api/Endpoints/UsuariosEndpoints.cs`; regras em
   `Domain/Usuarios/Usuarios.cs`; tela em `Views/Usuarios/` e `Views/Dialogos/CadastroUsuarioWindow`.
+- Permissões por tela e ação (decisões de 03/12/2026): o grupo (`users.role`, na tela "Grupo") é o
+  modelo e cada usuário pode ganhar ou perder ações (Consultar, Incluir, Alterar, Excluir, Cancelar,
+  Aprovar); só as diferenças ficam em `user_permissions` (migration 0008). Regras e catálogo em
+  `Domain/Permissoes/Permissoes.cs`; a API confere com `RequirePermissao` em cada rota das
+  requisições. Administrador tem sempre tudo. Empresa e setor continuam dizendo onde a pessoa age.
 - Usuários na versão web: Parametrização › Usuários e acesso convida (login no Supabase Auth com
   senha temporária mostrada uma vez e troca obrigatória), muda o papel, desativa
   (bloqueia o login no Auth e `users.active = false`) e gera nova senha. Regras e

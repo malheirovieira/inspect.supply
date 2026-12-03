@@ -58,6 +58,7 @@ builder.Services.AddRateLimiter(options =>
 });
 
 builder.Services.AddScoped<SessionFilter>();
+builder.Services.AddScoped<PermissoesUsuario>();
 builder.Services.AddScoped<RequisitionQueries>();
 builder.Services.AddScoped<RequisitionCommands>();
 builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase);

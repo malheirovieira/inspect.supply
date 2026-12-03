@@ -80,7 +80,8 @@ public static class AuthEndpoints
                 IsApprover: gestor.Count > 0 || diretor.Count > 0,
                 IsBuyer: member.Units.Any(u => u.CanBuy),
                 IsReceiver: member.Units.Any(u => u.CanReceive),
-                Departments: setores));
+                Departments: setores,
+                Permissoes: (await http.RequestServices.GetRequiredService<PermissoesUsuario>().DaSessaoAsync(s)).Order().ToList()));
         }).RequireSupplySession();
     }
 }

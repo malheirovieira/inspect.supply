@@ -338,19 +338,28 @@ Só o papel **Administrador** abre (para os outros, "Sem acesso"); a API confere
 
 - **Lista (aba):** a mesma moldura das listas de Requisições, sem cartão.
   - Barra: **+ Incluir** (Insert) · busca "Nome ou e-mail" (Enter) · pesquisar · limpar · abrir o selecionado (lápis).
-  - Grade: Nome (seminegrito) · E-mail (login) · Papel · Situação · Permissões · Último acesso.
+  - Grade: Nome (seminegrito) · E-mail (login) · Grupo · Situação · Permissões · Último acesso.
   - Selo da situação: **Ativo** (verde), **Aguardando 1º acesso** (amarelo; ainda não trocou a senha temporária) e **Desativado** (cinza).
-  - Permissões: "Todas (administrador)", "Nenhuma" ou "2 empresas · 1 setor".
+  - Permissões: "Todas (administrador)" ou "2 empresas · 1 setor · 3 ajustes" (ajustes = ações de tela diferentes do grupo).
   - Duplo clique ou Enter abre a ficha.
-- **Ficha:** janela própria do Windows (880×740, mínimo 680×520), com a barra escura como a da empresa.
-  - À esquerda, as seções **Dados** e **Permissões** (botões de 38 px; a aberta tem fundo `Cor.PrimariaClara`, texto `Cor.PrimariaEscura` e traço laranja de 3 px à esquerda).
+- **Ficha:** janela própria do Windows (1020×780, mínimo 680×520), com a barra escura como a da empresa.
+  - À esquerda (210 px), as seções **Dados**, **Telas e ações** e **Empresas e setores** (botões de 38 px; a aberta tem fundo `Cor.PrimariaClara`, texto `Cor.PrimariaEscura` e traço laranja de 3 px à esquerda).
   - Rodapé: erro à esquerda · Cancelar · Cadastrar usuário / Salvar alterações.
-  - **Dados:** nome completo, e-mail (login; só leitura depois de criado), papel (com a dica do papel embaixo).
+  - **Dados:** nome completo, e-mail (login; só leitura depois de criado) e **Grupo** (Administrador, Comprador, Requisitante; antes "Papel").
+    - Embaixo do grupo, uma caixa cinza explica tudo o que ele contempla: o resumo em seminegrito e uma linha por módulo com as telas e as ações (texto gerado de `Domain/Permissoes`).
   - Na alteração, a seção Acesso traz:
     - o último acesso;
     - "Acesso ativo", que a própria pessoa não desmarca;
-    - **Gerar nova senha**, com a confirmação dentro da janela. Não aparece para a própria pessoa, que troca a senha pelo Meu perfil.
-  - **Permissões:** duas grades com caixas de marcação.
+    - **Alterar senha**: nova senha e confirmação (8+ caracteres, letras e números) e "Pedir para trocar a senha no próximo acesso" (marcado por padrão);
+    - **Gerar senha temporária**, com a confirmação dentro da janela.
+    - Os dois não aparecem para a própria pessoa, que troca a senha pelo Meu perfil.
+  - **Telas e ações** (decisões de 03/12/2026: o grupo é o modelo, o usuário ajusta):
+    - uma grade por módulo: Tela (com o que cada ação faz nas telas prontas) · Consultar · Incluir · Alterar · Excluir · Cancelar · Aprovar; só aparece a caixa da ação que existe na tela;
+    - as caixas vêm marcadas pelo grupo; marcar ou desmarcar dá ou tira a ação só daquele usuário; a caixa diferente do grupo fica com fundo `Cor.PrimariaClara`;
+    - no topo, a contagem de ajustes e **Voltar ao padrão do grupo**; trocar o grupo volta as caixas ao padrão do novo grupo;
+    - Administrador: tudo marcado e travado. Usuários e Parametrização ficam fora da grade (exclusivos do Administrador);
+    - sem Consultar, a tela fica "Sem acesso" no menu; nas telas prontas, a API confere a ação em cada chamada e os botões da ficha da requisição somem.
+  - **Empresas e setores:** duas grades com caixas de marcação.
     - **Por empresa do grupo:** Código (laranja) · Empresa · sigla · Pedir · Comprar · Receber.
     - **Por setor:** Setor · Empresas ligadas · Criar · Ver o setor · Gestor · Diretor.
     - Empresas e setores inativos aparecem com "(inativa)" ou "(inativo)".

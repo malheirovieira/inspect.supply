@@ -464,10 +464,10 @@
   <SolidColorBrush x:Key="Pincel.BordaPesquisaBarraHover" Color="{StaticResource Cor.BordaPesquisaBarraHover}" />
 
   <!-- ============ Cadastros › Usuários (pedido de 03/12/2026) ============ -->
-  <sys:Double x:Key="Largura.JanelaUsuario">880</sys:Double>
-  <sys:Double x:Key="Altura.JanelaUsuario">740</sys:Double>
+  <sys:Double x:Key="Largura.JanelaUsuario">1020</sys:Double>
+  <sys:Double x:Key="Altura.JanelaUsuario">780</sys:Double>
   <sys:Double x:Key="Altura.JanelaUsuarioMinima">520</sys:Double>
-  <sys:Double x:Key="Largura.SecoesCadastro">190</sys:Double>     <!-- coluna das seções (Dados, Permissões) à esquerda -->
+  <sys:Double x:Key="Largura.SecoesCadastro">210</sys:Double>     <!-- coluna das seções (Dados, Permissões) à esquerda -->
   <sys:Double x:Key="Altura.SecaoCadastro">38</sys:Double>
   <Thickness x:Key="Padding.SecaoCadastro">12,0</Thickness>
   <Thickness x:Key="Padding.SecoesCadastro">12,16</Thickness>
@@ -494,4 +494,13 @@
   <Thickness x:Key="Padding.Senha">16,12</Thickness>
   <Thickness x:Key="Margem.Senha">0,16,0,16</Thickness>
   <sys:Double x:Key="Largura.AvisoSenha">520</sys:Double>
+
+  <!-- ============ Usuários: grupo e telas e ações (decisões de 03/12/2026) ============ -->
+  <GridLength x:Key="Coluna.Acao">78</GridLength>               <!-- uma ação (Consultar, Incluir...) na grade -->
+  <GridLength x:Key="Coluna.ModuloGrupo">110</GridLength>       <!-- nome do módulo na explicação do grupo -->
+  <Thickness x:Key="Padding.LinhaTelaPermissao">10,6</Thickness>
+  <Thickness x:Key="Padding.CaixaGrupo">14,12</Thickness>
+  <Thickness x:Key="Margem.CaixaGrupo">0,8,0,0</Thickness>
+  <Thickness x:Key="Margem.ListaGrupo">0,8,0,0</Thickness>
+  <Thickness x:Key="Margem.LinhaGrupo">0,0,0,6</Thickness>
 </ResourceDictionary>

@@ -7,6 +7,7 @@ using InspectSupply.Desktop.Navegacao;
 using InspectSupply.Desktop.Services;
 using InspectSupply.Desktop.Views;
 using InspectSupply.Domain.Contracts;
+using InspectSupply.Domain.Permissoes;
 
 namespace InspectSupply.Desktop.ViewModels;
 
@@ -31,7 +32,8 @@ public sealed partial class ShellViewModel : ObservableObject
         Versao = $"Versão {VersaoDoApp()}";
 
         // O menu mostra o que a pessoa pode abrir; a API confere tudo de novo em cada ação.
-        bool Permitida(TelaCatalogo tela) => tela switch
+        // Grupo + ajustes do usuário (Cadastros › Usuários): sem "Consultar", a tela fica sem acesso.
+        bool Permitida(TelaCatalogo tela) => (tela.Chave is not { } chave || me.Pode(chave, Domain.Permissoes.Acao.Consultar)) && tela switch
         {
             { Lista: ListMode.Approvals } => me.IsApprover,
             { Lista: ListMode.PurchaseQueue } => me.IsBuyer,
@@ -304,6 +306,11 @@ public sealed partial class ShellViewModel : ObservableObject
             async () =>
             {
                 try { return id is { } u ? await _api.PostAsync<UsuarioSalvo>($"/usuarios/{u}/senha", new { }) : new UsuarioSalvo(false); }
+                catch (ApiException ex) { return new UsuarioSalvo(false, Message: ex.Message); }
+            },
+            async senha =>
+            {
+                try { return id is { } u ? await _api.PutAsync<UsuarioSalvo>($"/usuarios/{u}/senha", senha) : new UsuarioSalvo(false); }
                 catch (ApiException ex) { return new UsuarioSalvo(false, Message: ex.Message); }
             }));
         ficha.Salvou += () => _ = lista.CarregarAsync();

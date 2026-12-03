@@ -18,6 +18,31 @@
 
     <Window.Resources>
         <c:InverterBoolConverter x:Key="Inverter" />
+
+        <!-- Caixa da grade de telas e ações: fundo laranja-claro quando difere do grupo. -->
+        <DataTemplate DataType="{x:Type vm:CelulaPermissao}">
+            <Border>
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="Background" Value="Transparent" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Ajustada}" Value="True">
+                                <Setter Property="Background" Value="{StaticResource Pincel.PrimariaClara}" />
+                                <Setter Property="ToolTip" Value="Diferente do padrão do grupo" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <CheckBox IsChecked="{Binding Marcada}" IsEnabled="{Binding Travada, Converter={StaticResource Inverter}}"
+                          HorizontalAlignment="Center" AutomationProperties.Name="{Binding Nome}" />
+            </Border>
+        </DataTemplate>
+
+        <Style x:Key="Celula.Acao" TargetType="ContentControl">
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="VerticalContentAlignment" Value="Stretch" />
+        </Style>
     </Window.Resources>
 
     <Window.InputBindings>
@@ -75,11 +100,18 @@
                                     <TextBlock Text="Dados" VerticalAlignment="Center" />
                                 </StackPanel>
                             </Button>
+                            <Button Style="{StaticResource Botao.SecaoCadastro}" Command="{Binding IrParaCommand}" CommandParameter="telas"
+                                    c:Ui.Ativo="{Binding EmTelas}">
+                                <StackPanel Orientation="Horizontal">
+                                    <c:Icone Geometria="{StaticResource Icone.Marcado}" Margin="{StaticResource Margem.IconeTexto}" />
+                                    <TextBlock Text="Telas e ações" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
                             <Button Style="{StaticResource Botao.SecaoCadastro}" Command="{Binding IrParaCommand}" CommandParameter="permissoes"
                                     c:Ui.Ativo="{Binding EmPermissoes}">
                                 <StackPanel Orientation="Horizontal">
-                                    <c:Icone Geometria="{StaticResource Icone.Marcado}" Margin="{StaticResource Margem.IconeTexto}" />
-                                    <TextBlock Text="Permissões" VerticalAlignment="Center" />
+                                    <c:Icone Geometria="{StaticResource Icone.Empresa}" Margin="{StaticResource Margem.IconeTexto}" />
+                                    <TextBlock Text="Empresas e setores" VerticalAlignment="Center" />
                                 </StackPanel>
                             </Button>
                         </StackPanel>
@@ -115,12 +147,34 @@
                                                  IsReadOnly="{Binding Novo, Converter={StaticResource Inverter}}" c:Ui.Placeholder="nome@empresa.com.br" />
                                         <TextBlock Text="{Binding Erros[email]}" Style="{StaticResource Texto.Erro}" />
 
-                                        <TextBlock Text="Papel" Style="{StaticResource Texto.Rotulo}" />
+                                        <TextBlock Text="Grupo" Style="{StaticResource Texto.Rotulo}" />
                                         <ComboBox Style="{StaticResource ComboBox.Preenchido}" Height="{StaticResource Altura.CampoPerfil}"
                                                   ItemsSource="{Binding Papeis}" SelectedItem="{Binding Papel}" DisplayMemberPath="Rotulo"
-                                                  AutomationProperties.Name="Papel" />
-                                        <TextBlock Text="{Binding Papel.Dica}" Style="{StaticResource Texto.Dica}" TextWrapping="Wrap" />
+                                                  AutomationProperties.Name="Grupo" />
                                         <TextBlock Text="{Binding Erros[papel]}" Style="{StaticResource Texto.Erro}" />
+
+                                        <!-- O que o grupo contempla (padrão; os ajustes do usuário ficam em Telas e ações) -->
+                                        <Border Style="{StaticResource Caixa.Grupo}">
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Papel.Dica}" TextWrapping="Wrap" FontWeight="SemiBold" />
+                                                <ItemsControl ItemsSource="{Binding DescricaoGrupo}" Focusable="False" Margin="{StaticResource Margem.ListaGrupo}">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate DataType="{x:Type vm:LinhaGrupo}">
+                                                            <Grid Margin="{StaticResource Margem.LinhaGrupo}">
+                                                                <Grid.ColumnDefinitions>
+                                                                    <ColumnDefinition Width="{StaticResource Coluna.ModuloGrupo}" />
+                                                                    <ColumnDefinition Width="*" />
+                                                                </Grid.ColumnDefinitions>
+                                                                <TextBlock Text="{Binding Modulo}" FontWeight="SemiBold" Foreground="{StaticResource Pincel.Texto}" />
+                                                                <TextBlock Grid.Column="1" Text="{Binding Texto}" TextWrapping="Wrap" Foreground="{StaticResource Pincel.TextoSecundario}" />
+                                                            </Grid>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                                <TextBlock Style="{StaticResource Texto.Dica}" TextWrapping="Wrap" Margin="{StaticResource Margem.ListaGrupo}"
+                                                           Text="Este é o padrão do grupo. Para dar ou tirar uma ação só deste usuário, use a seção Telas e ações." />
+                                            </StackPanel>
+                                        </Border>
 
                                         <!-- Acesso (só na alteração) -->
                                         <Border BorderBrush="{StaticResource Pincel.Borda}" BorderThickness="0,1,0,0" Padding="{StaticResource Padding.SecaoPerfil}"
@@ -132,11 +186,44 @@
                                                           IsEnabled="{Binding PodeDesativar}" Margin="{StaticResource Margem.SecaoPerfil}" />
 
                                                 <StackPanel Visibility="{Binding PodeGerarSenha, Converter={StaticResource Visible}}" Margin="{StaticResource Margem.SecaoPerfil}">
-                                                    <TextBlock Text="Esqueceu a senha? Gere uma senha temporária nova; no próximo acesso, o SUPPLY pede para trocar."
+                                                    <TextBlock Text="Senha: digite uma senha nova para a pessoa ou gere uma temporária. Nos dois casos, a senha anterior deixa de valer."
                                                                Style="{StaticResource Texto.Apoio}" TextWrapping="Wrap" />
-                                                    <Button Content="Gerar nova senha" Command="{Binding PedirSenhaCommand}" HorizontalAlignment="Left"
-                                                            Margin="{StaticResource Margem.SecaoPerfil}"
-                                                            Visibility="{Binding ConfirmandoSenha, Converter={StaticResource Visible}, ConverterParameter=invert}" />
+                                                    <TextBlock Text="{Binding AvisoAcesso}" Foreground="{StaticResource Pincel.SucessoTexto}" FontWeight="SemiBold" TextWrapping="Wrap"
+                                                               Margin="{StaticResource Margem.Pequena}" Visibility="{Binding AvisoAcesso, Converter={StaticResource Visible}}" />
+                                                    <StackPanel Orientation="Horizontal" Margin="{StaticResource Margem.SecaoPerfil}">
+                                                        <Button Content="Alterar senha" Command="{Binding AbrirAlterarSenhaCommand}" Margin="{StaticResource Margem.EntreBotoes}" />
+                                                        <Button Content="Gerar senha temporária" Command="{Binding PedirSenhaCommand}" />
+                                                    </StackPanel>
+
+                                                    <!-- Alterar senha: o administrador digita a nova -->
+                                                    <Border Style="{StaticResource Caixa.Grupo}" Visibility="{Binding AlterandoSenha, Converter={StaticResource Visible}}">
+                                                        <StackPanel>
+                                                            <Grid>
+                                                                <Grid.ColumnDefinitions>
+                                                                    <ColumnDefinition Width="*" />
+                                                                    <ColumnDefinition Width="*" />
+                                                                </Grid.ColumnDefinitions>
+                                                                <StackPanel>
+                                                                    <TextBlock Text="Nova senha" Style="{StaticResource Texto.Rotulo}" />
+                                                                    <PasswordBox Style="{StaticResource Senha.Perfil}" c:Senha.Valor="{Binding NovaSenha, Mode=TwoWay}"
+                                                                                 AutomationProperties.Name="Nova senha" />
+                                                                </StackPanel>
+                                                                <StackPanel Grid.Column="1" Margin="{StaticResource Margem.ColunaDireita}">
+                                                                    <TextBlock Text="Confirmar a senha" Style="{StaticResource Texto.Rotulo}" />
+                                                                    <PasswordBox Style="{StaticResource Senha.Perfil}" c:Senha.Valor="{Binding ConfirmacaoSenha, Mode=TwoWay}"
+                                                                                 AutomationProperties.Name="Confirmar a senha" />
+                                                                </StackPanel>
+                                                            </Grid>
+                                                            <TextBlock Text="Pelo menos 8 caracteres, com letras e números." Style="{StaticResource Texto.Dica}" />
+                                                            <TextBlock Text="{Binding ErroSenha}" Style="{StaticResource Texto.Erro}" TextWrapping="Wrap" />
+                                                            <CheckBox Content="Pedir para trocar a senha no próximo acesso" IsChecked="{Binding ExigirTroca}"
+                                                                      Margin="{StaticResource Margem.Pequena}" />
+                                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="{StaticResource Margem.SecaoPerfil}">
+                                                                <Button Content="Cancelar" Command="{Binding CancelarAlterarSenhaCommand}" Margin="{StaticResource Margem.EntreBotoes}" />
+                                                                <Button Style="{StaticResource Botao.Primario}" Content="Salvar senha" Command="{Binding SalvarSenhaCommand}" />
+                                                            </StackPanel>
+                                                        </StackPanel>
+                                                    </Border>
                                                     <Border Style="{StaticResource Alerta.Aviso}" Margin="{StaticResource Margem.SecaoPerfil}"
                                                             Visibility="{Binding ConfirmandoSenha, Converter={StaticResource Visible}}">
                                                         <DockPanel>
@@ -144,7 +231,7 @@
                                                                 <Button Content="Cancelar" Command="{Binding CancelarSenhaCommand}" Margin="{StaticResource Margem.EntreBotoes}" />
                                                                 <Button Style="{StaticResource Botao.Primario}" Content="Gerar senha" Command="{Binding GerarSenhaCommand}" />
                                                             </StackPanel>
-                                                            <TextBlock Text="Gerar uma nova senha? A senha atual da pessoa deixa de valer na hora." TextWrapping="Wrap" VerticalAlignment="Center"
+                                                            <TextBlock Text="Gerar uma senha temporária? A senha atual da pessoa deixa de valer na hora." TextWrapping="Wrap" VerticalAlignment="Center"
                                                                        Margin="{StaticResource Margem.IconeTexto}" />
                                                         </DockPanel>
                                                     </Border>
@@ -158,10 +245,88 @@
                             </StackPanel>
                         </ScrollViewer>
 
-                        <!-- Seção Permissões -->
+                        <!-- Seção Telas e ações: grupo como modelo, ajuste por usuário -->
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" Visibility="{Binding EmTelas, Converter={StaticResource Visible}}">
+                            <StackPanel Margin="{StaticResource Padding.CorpoPerfil}">
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Content="Voltar ao padrão do grupo" Command="{Binding RestaurarGrupoCommand}" VerticalAlignment="Top"
+                                            IsEnabled="{Binding EhAdministrador, Converter={StaticResource Inverter}}" />
+                                    <StackPanel>
+                                        <TextBlock Text="Telas e ações" FontSize="{StaticResource Fonte.Tamanho.TituloSecao}" FontWeight="SemiBold" />
+                                        <TextBlock Style="{StaticResource Texto.Apoio}" TextWrapping="Wrap" Margin="{StaticResource Margem.Pequena}"
+                                                   Text="As caixas já vêm marcadas pelo grupo. Marque ou desmarque para dar ou tirar uma ação só deste usuário. Sem Consultar, a tela fica sem acesso." />
+                                        <TextBlock Text="{Binding TextoAjustes}" Style="{StaticResource Texto.Dica}" Margin="{StaticResource Margem.Pequena}" />
+                                    </StackPanel>
+                                </DockPanel>
+
+                                <ItemsControl ItemsSource="{Binding ModulosPermissao}" Focusable="False">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="{x:Type vm:ModuloPermissoes}">
+                                            <StackPanel Margin="{StaticResource Margem.SecaoPerfil}">
+                                                <c:TextoEspacado Texto="{Binding Nome}" Style="{StaticResource Texto.SecaoPerfil}" />
+                                                <Border Style="{StaticResource Grade.CabecalhoPermissao}" Margin="{StaticResource Margem.GradePermissao}">
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*" />
+                                                            <ColumnDefinition Width="{StaticResource Coluna.Acao}" />
+                                                            <ColumnDefinition Width="{StaticResource Coluna.Acao}" />
+                                                            <ColumnDefinition Width="{StaticResource Coluna.Acao}" />
+                                                            <ColumnDefinition Width="{StaticResource Coluna.Acao}" />
+                                                            <ColumnDefinition Width="{StaticResource Coluna.Acao}" />
+                                                            <ColumnDefinition Width="{StaticResource Coluna.Acao}" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <TextBlock Grid.Column="0" Text="Tela" Style="{StaticResource Texto.CelulaPermissao}" />
+                                                        <TextBlock Grid.Column="1" Text="Consultar" Style="{StaticResource Texto.CabecalhoAcao}" />
+                                                        <TextBlock Grid.Column="2" Text="Incluir" Style="{StaticResource Texto.CabecalhoAcao}" />
+                                                        <TextBlock Grid.Column="3" Text="Alterar" Style="{StaticResource Texto.CabecalhoAcao}" />
+                                                        <TextBlock Grid.Column="4" Text="Excluir" Style="{StaticResource Texto.CabecalhoAcao}" />
+                                                        <TextBlock Grid.Column="5" Text="Cancelar" Style="{StaticResource Texto.CabecalhoAcao}" />
+                                                        <TextBlock Grid.Column="6" Text="Aprovar" Style="{StaticResource Texto.CabecalhoAcao}" />
+                                                    </Grid>
+                                                </Border>
+                                                <ItemsControl ItemsSource="{Binding Telas}" Focusable="False">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate DataType="{x:Type vm:TelaPermissaoLinha}">
+                                                            <Border Style="{StaticResource Grade.LinhaPermissao}">
+                                                                <Grid>
+                                                                    <Grid.ColumnDefinitions>
+                                                                        <ColumnDefinition Width="*" />
+                                                                        <ColumnDefinition Width="{StaticResource Coluna.Acao}" />
+                                                                        <ColumnDefinition Width="{StaticResource Coluna.Acao}" />
+                                                                        <ColumnDefinition Width="{StaticResource Coluna.Acao}" />
+                                                                        <ColumnDefinition Width="{StaticResource Coluna.Acao}" />
+                                                                        <ColumnDefinition Width="{StaticResource Coluna.Acao}" />
+                                                                        <ColumnDefinition Width="{StaticResource Coluna.Acao}" />
+                                                                    </Grid.ColumnDefinitions>
+                                                                    <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="{StaticResource Padding.LinhaTelaPermissao}">
+                                                                        <TextBlock Text="{Binding Nome}" />
+                                                                        <TextBlock Text="{Binding Detalhe}" Style="{StaticResource Texto.Dica}" TextWrapping="Wrap"
+                                                                                   Visibility="{Binding TemDetalhe, Converter={StaticResource Visible}}" />
+                                                                    </StackPanel>
+                                                                    <ContentControl Grid.Column="1" Content="{Binding Consultar}" Style="{StaticResource Celula.Acao}" />
+                                                                    <ContentControl Grid.Column="2" Content="{Binding Incluir}" Style="{StaticResource Celula.Acao}" />
+                                                                    <ContentControl Grid.Column="3" Content="{Binding Alterar}" Style="{StaticResource Celula.Acao}" />
+                                                                    <ContentControl Grid.Column="4" Content="{Binding Excluir}" Style="{StaticResource Celula.Acao}" />
+                                                                    <ContentControl Grid.Column="5" Content="{Binding Cancelar}" Style="{StaticResource Celula.Acao}" />
+                                                                    <ContentControl Grid.Column="6" Content="{Binding Aprovar}" Style="{StaticResource Celula.Acao}" />
+                                                                </Grid>
+                                                            </Border>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <TextBlock Style="{StaticResource Texto.Dica}" TextWrapping="Wrap" Margin="{StaticResource Margem.SecaoPerfil}"
+                                           Text="Usuários e Parametrização são exclusivos do grupo Administrador. Empresa e setor (seção ao lado) continuam dizendo onde a pessoa pede, compra, recebe e aprova." />
+                            </StackPanel>
+                        </ScrollViewer>
+
+                        <!-- Seção Empresas e setores -->
                         <ScrollViewer VerticalScrollBarVisibility="Auto" Visibility="{Binding EmPermissoes, Converter={StaticResource Visible}}">
                             <StackPanel Margin="{StaticResource Padding.CorpoPerfil}">
-                                <TextBlock Text="Permissões das requisições" FontSize="{StaticResource Fonte.Tamanho.TituloSecao}" FontWeight="SemiBold" />
+                                <TextBlock Text="Empresas e setores" FontSize="{StaticResource Fonte.Tamanho.TituloSecao}" FontWeight="SemiBold" />
                                 <TextBlock Style="{StaticResource Texto.Apoio}" TextWrapping="Wrap" Margin="{StaticResource Margem.Pequena}"
                                            Text="Marque o que a pessoa faz em cada empresa do grupo e em cada setor. Sem nenhuma marcação, ela não participa daquela empresa ou setor." />
 

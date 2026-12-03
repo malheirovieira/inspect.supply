@@ -4,7 +4,9 @@ using Dapper;
 using InspectSupply.Api.Infra;
 using InspectSupply.Domain.Common;
 using InspectSupply.Domain.Contracts;
+using InspectSupply.Domain.Permissoes;
 using InspectSupply.Domain.Requisicoes;
+using P = InspectSupply.Domain.Permissoes.Permissoes;
 using Npgsql;
 
 namespace InspectSupply.Api.Requisicoes;
@@ -246,7 +248,7 @@ public sealed class RequisitionQueries(NpgsqlDataSource db, SupabaseStorage stor
     // ---- Ficha ----
 
     // Uma requisição que a pessoa pode ver (null = não existe ou não pode), com o que ela pode fazer agora.
-    public async Task<RequisitionDetail?> GetAsync(Guid companyId, Scopes scopes, Membership member, Guid id, CancellationToken ct = default)
+    public async Task<RequisitionDetail?> GetAsync(Guid companyId, Scopes scopes, Membership member, Guid id, CancellationToken ct = default, IReadOnlySet<string>? permissoes = null)
     {
         var p = new DynamicParameters();
         p.Add("companyId", companyId);
@@ -309,11 +311,16 @@ public sealed class RequisitionQueries(NpgsqlDataSource db, SupabaseStorage stor
                 i.PurchaseUnitPriceCents, i.NeedDate, i.Equipment, i.BrandModel, i.UseLocation, i.UseDescription,
                 i.PhotoPath is not null && links.TryGetValue(i.PhotoPath, out var url) ? url : null)).ToList(),
             events.Select(e => new RequisitionEventRow(e.Id, e.ActorName, e.FromStatus, e.ToStatus, e.Message, Utc(e.CreatedAt))).ToList(),
-            Editable: Lifecycle.CanEdit(r.Status, r.RequesterId, scopes.UserId, scopes.Admin),
-            Deletable: Lifecycle.CanDelete(r.Status, r.RequesterId, scopes.UserId, scopes.Admin),
-            Approvable: Access.AwaitsMyApproval(r.Status, r.Stage, r.RequesterId, r.DepartmentId, scopes.UserId, member, scopes.Admin),
-            BuyerActions: Purchase.BuyerActionsFor(r.Status, r.BusinessUnitId, member, anyReceived),
-            ReceiverActions: Receipt.ReceiverActionsFor(r.Status, r.BusinessUnitId, canUndo, member));
+            // Botões da ficha: status, empresa e setor (regras das requisições) E a permissão da
+            // tela e da ação (grupo + ajustes do usuário).
+            Editable: Lifecycle.CanEdit(r.Status, r.RequesterId, scopes.UserId, scopes.Admin) && permissoes.PodeEditarRequisicao(),
+            Deletable: Lifecycle.CanDelete(r.Status, r.RequesterId, scopes.UserId, scopes.Admin) && permissoes.Pode(P.Requisicoes, Acao.Excluir),
+            Approvable: Access.AwaitsMyApproval(r.Status, r.Stage, r.RequesterId, r.DepartmentId, scopes.UserId, member, scopes.Admin)
+                        && permissoes.Pode(P.AprovacaoCompras, Acao.Aprovar),
+            BuyerActions: Purchase.BuyerActionsFor(r.Status, r.BusinessUnitId, member, anyReceived)
+                .Where(a => permissoes.Pode(P.PedidoCompra, P.AcaoDeCompra(a))).ToList(),
+            ReceiverActions: Receipt.ReceiverActionsFor(r.Status, r.BusinessUnitId, canUndo, member)
+                .Where(a => permissoes.Pode(P.ConferenciaFisica, P.AcaoDeRecebimento(a))).ToList());
     }
 
     // ---- Busca do item: só ativos que a empresa da requisição pode comprar ----

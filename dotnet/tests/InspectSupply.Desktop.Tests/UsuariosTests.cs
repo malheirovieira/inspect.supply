@@ -1,7 +1,9 @@
 using InspectSupply.Desktop.Navegacao;
 using InspectSupply.Desktop.ViewModels;
 using InspectSupply.Domain.Contracts;
+using InspectSupply.Domain.Permissoes;
 using InspectSupply.Domain.Requisicoes;
+using P = InspectSupply.Domain.Permissoes.Permissoes;
 
 namespace InspectSupply.Desktop.Tests;
 
@@ -18,10 +20,13 @@ public class UsuariosTests
         public UsuarioSalvo Resposta { get; set; } = new(true, Guid.NewGuid(), SenhaTemporaria: "Sp-abcDEF234xyz");
         public UsuarioFicha Ficha { get; set; } = new(null, null, [Eng, Bag], [Ti], false, null);
 
+        public SenhaUsuarioRequest? SenhaDefinida { get; private set; }
+
         public CadastroUsuarioViewModel Criar(Guid? id = null) => new(id, new CadastroUsuarioViewModel.Api(
             () => Task.FromResult<UsuarioFicha?>(Ficha),
             d => { Gravado = d; return Task.FromResult(Resposta); },
-            () => Task.FromResult(new UsuarioSalvo(true, id, SenhaTemporaria: "Sp-nova2345678a"))));
+            () => Task.FromResult(new UsuarioSalvo(true, id, SenhaTemporaria: "Sp-nova2345678a")),
+            r => { SenhaDefinida = r; return Task.FromResult(new UsuarioSalvo(true, id, "Senha alterada.")); }));
     }
 
     [Fact]
@@ -168,5 +173,78 @@ public class UsuariosTests
         Assert.Null(pedido);
         tela.AbrirCommand.Execute(tela.Linhas[2]);
         Assert.Equal(linhas[2].Id, pedido);
+    }
+
+    [Fact]
+    public void Todo_item_do_menu_tem_a_sua_tela_na_grade_de_permissoes()
+    {
+        var chaves = CatalogoTelas.Modulos.SelectMany(m => m.Telas).Where(t => t.Propria != TelaPropria.Usuarios && t.Nome != "Parâmetros do sistema")
+            .Select(t => t.Chave).ToList();
+        Assert.DoesNotContain(null, chaves);
+        Assert.Equal(P.Telas.Select(t => t.Chave).Order(), chaves.Order());
+    }
+
+    private static CelulaPermissao Celula(CadastroUsuarioViewModel vm, string tela, string acao) =>
+        vm.ModulosPermissao.SelectMany(m => m.Telas).SelectMany(t => t.Celulas).Single(c => c.Tela == tela && c.Acao == acao);
+
+    [Fact]
+    public async Task Ajuste_por_usuario_vai_na_gravacao_e_trocar_o_grupo_volta_ao_padrao()
+    {
+        var api = new Api();
+        var vm = api.Criar();
+        await vm.CarregarAsync();
+        Assert.Equal(0, vm.Ajustes);
+        Assert.Contains(vm.DescricaoGrupo, l => l.Modulo == "Compras");
+
+        var comprar = Celula(vm, P.PedidoCompra, Acao.Incluir);
+        Assert.False(comprar.Marcada);
+        comprar.Marcada = true;
+        Assert.True(comprar.Ajustada);
+        Assert.Equal(1, vm.Ajustes);
+        Assert.Contains(P.Chave(P.PedidoCompra, Acao.Incluir), vm.Dados().Telas!);
+
+        vm.Papel = vm.Papeis.Single(p => p.Valor == Roles.Buyer);
+        Assert.Equal(0, vm.Ajustes);
+        Assert.True(Celula(vm, P.Inventario, Acao.Excluir).Marcada);
+
+        vm.Papel = vm.Papeis.Single(p => p.Valor == Roles.Admin);
+        Assert.All(vm.ModulosPermissao.SelectMany(m => m.Telas).SelectMany(t => t.Celulas), c => Assert.True(c.Marcada && c.Travada));
+        Assert.Null(vm.Dados().Telas);
+    }
+
+    [Fact]
+    public async Task Ficha_marca_as_telas_que_valem_hoje_e_conta_os_ajustes()
+    {
+        var id = Guid.NewGuid();
+        var telas = P.Padrao(Roles.Requester).Where(k => k != P.Chave(P.Requisicoes, Acao.Excluir)).ToList();
+        var api = new Api { Ficha = new UsuarioFicha(id, new UsuarioDados("Ana Souza", "ana@x.com", Roles.Requester, true, [], [], telas), [Eng], [Ti], false, null) };
+        var vm = api.Criar(id);
+        await vm.CarregarAsync();
+        Assert.False(Celula(vm, P.Requisicoes, Acao.Excluir).Marcada);
+        Assert.Equal(1, vm.Ajustes);
+        vm.RestaurarGrupoCommand.Execute(null);
+        Assert.Equal(0, vm.Ajustes);
+    }
+
+    [Fact]
+    public async Task Alterar_senha_valida_e_manda_pedir_troca()
+    {
+        var id = Guid.NewGuid();
+        var api = new Api { Ficha = new UsuarioFicha(id, new UsuarioDados("Ana Souza", "ana@x.com", Roles.Buyer, true, [], []), [Eng], [], false, null) };
+        var vm = api.Criar(id);
+        await vm.CarregarAsync();
+        vm.AbrirAlterarSenhaCommand.Execute(null);
+        Assert.True(vm.AlterandoSenha);
+        (vm.NovaSenha, vm.ConfirmacaoSenha) = ("Engebag2026", "Outra2026");
+        await vm.SalvarSenhaCommand.ExecuteAsync(null);
+        Assert.Null(api.SenhaDefinida);
+        Assert.NotNull(vm.ErroSenha);
+
+        vm.ConfirmacaoSenha = "Engebag2026";
+        await vm.SalvarSenhaCommand.ExecuteAsync(null);
+        Assert.Equal(new SenhaUsuarioRequest("Engebag2026", true), api.SenhaDefinida);
+        Assert.False(vm.AlterandoSenha);
+        Assert.Equal("Senha alterada.", vm.AvisoAcesso);
+        Assert.Equal("", vm.NovaSenha);
     }
 }

@@ -29,7 +29,9 @@ public sealed record TokenResponse(string AccessToken, string RefreshToken, int 
 public sealed record MeResponse(
     Guid UserId, Guid CompanyId, string CompanyName, string Role, string Name, string DisplayName, string Email,
     string? AvatarUrl, bool MustChangePassword, bool CanRequest, bool IsApprover, bool IsBuyer, bool IsReceiver,
-    IReadOnlyList<string>? Departments = null);
+    IReadOnlyList<string>? Departments = null,
+    // Telas e ações que a pessoa pode usar ("compras.requisicoes:INCLUIR"); null = API antiga.
+    IReadOnlyList<string>? Permissoes = null);
 
 // ---- Requisições ----
 public sealed record RequisitionRow(
@@ -81,12 +83,18 @@ public sealed record GrupoDados(
 
 // ---- Usuários e permissões (Cadastros › Usuários, pedido de 03/12/2026; só ADMIN) ----
 public sealed record UsuarioLinha(
-    Guid Id, string Nome, string Email, string Papel, bool Ativo, bool TrocarSenha, DateTimeOffset? UltimoAcesso, int Empresas, int Setores);
+    Guid Id, string Nome, string Email, string Papel, bool Ativo, bool TrocarSenha, DateTimeOffset? UltimoAcesso, int Empresas, int Setores,
+    int Ajustes = 0);   // permissões de tela que diferem do grupo
 // Permissões das Requisições (especificação, seção 3): por empresa do grupo e por setor.
 public sealed record PermissaoEmpresa(Guid EmpresaId, bool Pedir, bool Comprar, bool Receber);
 public sealed record PermissaoSetor(Guid SetorId, bool Criar, bool VerSetor, bool Gestor, bool Diretor);
+// Papel = o grupo (ADMIN, BUYER, REQUESTER). Telas: as ações marcadas ("tela:ACAO"); a API grava
+// só o que difere do grupo. null = o padrão do grupo.
 public sealed record UsuarioDados(
-    string Nome, string Email, string Papel, bool Ativo, IReadOnlyList<PermissaoEmpresa> Empresas, IReadOnlyList<PermissaoSetor> Setores);
+    string Nome, string Email, string Papel, bool Ativo, IReadOnlyList<PermissaoEmpresa> Empresas, IReadOnlyList<PermissaoSetor> Setores,
+    IReadOnlyList<string>? Telas = null);
+// Senha definida pelo administrador; ExigirTroca pede uma nova no próximo acesso.
+public sealed record SenhaUsuarioRequest(string Senha, bool ExigirTroca);
 public sealed record OpcaoEmpresa(Guid Id, int? Codigo, string Nome, string Sigla, bool Ativa);
 public sealed record OpcaoSetor(Guid Id, string Nome, string Empresas, bool Ativo);
 // Ficha para a janela: os dados (null num usuário novo), todas as empresas e setores do grupo,

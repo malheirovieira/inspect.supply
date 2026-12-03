@@ -4,6 +4,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using InspectSupply.Desktop.Services;
 using InspectSupply.Domain.Contracts;
+using InspectSupply.Domain.Permissoes;
 using InspectSupply.Domain.Requisicoes;
 
 namespace InspectSupply.Desktop.Views;
@@ -59,12 +60,15 @@ public partial class ListPage : UserControl
         SearchBox.Visibility = mode == ListMode.Approvals ? Visibility.Collapsed : Visibility.Visible;
         // Incluir: sempre à vista na tela de Requisições; sem permissão de pedir, fica apagado
         // e a dica explica (antes o botão sumia e a pessoa não sabia por quê).
-        var podePedir = ApiClient.Current.Me?.CanRequest == true;
+        var me = ApiClient.Current.Me;
+        var podePedir = me?.CanRequest == true && me.Pode(Permissoes.Requisicoes, Acao.Incluir);
         NewGroup.Visibility = mode == ListMode.Requisitions ? Visibility.Visible : Visibility.Collapsed;
         NewButton.IsEnabled = podePedir;
         NewButton.ToolTip = podePedir
             ? "Incluir requisição (Insert)"
-            : "Você ainda não pode criar requisições: falta a permissão de pedir numa empresa e de criar num setor. Fale com o administrador.";
+            : me?.Pode(Permissoes.Requisicoes, Acao.Incluir) == false
+                ? "Você não tem a permissão de incluir requisições. Fale com o administrador."
+                : "Você ainda não pode criar requisições: falta a permissão de pedir numa empresa e de criar num setor. Fale com o administrador.";
     }
 
     private ViewModels.TelaRequisicoesViewModel? Tela => DataContext as ViewModels.TelaRequisicoesViewModel;
@@ -147,6 +151,11 @@ public partial class ListPage : UserControl
         if (Table.SelectedItem is not RequisitionRowView view) return;
         var owner = Window.GetWindow(this);
         var admin = ApiClient.Current.Me?.Role == Roles.Admin;
+        if (ApiClient.Current.Me?.Pode(Permissoes.Requisicoes, Acao.Excluir) == false)
+        {
+            MessageBox.Show(owner, "Você não tem a permissão de excluir requisições.", "Excluir", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
         if (view.Row.Status != "RASCUNHO" || (!view.Row.Mine && !admin))
         {
             MessageBox.Show(owner, "Só os seus rascunhos podem ser excluídos.", "Excluir", MessageBoxButton.OK, MessageBoxImage.Information);

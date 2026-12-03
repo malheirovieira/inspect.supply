@@ -4,6 +4,8 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using InspectSupply.Domain.Contracts;
 using InspectSupply.Domain.Requisicoes;
+using InspectSupply.Domain.Permissoes;
+using Perm = InspectSupply.Domain.Permissoes.Permissoes;
 using U = InspectSupply.Domain.Usuarios.Usuarios;
 
 namespace InspectSupply.Desktop.ViewModels;
@@ -19,13 +21,13 @@ public sealed class UsuarioLinhaView(UsuarioLinha linha)
     public Guid Id => Linha.Id;
     public string Nome => Linha.Nome;
     public string Email => Linha.Email;
-    public string Papel => U.Rotulo(Linha.Papel);
+    public string Grupo => U.Rotulo(Linha.Papel);
     public string Tom => !Linha.Ativo ? "inativo" : Linha.TrocarSenha ? "pendente" : "ativo";
     public string Situacao => !Linha.Ativo ? "Desativado" : Linha.TrocarSenha ? "Aguardando 1º acesso" : "Ativo";
     public string Permissoes => Linha.Papel == Roles.Admin
         ? "Todas (administrador)"
-        : Linha.Empresas == 0 && Linha.Setores == 0 ? "Nenhuma"
-        : $"{Contar(Linha.Empresas, "empresa", "empresas")} · {Contar(Linha.Setores, "setor", "setores")}";
+        : (Linha.Empresas == 0 && Linha.Setores == 0 ? "Nenhuma empresa ou setor" : $"{Contar(Linha.Empresas, "empresa", "empresas")} · {Contar(Linha.Setores, "setor", "setores")}")
+          + (Linha.Ajustes > 0 ? $" · {Contar(Linha.Ajustes, "ajuste", "ajustes")}" : "");
     public string UltimoAcesso => Linha.UltimoAcesso is { } d ? d.ToLocalTime().ToString("dd/MM/yyyy HH:mm", Br) : "Nunca entrou";
 
     private static string Contar(int n, string um, string varios) => n == 1 ? $"1 {um}" : $"{n} {varios}";
@@ -129,27 +131,129 @@ public sealed partial class PermissaoSetorLinha(OpcaoSetor setor) : ObservableOb
     public PermissaoSetor ParaGravar() => new(Id, Criar, VerSetor, Gestor, Diretor);
 }
 
+// ---- Grade de telas e ações (grupo como modelo, ajuste por usuário; decisões de 03/12/2026) ----
+
+// Uma caixa da grade. Ajustada: difere do padrão do grupo (aparece em laranja).
+public sealed partial class CelulaPermissao(string tela, string acao, Action mudou) : ObservableObject
+{
+    public string Tela { get; } = tela;
+    public string Acao { get; } = acao;
+    public string Chave => Perm.Chave(Tela, Acao);
+    public string Nome => Domain.Permissoes.Acao.Rotulo(Acao);
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Ajustada))]
+    private bool _marcada;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Ajustada))]
+    private bool _padrao;
+
+    // Administrador: tudo marcado e travado.
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Ajustada))]
+    private bool _travada;
+
+    public bool Ajustada => !Travada && Marcada != Padrao;
+
+    partial void OnMarcadaChanged(bool value) => mudou();
+}
+
+// Uma tela na grade: uma caixa por ação que existe nela (null = a ação não se aplica).
+public sealed class TelaPermissaoLinha
+{
+    public TelaPermissaoLinha(TelaDePermissao tela, Action mudou)
+    {
+        Nome = tela.Nome;
+        Detalhe = tela.Detalhe;
+        Celulas = tela.Acoes.Select(a => new CelulaPermissao(tela.Chave, a, mudou)).ToList();
+    }
+
+    public string Nome { get; }
+    public string? Detalhe { get; }
+    public bool TemDetalhe => Detalhe is not null;
+    public IReadOnlyList<CelulaPermissao> Celulas { get; }
+
+    private CelulaPermissao? De(string acao) => Celulas.FirstOrDefault(c => c.Acao == acao);
+    public CelulaPermissao? Consultar => De(Domain.Permissoes.Acao.Consultar);
+    public CelulaPermissao? Incluir => De(Domain.Permissoes.Acao.Incluir);
+    public CelulaPermissao? Alterar => De(Domain.Permissoes.Acao.Alterar);
+    public CelulaPermissao? Excluir => De(Domain.Permissoes.Acao.Excluir);
+    public CelulaPermissao? Cancelar => De(Domain.Permissoes.Acao.Cancelar);
+    public CelulaPermissao? Aprovar => De(Domain.Permissoes.Acao.Aprovar);
+}
+
+public sealed record ModuloPermissoes(string Nome, IReadOnlyList<TelaPermissaoLinha> Telas);
+
+// Linha da explicação do grupo: "Compras" — "Requisições (consultar, incluir...) · ...".
+public sealed record LinhaGrupo(string Modulo, string Texto);
+
 // Janela "Novo usuário" / "Dados do usuário": seções Dados e Permissões à esquerda. Ao
 // cadastrar (ou gerar nova senha), mostra a senha temporária uma única vez antes de fechar.
 public sealed partial class CadastroUsuarioViewModel : ObservableObject
 {
     public const string SecaoDados = "dados";
+    public const string SecaoTelas = "telas";
     public const string SecaoPermissoes = "permissoes";
 
     public sealed record Api(
         Func<Task<UsuarioFicha?>> Carregar,
         Func<UsuarioDados, Task<UsuarioSalvo>> Salvar,
-        Func<Task<UsuarioSalvo>> NovaSenha);
+        Func<Task<UsuarioSalvo>> NovaSenha,
+        Func<SenhaUsuarioRequest, Task<UsuarioSalvo>>? DefinirSenha = null);
 
     private readonly Api _api;
     private bool _ativoGravado = true;
+    private bool _preenchendo;
 
     public CadastroUsuarioViewModel(Guid? id, Api api)
     {
         Id = id;
         _api = api;
         _papel = Papeis[^1];
+        ModulosPermissao = Perm.Telas.GroupBy(t => t.Modulo)
+            .Select(m => new ModuloPermissoes(m.Key, m.Select(t => new TelaPermissaoLinha(t, AtualizarAjustes)).ToList()))
+            .ToList();
+        AplicarGrupo(redefinir: true);
     }
+
+    // ---- Telas e ações ----
+
+    public IReadOnlyList<ModuloPermissoes> ModulosPermissao { get; }
+    private IEnumerable<CelulaPermissao> Celulas => ModulosPermissao.SelectMany(m => m.Telas).SelectMany(t => t.Celulas);
+
+    [ObservableProperty] private IReadOnlyList<LinhaGrupo> _descricaoGrupo = [];
+    [ObservableProperty] private int _ajustes;
+
+    public string TextoAjustes => EhAdministrador
+        ? "Administrador tem todas as telas e ações; as caixas ficam travadas."
+        : Ajustes == 0 ? "Igual ao padrão do grupo."
+        : Ajustes == 1 ? "1 ajuste em relação ao grupo (caixa com fundo laranja)." : $"{Ajustes} ajustes em relação ao grupo (caixas com fundo laranja).";
+
+    partial void OnAjustesChanged(int value) => OnPropertyChanged(nameof(TextoAjustes));
+
+    // Troca de grupo: as caixas voltam ao padrão do novo grupo (o que estava ajustado se perde).
+    partial void OnPapelChanged(PapelOpcao value) => AplicarGrupo(redefinir: !_preenchendo);
+
+    private void AplicarGrupo(bool redefinir)
+    {
+        var padrao = Perm.Padrao(Papel.Valor);
+        var admin = EhAdministrador;
+        foreach (var c in Celulas)
+        {
+            c.Padrao = padrao.Contains(c.Chave);
+            c.Travada = admin;
+            if (redefinir || admin) c.Marcada = admin || c.Padrao;
+        }
+        DescricaoGrupo = Perm.Descrever(Papel.Valor).Select(l => new LinhaGrupo(l.Modulo, l.Texto)).ToList();
+        AtualizarAjustes();
+        OnPropertyChanged(nameof(TextoAjustes));
+    }
+
+    private void AtualizarAjustes() => Ajustes = Celulas.Count(c => c.Ajustada);
+
+    [RelayCommand]
+    private void RestaurarGrupo() => AplicarGrupo(redefinir: true);
 
     public Guid? Id { get; }
     public bool Novo => Id is null;
@@ -172,14 +276,15 @@ public sealed partial class CadastroUsuarioViewModel : ObservableObject
     public Action<string> Copiar { get; set; } = _ => { };
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(EmDados), nameof(EmPermissoes))]
+    [NotifyPropertyChangedFor(nameof(EmDados), nameof(EmTelas), nameof(EmPermissoes))]
     private string _secao = SecaoDados;
 
     public bool EmDados => Secao == SecaoDados;
+    public bool EmTelas => Secao == SecaoTelas;
     public bool EmPermissoes => Secao == SecaoPermissoes;
 
     [RelayCommand]
-    private void IrPara(string? secao) => Secao = secao == SecaoPermissoes ? SecaoPermissoes : SecaoDados;
+    private void IrPara(string? secao) => Secao = secao is SecaoTelas or SecaoPermissoes ? secao : SecaoDados;
 
     [ObservableProperty] private string _nome = "";
     [ObservableProperty] private string _email = "";
@@ -204,7 +309,7 @@ public sealed partial class CadastroUsuarioViewModel : ObservableObject
     [ObservableProperty] private bool _carregando = true;
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(SalvarCommand), nameof(GerarSenhaCommand))]
+    [NotifyCanExecuteChangedFor(nameof(SalvarCommand), nameof(GerarSenhaCommand), nameof(SalvarSenhaCommand))]
     private bool _salvando;
 
     // Pergunta "Gerar nova senha?" dentro da própria janela.
@@ -239,7 +344,13 @@ public sealed partial class CadastroUsuarioViewModel : ObservableObject
         {
             Nome = d.Nome;
             Email = d.Email;
-            Papel = Papeis.FirstOrDefault(p => p.Valor == d.Papel) ?? Papeis[^1];
+            _preenchendo = true;
+            try { Papel = Papeis.FirstOrDefault(p => p.Valor == d.Papel) ?? Papeis[^1]; }
+            finally { _preenchendo = false; }
+            // Telas marcadas: as que valem para a pessoa hoje (grupo + ajustes).
+            var marcadas = d.Telas is { } t ? t.ToHashSet() : Perm.Padrao(d.Papel);
+            foreach (var c in Celulas) c.Marcada = EhAdministrador || marcadas.Contains(c.Chave);
+            AtualizarAjustes();
             Ativo = _ativoGravado = d.Ativo;
             UltimoAcesso = ficha.UltimoAcesso is { } u ? $"Último acesso em {u.ToLocalTime():dd/MM/yyyy HH:mm}." : "Ainda não entrou no SUPPLY.";
             foreach (var p in d.Empresas)
@@ -253,7 +364,8 @@ public sealed partial class CadastroUsuarioViewModel : ObservableObject
     }
 
     public UsuarioDados Dados() => new(Nome, Email, Papel.Valor, Ativo,
-        Empresas.Select(e => e.ParaGravar()).ToList(), Setores.Select(s => s.ParaGravar()).ToList());
+        Empresas.Select(e => e.ParaGravar()).ToList(), Setores.Select(s => s.ParaGravar()).ToList(),
+        EhAdministrador ? null : Celulas.Where(c => c.Marcada).Select(c => c.Chave).ToList());
 
     private bool Livre() => !Salvando;
 
@@ -286,8 +398,53 @@ public sealed partial class CadastroUsuarioViewModel : ObservableObject
         Fechou?.Invoke();
     }
 
+    // ---- Alterar a senha (o administrador digita; decisão de 03/12/2026) ----
+
+    [ObservableProperty] private bool _alterandoSenha;
+    [ObservableProperty] private string _novaSenha = "";
+    [ObservableProperty] private string _confirmacaoSenha = "";
+    [ObservableProperty] private bool _exigirTroca = true;
+    [ObservableProperty] private string? _erroSenha;
+    [ObservableProperty] private string? _avisoAcesso;
+
     [RelayCommand]
-    private void PedirSenha() => ConfirmandoSenha = true;
+    private void AbrirAlterarSenha()
+    {
+        ConfirmandoSenha = false;
+        (NovaSenha, ConfirmacaoSenha, ExigirTroca, ErroSenha, AvisoAcesso) = ("", "", true, null, null);
+        AlterandoSenha = true;
+    }
+
+    [RelayCommand]
+    private void CancelarAlterarSenha()
+    {
+        AlterandoSenha = false;
+        (NovaSenha, ConfirmacaoSenha, ErroSenha) = ("", "", null);
+    }
+
+    [RelayCommand(CanExecute = nameof(Livre))]
+    private async Task SalvarSenhaAsync()
+    {
+        if (U.ValidarSenha(NovaSenha, ConfirmacaoSenha) is { } erro) { ErroSenha = erro.Mensagem; return; }
+        if (_api.DefinirSenha is null) return;
+        ErroSenha = null;
+        Salvando = true;
+        UsuarioSalvo r;
+        try { r = await _api.DefinirSenha(new SenhaUsuarioRequest(NovaSenha, ExigirTroca)); }
+        finally { Salvando = false; }
+        if (!r.Ok) { ErroSenha = r.Message ?? "Não foi possível alterar a senha."; return; }
+        AlterandoSenha = false;
+        (NovaSenha, ConfirmacaoSenha) = ("", "");
+        AvisoAcesso = r.Message ?? "Senha alterada.";
+        Salvou?.Invoke();
+    }
+
+    [RelayCommand]
+    private void PedirSenha()
+    {
+        AlterandoSenha = false;
+        ConfirmandoSenha = true;
+    }
 
     [RelayCommand]
     private void CancelarSenha() => ConfirmandoSenha = false;

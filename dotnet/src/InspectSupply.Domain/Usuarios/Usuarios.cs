@@ -14,9 +14,9 @@ public static partial class Usuarios
 
     public static readonly IReadOnlyDictionary<string, string> Dicas = new Dictionary<string, string>
     {
-        [Roles.Admin] = "Tudo, inclusive a Parametrização e este cadastro. Faz tudo nas requisições, em todas as empresas e setores, inclusive aprovar o próprio pedido.",
-        [Roles.Buyer] = "Compras, catálogo, fornecedores, estoque e logística, conforme a seção Permissões.",
-        [Roles.Requester] = "Faz requisições e acompanha as suas, conforme a seção Permissões.",
+        [Roles.Admin] = "Tem tudo, sempre: todas as telas e ações, Usuários e Parametrização. Nas requisições, age em todas as empresas e setores, inclusive no próprio pedido.",
+        [Roles.Buyer] = "Todas as telas de Compras, Estoque, Logística, Recebimento, Cadastros e Relatórios. Empresa e setor dizem onde compra, recebe e aprova.",
+        [Roles.Requester] = "Faz e acompanha requisições, aprova nos setores em que for gestor ou diretor, acompanha entregas e consulta o estoque.",
     };
 
     public static string Rotulo(string papel) => Roles.Labels.TryGetValue(papel, out var r) ? r : papel;
@@ -28,8 +28,9 @@ public static partial class Usuarios
         if (nome is null || nome.Length < 3 || nome.Length > 120) erros["nome"] = "Informe o nome completo (3 a 120 caracteres).";
         var email = d.Email?.Trim().ToLowerInvariant() ?? "";
         if (email.Length > 160 || !EmailValido().IsMatch(email)) erros["email"] = "E-mail inválido.";
-        if (!Papeis.Contains(d.Papel)) erros["papel"] = "Escolha o papel.";
-        var valor = new UsuarioDados(nome ?? "", email, d.Papel, d.Ativo, LimparEmpresas(d.Empresas), LimparSetores(d.Setores));
+        if (!Papeis.Contains(d.Papel)) erros["papel"] = "Escolha o grupo.";
+        var telas = d.Telas?.Where(t => t is not null).Distinct().ToList();
+        var valor = new UsuarioDados(nome ?? "", email, d.Papel, d.Ativo, LimparEmpresas(d.Empresas), LimparSetores(d.Setores), telas);
         return new Cadastro.Resultado<UsuarioDados>(erros.Count == 0 ? valor : null, erros);
     }
 
@@ -51,6 +52,17 @@ public static partial class Usuarios
         if (euMesmo && papelAtual == Roles.Admin && papelNovo != Roles.Admin) return "Você não pode tirar o seu próprio papel de administrador.";
         var perdeAdmin = papelAtual == Roles.Admin && ativoAtual && (papelNovo != Roles.Admin || !ativoNovo);
         if (perdeAdmin && adminsAtivos <= 1) return "A conta precisa de ao menos um administrador ativo.";
+        return null;
+    }
+
+    // Senha definida pelo administrador: ao menos 8 caracteres, com letras e números, e a
+    // confirmação igual. Devolve (campo, mensagem) ou null.
+    public static (string Campo, string Mensagem)? ValidarSenha(string senha, string confirmacao)
+    {
+        if (senha.Length < Perfil.Perfil.MinSenha || !senha.Any(char.IsLetter) || !senha.Any(char.IsDigit))
+            return ("senha", $"Use pelo menos {Perfil.Perfil.MinSenha} caracteres, com letras e números.");
+        if (senha.Length > 72) return ("senha", "Use no máximo 72 caracteres.");
+        if (senha != confirmacao) return ("confirmacao", "A confirmação não confere com a senha.");
         return null;
     }
 
