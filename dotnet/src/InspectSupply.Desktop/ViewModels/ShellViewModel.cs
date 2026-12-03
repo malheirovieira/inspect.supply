@@ -31,11 +31,12 @@ public sealed partial class ShellViewModel : ObservableObject
         Versao = $"Versão {VersaoDoApp()}";
 
         // O menu mostra o que a pessoa pode abrir; a API confere tudo de novo em cada ação.
-        bool Permitida(ListMode modo) => modo switch
+        bool Permitida(TelaCatalogo tela) => tela switch
         {
-            ListMode.Approvals => me.IsApprover,
-            ListMode.PurchaseQueue => me.IsBuyer,
-            ListMode.ReceiptQueue => me.IsReceiver,
+            { Lista: ListMode.Approvals } => me.IsApprover,
+            { Lista: ListMode.PurchaseQueue } => me.IsBuyer,
+            { Lista: ListMode.ReceiptQueue } => me.IsReceiver,
+            { Propria: TelaPropria.Usuarios } => me.Role == Domain.Requisicoes.Roles.Admin,
             _ => true,
         };
         Modulos = CatalogoTelas.Modulos.Select(m => new ModuloMenuViewModel(m, Permitida, AbrirTela)).ToList();
@@ -266,7 +267,47 @@ public sealed partial class ShellViewModel : ObservableObject
         FecharMenus();
         var id = $"{item.Modulo.Id}/{item.Nome}";
         Abas.Abrir(id, () => new AbaViewModel(id, item.Nome, item.Modulo.Id, item.Modulo.Nome, item.Modulo.Icone,
-            item.Lista is { } modo ? NovaLista(modo, item.Nome) : new TelaPendenteViewModel(item.Nome, item.Modulo.Nome, item.Descricao)));
+            item switch
+            {
+                { Lista: { } modo } => NovaLista(modo, item.Nome),
+                { Propria: TelaPropria.Usuarios } => NovaTelaUsuarios(),
+                _ => new TelaPendenteViewModel(item.Nome, item.Modulo.Nome, item.Descricao),
+            }));
+    }
+
+    // ---- Cadastros › Usuários (só ADMIN; a API confere de novo) ----
+
+    // A ficha do usuário é uma janela própria do Windows: a View a abre.
+    public event Action<CadastroUsuarioViewModel>? PediuJanelaUsuario;
+
+    private TelaUsuariosViewModel NovaTelaUsuarios()
+    {
+        var tela = new TelaUsuariosViewModel(new TelaUsuariosViewModel.Api(async q =>
+        {
+            try { return await _api.GetAsync<List<UsuarioLinha>>($"/usuarios?q={Uri.EscapeDataString(q)}"); }
+            catch (ApiException) { return null; }
+        }));
+        tela.PediuCadastro += id => AbrirUsuario(id, tela);
+        return tela;
+    }
+
+    private void AbrirUsuario(Guid? id, TelaUsuariosViewModel lista)
+    {
+        FecharMenus();
+        var ficha = new CadastroUsuarioViewModel(id, new CadastroUsuarioViewModel.Api(
+            async () => { try { return await _api.GetAsync<UsuarioFicha>(id is { } u ? $"/usuarios/{u}" : "/usuarios/opcoes"); } catch (ApiException) { return null; } },
+            async dados =>
+            {
+                try { return await (id is { } u ? _api.PutAsync<UsuarioSalvo>($"/usuarios/{u}", dados) : _api.PostAsync<UsuarioSalvo>("/usuarios", dados)); }
+                catch (ApiException ex) { return new UsuarioSalvo(false, Message: ex.Message); }
+            },
+            async () =>
+            {
+                try { return id is { } u ? await _api.PostAsync<UsuarioSalvo>($"/usuarios/{u}/senha", new { }) : new UsuarioSalvo(false); }
+                catch (ApiException ex) { return new UsuarioSalvo(false, Message: ex.Message); }
+            }));
+        ficha.Salvou += () => _ = lista.CarregarAsync();
+        PediuJanelaUsuario?.Invoke(ficha);
     }
 
     private TelaRequisicoesViewModel NovaLista(ListMode modo, string titulo)

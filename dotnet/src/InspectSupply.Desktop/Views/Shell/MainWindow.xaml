@@ -4,6 +4,7 @@
         xmlns:c="clr-namespace:InspectSupply.Desktop.Controles"
         xmlns:vm="clr-namespace:InspectSupply.Desktop.ViewModels"
         xmlns:v="clr-namespace:InspectSupply.Desktop.Views"
+        xmlns:vu="clr-namespace:InspectSupply.Desktop.Views.Usuarios"
         Title="SUPPLY" Style="{StaticResource Estilo.Janela}"
         MinWidth="{StaticResource Janela.LarguraMinimaPrincipal}" MinHeight="{StaticResource Janela.AlturaMinimaPrincipal}"
         Width="{StaticResource Janela.LarguraInicial}" Height="{StaticResource Janela.AlturaInicial}"
@@ -35,6 +36,10 @@
         <!-- Conteúdo das abas. -->
         <DataTemplate DataType="{x:Type vm:TelaRequisicoesViewModel}">
             <v:ListPage Margin="{StaticResource Padding.Tela}" />
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type vm:TelaUsuariosViewModel}">
+            <vu:UsuariosPage Margin="{StaticResource Padding.Tela}" />
         </DataTemplate>
 
         <!-- Tela pendente: área branca encostada nas bordas, com o aviso no centro (estilo TOTVS). -->

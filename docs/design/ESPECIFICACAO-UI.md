@@ -149,12 +149,12 @@ Decisão de 02/12/2026: o "SUPPLY" grande do Início é **estático**: fica cent
 | Logística | Planejamento | Planejamento de carga, Agendamento |
 | Logística | Operação | Checklist de carregamento, Expedição |
 | Recebimento | Movimentos | Conferência física ✓, Descarga |
+| Cadastros | Acesso | Usuários ✓ (só administrador; antes "Parametrização › Usuários e perfis") |
 | Cadastros | Cadastros | Fornecedores, Produtos e materiais, Clientes, Transportadoras e cidades |
 | Relatórios | Relatórios | Compras por fornecedor, Posição de estoque, Recebimentos do período, Cargas expedidas |
-| Parametrização | Acesso | Usuários e perfis |
 | Parametrização | Sistema | Parâmetros do sistema |
 
-✓ = tela pronta (as listas de Requisições). "Solicitação de compra" passou a se chamar **Requisições**.
+✓ = tela pronta (as listas de Requisições e Usuários). "Solicitação de compra" passou a se chamar **Requisições**.
 
 ### 2.4 Área de trabalho, barra lateral e Início
 
@@ -331,6 +331,44 @@ O diálogo tem 520 px, margem superior de 72, `Raio.Cartao`, borda `Cor.Borda` e
   - "Sair da conta" encerra a sessão e volta ao login. Quando o próprio app fecha a janela (sessão expirada ou saída pelo Meu perfil), não pergunta.
 
 ---
+
+### 5.3 Cadastros › Usuários (decisão de 03/12/2026)
+
+Só o papel **Administrador** abre (para os outros, "Sem acesso"); a API confere de novo em cada chamada.
+
+- **Lista (aba):** a mesma moldura das listas de Requisições, sem cartão.
+  - Barra: **+ Incluir** (Insert) · busca "Nome ou e-mail" (Enter) · pesquisar · limpar · abrir o selecionado (lápis).
+  - Grade: Nome (seminegrito) · E-mail (login) · Papel · Situação · Permissões · Último acesso.
+  - Selo da situação: **Ativo** (verde), **Aguardando 1º acesso** (amarelo; ainda não trocou a senha temporária) e **Desativado** (cinza).
+  - Permissões: "Todas (administrador)", "Nenhuma" ou "2 empresas · 1 setor".
+  - Duplo clique ou Enter abre a ficha.
+- **Ficha:** janela própria do Windows (880×740, mínimo 680×520), com a barra escura como a da empresa.
+  - À esquerda, as seções **Dados** e **Permissões** (botões de 38 px; a aberta tem fundo `Cor.PrimariaClara`, texto `Cor.PrimariaEscura` e traço laranja de 3 px à esquerda).
+  - Rodapé: erro à esquerda · Cancelar · Cadastrar usuário / Salvar alterações.
+  - **Dados:** nome completo, e-mail (login; só leitura depois de criado), papel (com a dica do papel embaixo).
+  - Na alteração, a seção Acesso traz:
+    - o último acesso;
+    - "Acesso ativo", que a própria pessoa não desmarca;
+    - **Gerar nova senha**, com a confirmação dentro da janela. Não aparece para a própria pessoa, que troca a senha pelo Meu perfil.
+  - **Permissões:** duas grades com caixas de marcação.
+    - **Por empresa do grupo:** Código (laranja) · Empresa · sigla · Pedir · Comprar · Receber.
+    - **Por setor:** Setor · Empresas ligadas · Criar · Ver o setor · Gestor · Diretor.
+    - Empresas e setores inativos aparecem com "(inativa)" ou "(inativo)".
+    - Linha sem nenhuma marcação não é gravada.
+    - Com o papel Administrador, um aviso amarelo explica que ele já tem tudo e que as marcações valem para os avisos do sino.
+- **Senha temporária:** ao cadastrar ou gerar nova senha, o formulário dá lugar a:
+  - "Senha temporária", com a senha em letra de largura fixa (22 px) numa caixa cinza;
+  - o aviso "aparece só agora e não fica guardada";
+  - os botões **Copiar senha** (vira "Copiada ✓") e **Concluir**. No cadastro novo, Concluir fecha a janela; na nova senha, volta ao formulário.
+- **Caixa de marcação** (padrão do app): quadrado de 16 px, raio 4, borda `Cor.BordaCampo`.
+  - Ao passar o mouse, borda laranja.
+  - Marcada: fundo e borda `Cor.Primaria` com ✓ branco de traço 2.
+  - Desabilitada: fundo `Cor.CabecalhoTabela`.
+- **Regras (API e domínio):**
+  - O login é criado no Supabase Auth com a senha temporária e a troca é obrigatória no primeiro acesso.
+  - Desativar bloqueia o login, e os dados continuam.
+  - Ninguém se desativa nem tira o próprio papel de administrador, e a conta mantém ao menos um administrador ativo.
+  - Usuário e permissões são gravados na mesma transação.
 
 ## 6. Login (janela de 1080×820, sem borda, fundo `Cor.FundoLogin`)
 

@@ -163,7 +163,11 @@ tela, `check:browser` e `check:design`. Com banco, testar a tela de verdade em `
   avisar: `lib/requisicoes/notify.ts`; gravação: `services/requisicoesNotify.ts`); PDF
   em `/compras/requisicoes/<id>/pdf` (`lib/requisicoes/pdf.ts`, `pdf-lib`); previsões de
   chegada das compradas na Agenda, com link para a requisição.
-- Usuários: Parametrização › Usuários e acesso convida (login no Supabase Auth com
+- Usuários no app desktop: **Cadastros › Usuários** (decisão de 03/12/2026, só ADMIN), lista e ficha
+  com as seções Dados e Permissões (por empresa: pedir, comprar, receber; por setor: criar, ver o
+  setor, gestor, diretor). API em `Api/Endpoints/UsuariosEndpoints.cs`; regras em
+  `Domain/Usuarios/Usuarios.cs`; tela em `Views/Usuarios/` e `Views/Dialogos/CadastroUsuarioWindow`.
+- Usuários na versão web: Parametrização › Usuários e acesso convida (login no Supabase Auth com
   senha temporária mostrada uma vez e troca obrigatória), muda o papel, desativa
   (bloqueia o login no Auth e `users.active = false`) e gera nova senha. Regras e
   travas (nunca ficar sem administrador) em `lib/users/userAccess.ts`.

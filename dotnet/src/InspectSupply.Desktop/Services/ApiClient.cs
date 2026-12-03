@@ -245,6 +245,17 @@ public sealed class ApiClient
         return await ReadResultAsync(response);
     }
 
+    // POST/PUT que devolvem uma resposta própria (ex.: UsuarioSalvo, com a senha temporária).
+    public Task<T> PostAsync<T>(string path, object body) where T : class => SendForAsync<T>(HttpMethod.Post, path, body);
+    public Task<T> PutAsync<T>(string path, object body) where T : class => SendForAsync<T>(HttpMethod.Put, path, body);
+
+    private async Task<T> SendForAsync<T>(HttpMethod method, string path, object body) where T : class
+    {
+        using var response = await SendAsync(() => new HttpRequestMessage(method, path) { Content = JsonContent.Create(body, options: Json) });
+        if (!response.IsSuccessStatusCode) throw new ApiException("Não foi possível concluir. Tente novamente.");
+        return await response.Content.ReadFromJsonAsync<T>(Json) ?? throw new ApiException("Resposta inválida do servidor.");
+    }
+
     public async Task<ActionResult> DeleteAsync(string path)
     {
         using var response = await SendAsync(() => new HttpRequestMessage(HttpMethod.Delete, path));

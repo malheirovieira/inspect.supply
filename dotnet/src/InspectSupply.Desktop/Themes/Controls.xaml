@@ -1637,4 +1637,148 @@
             </Setter.Value>
         </Setter>
     </Style>
+
+    <!-- ============ Cadastros › Usuários (pedido de 03/12/2026) ============ -->
+
+    <!-- Caixa de marcação: quadrado de 16 com raio 4; marcada, fundo laranja e ✓ branco. -->
+    <Style TargetType="CheckBox">
+        <Setter Property="FontFamily" Value="{StaticResource Fonte.Padrao}" />
+        <Setter Property="FontSize" Value="{StaticResource Fonte.Tamanho.Apoio}" />
+        <Setter Property="Foreground" Value="{StaticResource Pincel.Texto}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="CheckBox">
+                    <StackPanel Orientation="Horizontal" Background="Transparent">
+                        <Border x:Name="Caixa" Width="{StaticResource Tamanho.Marcacao}" Height="{StaticResource Tamanho.Marcacao}" VerticalAlignment="Center"
+                                CornerRadius="{StaticResource Raio.Marcacao}" BorderThickness="1"
+                                BorderBrush="{StaticResource Pincel.BordaCampo}" Background="{StaticResource Pincel.Superficie}">
+                            <c:Icone x:Name="Marca" Geometria="{StaticResource Icone.Marcado}" Tamanho="{StaticResource Tamanho.IconeMarcacao}"
+                                     Traco="{StaticResource Traco.Marcacao}" Foreground="{StaticResource Pincel.TextoInverso}"
+                                     HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" />
+                        </Border>
+                        <ContentPresenter x:Name="Texto" Margin="{StaticResource Margem.TextoMarcacao}" VerticalAlignment="Center" RecognizesAccessKey="True" />
+                    </StackPanel>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="HasContent" Value="False">
+                            <Setter TargetName="Texto" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Caixa" Property="BorderBrush" Value="{StaticResource Pincel.Primaria}" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Caixa" Property="BorderBrush" Value="{StaticResource Pincel.PrimariaEscura}" />
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Caixa" Property="Background" Value="{StaticResource Pincel.Primaria}" />
+                            <Setter TargetName="Caixa" Property="BorderBrush" Value="{StaticResource Pincel.Primaria}" />
+                            <Setter TargetName="Marca" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Caixa" Property="Background" Value="{StaticResource Pincel.CabecalhoTabela}" />
+                            <Setter TargetName="Caixa" Property="BorderBrush" Value="{StaticResource Pincel.Borda}" />
+                            <Setter Property="Foreground" Value="{StaticResource Pincel.Inativo}" />
+                            <Setter Property="Cursor" Value="Arrow" />
+                        </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsEnabled" Value="False" />
+                                <Condition Property="IsChecked" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="Caixa" Property="Background" Value="{StaticResource Pincel.PrimariaDesabilitada}" />
+                            <Setter TargetName="Caixa" Property="BorderBrush" Value="{StaticResource Pincel.PrimariaDesabilitada}" />
+                        </MultiTrigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Seção da janela de cadastro (Dados, Permissões): a aberta fica com fundo laranja-claro e traço laranja. -->
+    <Style x:Key="Botao.SecaoCadastro" TargetType="Button" BasedOn="{StaticResource Botao.Base}">
+        <Setter Property="Height" Value="{StaticResource Altura.SecaoCadastro}" />
+        <Setter Property="Padding" Value="{StaticResource Padding.SecaoCadastro}" />
+        <Setter Property="Margin" Value="{StaticResource Margem.SecaoCadastro}" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="Foreground" Value="{StaticResource Pincel.TextoSecundario}" />
+        <Setter Property="BorderThickness" Value="{StaticResource Espessura.MarcaSecao}" />
+        <Setter Property="c:Ui.Raio" Value="{StaticResource Raio.SecaoCadastro}" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{StaticResource Pincel.Hover}" />
+                <Setter Property="Foreground" Value="{StaticResource Pincel.Texto}" />
+            </Trigger>
+            <Trigger Property="c:Ui.Ativo" Value="True">
+                <Setter Property="Background" Value="{StaticResource Pincel.PrimariaClara}" />
+                <Setter Property="Foreground" Value="{StaticResource Pincel.PrimariaEscura}" />
+                <Setter Property="BorderBrush" Value="{StaticResource Pincel.Primaria}" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- Selo de situação do usuário (Tom da linha): ativo verde, aguardando o primeiro acesso amarelo, desativado cinza. -->
+    <Style x:Key="Selo.Situacao" TargetType="Border" BasedOn="{StaticResource Selo}">
+        <Setter Property="TextElement.FontWeight" Value="SemiBold" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding Tom}" Value="ativo">
+                <Setter Property="Background" Value="{StaticResource Pincel.SucessoFundo}" />
+                <Setter Property="TextElement.Foreground" Value="{StaticResource Pincel.SucessoTexto}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Tom}" Value="pendente">
+                <Setter Property="Background" Value="{StaticResource Pincel.AvisoFundo}" />
+                <Setter Property="TextElement.Foreground" Value="{StaticResource Pincel.AvisoTexto}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- Grade das permissões: cabeçalho cinza e linhas com divisória, como a grade do TOTVS. -->
+    <Style x:Key="Grade.CabecalhoPermissao" TargetType="Border">
+        <Setter Property="Height" Value="{StaticResource Altura.CabecalhoPermissao}" />
+        <Setter Property="Background" Value="{StaticResource Pincel.CabecalhoTabela}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Pincel.Borda}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="TextElement.FontSize" Value="{StaticResource Fonte.Tamanho.Pequeno}" />
+        <Setter Property="TextElement.FontWeight" Value="SemiBold" />
+        <Setter Property="TextElement.Foreground" Value="{StaticResource Pincel.TextoSecundario}" />
+    </Style>
+    <Style x:Key="Grade.LinhaPermissao" TargetType="Border">
+        <Setter Property="MinHeight" Value="{StaticResource Altura.LinhaPermissao}" />
+        <Setter Property="Background" Value="{StaticResource Pincel.Superficie}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Pincel.Borda}" />
+        <Setter Property="BorderThickness" Value="1,0,1,1" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{StaticResource Pincel.HoverSuave}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="Texto.CelulaPermissao" TargetType="TextBlock">
+        <Setter Property="Margin" Value="{StaticResource Padding.CelulaPermissao}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+
+    <!-- Senha temporária: letras de largura fixa, fundo cinza, para ditar ou copiar sem erro. -->
+    <Style x:Key="Caixa.Senha" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource Pincel.CabecalhoTabela}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Pincel.Borda}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{StaticResource Raio.Controle}" />
+        <Setter Property="Padding" Value="{StaticResource Padding.Senha}" />
+        <Setter Property="Margin" Value="{StaticResource Margem.Senha}" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+    <Style x:Key="Texto.Senha" TargetType="TextBox">
+        <Setter Property="FontFamily" Value="{StaticResource Fonte.Mono}" />
+        <Setter Property="FontSize" Value="{StaticResource Fonte.Tamanho.Senha}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{StaticResource Pincel.Texto}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="IsReadOnly" Value="True" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+    </Style>
 </ResourceDictionary>

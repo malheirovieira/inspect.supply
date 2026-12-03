@@ -4,9 +4,15 @@ namespace InspectSupply.Desktop.Navegacao;
 
 // Módulos e telas do SUPPLY. Cada tela fica num grupo da faixa de ícones do módulo
 // ("Movimentos", "Controle"...; pedido de 01/12/2026, faixa no estilo do TOTVS RM).
-// "Lista" diz qual tela de Requisições já pronta o item abre; sem ela, a tela está
-// pendente ("Em breve").
-public sealed record TelaCatalogo(string Nome, string Descricao, string Grupo, string Icone, ListMode? Lista = null);
+// "Lista" diz qual tela de Requisições já pronta o item abre e "Propria", qual outra tela
+// pronta; sem nenhuma das duas, a tela está pendente ("Em breve").
+public sealed record TelaCatalogo(string Nome, string Descricao, string Grupo, string Icone, ListMode? Lista = null, TelaPropria? Propria = null)
+{
+    public bool Pronta => Lista is not null || Propria is not null;
+}
+
+// Telas prontas que não são listas de requisições.
+public enum TelaPropria { Usuarios }
 
 public sealed record ModuloCatalogo(
     string Id, string Nome, string Descricao, string Icone, IReadOnlyList<TelaCatalogo> Telas,
@@ -16,6 +22,7 @@ public static class CatalogoTelas
 {
     public const string AgendaDescricao = "Carregamentos, descargas e compromissos.";
     public const string Requisicoes = "Requisições";
+    public const string Usuarios = "Usuários";
 
     public static readonly IReadOnlyList<ModuloCatalogo> Modulos =
     [
@@ -46,8 +53,10 @@ public static class CatalogoTelas
             new("Conferência física", "Quantidade recebida conferida com o pedido de compra.", "Movimentos", "Icone.Inventario", ListMode.ReceiptQueue),
             new("Descarga", "Preparo e conferência do descarregamento.", "Movimentos", "Icone.Recebimento"),
         ]),
-        new("cadastros", "Cadastros", "Fornecedores, produtos, clientes e transportadoras.", "Icone.Cadastros",
+        new("cadastros", "Cadastros", "Usuários, fornecedores, produtos, clientes e transportadoras.", "Icone.Cadastros",
         [
+            // Usuários e permissões (pedido de 03/12/2026; antes em Parametrização › Usuários e perfis).
+            new(Usuarios, "Quem acessa o SUPPLY, o papel e as permissões por empresa e setor.", "Acesso", "Icone.Usuario", Propria: TelaPropria.Usuarios),
             new("Fornecedores", "Dados, contatos e condições de pagamento.", "Cadastros", "Icone.Empresa"),
             new("Produtos e materiais", "Itens comprados, unidades e grupos.", "Cadastros", "Icone.Lote"),
             new("Clientes", "Dados e locais de entrega dos clientes.", "Cadastros", "Icone.Cliente"),
@@ -60,9 +69,8 @@ public static class CatalogoTelas
             new("Recebimentos do período", "Materiais recebidos e divergências de conferência.", "Relatórios", "Icone.Relatorios"),
             new("Cargas expedidas", "Saídas por transportadora e data.", "Relatórios", "Icone.Relatorios"),
         ]),
-        new("param", "Parametrização", "Usuários, perfis de acesso e parâmetros do sistema.", "Icone.Parametrizacao",
+        new("param", "Parametrização", "Parâmetros do sistema.", "Icone.Parametrizacao",
         [
-            new("Usuários e perfis", "Quem acessa cada processo.", "Acesso", "Icone.Usuario"),
             new("Parâmetros do sistema", "Movimentos, séries e configurações.", "Sistema", "Icone.Parametrizacao"),
         ], SepararAntes: true),
     ];

@@ -78,3 +78,21 @@ public sealed record EmpresaDados(
     EnderecoDados Endereco, string? Telefone, string? Email);
 public sealed record GrupoDados(
     string Nome, string? RazaoSocial, string? Cnpj, string? InscricaoEstadual, EnderecoDados Endereco, string? Telefone, string? Email);
+
+// ---- Usuários e permissões (Cadastros › Usuários, pedido de 03/12/2026; só ADMIN) ----
+public sealed record UsuarioLinha(
+    Guid Id, string Nome, string Email, string Papel, bool Ativo, bool TrocarSenha, DateTimeOffset? UltimoAcesso, int Empresas, int Setores);
+// Permissões das Requisições (especificação, seção 3): por empresa do grupo e por setor.
+public sealed record PermissaoEmpresa(Guid EmpresaId, bool Pedir, bool Comprar, bool Receber);
+public sealed record PermissaoSetor(Guid SetorId, bool Criar, bool VerSetor, bool Gestor, bool Diretor);
+public sealed record UsuarioDados(
+    string Nome, string Email, string Papel, bool Ativo, IReadOnlyList<PermissaoEmpresa> Empresas, IReadOnlyList<PermissaoSetor> Setores);
+public sealed record OpcaoEmpresa(Guid Id, int? Codigo, string Nome, string Sigla, bool Ativa);
+public sealed record OpcaoSetor(Guid Id, string Nome, string Empresas, bool Ativo);
+// Ficha para a janela: os dados (null num usuário novo), todas as empresas e setores do grupo,
+// se é a própria pessoa (não se desativa nem tira o próprio papel de administrador).
+public sealed record UsuarioFicha(
+    Guid? Id, UsuarioDados? Dados, IReadOnlyList<OpcaoEmpresa> Empresas, IReadOnlyList<OpcaoSetor> Setores, bool EuMesmo, DateTimeOffset? UltimoAcesso);
+// SenhaTemporaria: só ao cadastrar e ao gerar nova senha; aparece uma vez e não é gravada.
+public sealed record UsuarioSalvo(
+    bool Ok, Guid? Id = null, string? Message = null, IReadOnlyDictionary<string, string>? Errors = null, string? SenhaTemporaria = null);

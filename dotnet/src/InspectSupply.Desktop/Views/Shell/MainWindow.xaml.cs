@@ -30,6 +30,7 @@ public partial class MainWindow : Window, IAbreRequisicao
         vm.PediuJanelaFiltro += AbrirJanelaFiltro;
         vm.PediuJanelaPerfil += AbrirJanelaPerfil;
         vm.PediuJanelaCadastro += AbrirJanelaCadastro;
+        vm.PediuJanelaUsuario += AbrirJanelaUsuario;
         vm.SaiuDaConta += () => { _podeFechar = true; SaiuDaConta?.Invoke(); };
         Loaded += (_, _) =>
         {
@@ -51,6 +52,7 @@ public partial class MainWindow : Window, IAbreRequisicao
             vm.PediuJanelaFiltro -= AbrirJanelaFiltro;
             vm.PediuJanelaPerfil -= AbrirJanelaPerfil;
             vm.PediuJanelaCadastro -= AbrirJanelaCadastro;
+            vm.PediuJanelaUsuario -= AbrirJanelaUsuario;
         };
     }
 
@@ -107,6 +109,23 @@ public partial class MainWindow : Window, IAbreRequisicao
         var janela = new Dialogos.CadastroEmpresaWindow(cadastro) { Owner = this };
         _cadastros[cadastro.Titulo] = janela;
         janela.Closed += (_, _) => _cadastros.Remove(cadastro.Titulo);
+        janela.Show();
+    }
+
+    // Ficha do usuário (Cadastros › Usuários): uma janela por pessoa e uma de "Novo usuário".
+    private readonly Dictionary<string, Dialogos.CadastroUsuarioWindow> _usuarios = [];
+
+    private void AbrirJanelaUsuario(CadastroUsuarioViewModel ficha)
+    {
+        if (_usuarios.TryGetValue(ficha.Chave, out var aberta))
+        {
+            if (aberta.WindowState == WindowState.Minimized) aberta.WindowState = WindowState.Normal;
+            aberta.Activate();
+            return;
+        }
+        var janela = new Dialogos.CadastroUsuarioWindow(ficha) { Owner = this };
+        _usuarios[ficha.Chave] = janela;
+        janela.Closed += (_, _) => _usuarios.Remove(ficha.Chave);
         janela.Show();
     }
 

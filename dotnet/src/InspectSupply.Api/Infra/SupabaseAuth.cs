@@ -76,6 +76,68 @@ public sealed class SupabaseAuth(HttpClient http, SupplySettings settings)
             ? "A nova senha precisa ser diferente da atual."
             : body.Contains("weak", StringComparison.OrdinalIgnoreCase) ? "Senha fraca. Use pelo menos 8 caracteres, com letras e números." : "Não foi possível trocar a senha.";
     }
+
+    // ---- Administração de logins (Cadastros › Usuários; só a API, com a chave de serviço) ----
+
+    private HttpRequestMessage AdminRequest(HttpMethod method, string path, object? body = null)
+    {
+        var request = new HttpRequestMessage(method, $"{settings.AuthIssuer}/admin/users{path}");
+        request.Headers.Add("apikey", settings.SupabaseServiceRoleKey);
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", settings.SupabaseServiceRoleKey);
+        if (body is not null) request.Content = JsonContent.Create(body);
+        return request;
+    }
+
+    public sealed record NovoLogin(Guid? Id, bool EmailEmUso);
+
+    // Cria o login já confirmado, com a senha temporária. EmailEmUso: o e-mail já tem login
+    // (em outra conta do SUPPLY, por exemplo).
+    public async Task<NovoLogin> CreateUserAsync(string email, string password, string name, CancellationToken ct)
+    {
+        try
+        {
+            using var response = await http.SendAsync(AdminRequest(HttpMethod.Post, "", new { email, password, email_confirm = true, user_metadata = new { name } }), ct);
+            var body = await response.Content.ReadAsStringAsync(ct);
+            if (!response.IsSuccessStatusCode)
+            {
+                var emUso = body.Contains("email_exists", StringComparison.OrdinalIgnoreCase)
+                            || body.Contains("already", StringComparison.OrdinalIgnoreCase)
+                            || body.Contains("registered", StringComparison.OrdinalIgnoreCase);
+                return new NovoLogin(null, emUso);
+            }
+            using var doc = JsonDocument.Parse(body);
+            return doc.RootElement.TryGetProperty("id", out var id) && Guid.TryParse(id.GetString(), out var guid)
+                ? new NovoLogin(guid, false) : new NovoLogin(null, false);
+        }
+        catch (Exception ex) when (ex is HttpRequestException or JsonException or TaskCanceledException)
+        {
+            return new NovoLogin(null, false);
+        }
+    }
+
+    // Bloqueia (≈100 anos) ou libera o login. O cadastro em public.users guarda o "ativo".
+    public Task<bool> SetBannedAsync(Guid userId, bool banned, CancellationToken ct) =>
+        UpdateUserAsync(userId, new { ban_duration = banned ? "876000h" : "none" }, ct);
+
+    public Task<bool> SetPasswordAsync(Guid userId, string password, CancellationToken ct) =>
+        UpdateUserAsync(userId, new { password }, ct);
+
+    private async Task<bool> UpdateUserAsync(Guid userId, object body, CancellationToken ct)
+    {
+        try
+        {
+            using var response = await http.SendAsync(AdminRequest(HttpMethod.Put, $"/{userId}", body), ct);
+            return response.IsSuccessStatusCode;
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException) { return false; }
+    }
+
+    // Desfaz um login criado quando o cadastro no banco falhou.
+    public async Task DeleteUserAsync(Guid userId, CancellationToken ct)
+    {
+        try { using var response = await http.SendAsync(AdminRequest(HttpMethod.Delete, $"/{userId}"), ct); }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException) { }
+    }
 }
 
 // Chaves públicas do Supabase Auth (JWKS) para validar o token em cada chamada,

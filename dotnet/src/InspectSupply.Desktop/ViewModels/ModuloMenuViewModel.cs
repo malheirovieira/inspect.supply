@@ -16,7 +16,8 @@ public sealed partial class TelaItemViewModel(ModuloMenuViewModel modulo, TelaCa
     public string Grupo => tela.Grupo;
     public string Icone => tela.Icone;
     public ListMode? Lista => tela.Lista;
-    public bool Pronta => tela.Lista is not null;
+    public TelaPropria? Propria => tela.Propria;
+    public bool Pronta => tela.Pronta;
     public bool Habilitada => !Pronta || permitida;
     public string? Selo => !Pronta ? "Em breve" : permitida ? null : "Sem acesso";
     public bool TemSelo => Selo is not null;
@@ -32,14 +33,14 @@ public sealed record GrupoFaixa(string Nome, IReadOnlyList<TelaItemViewModel> It
 // Módulo da barra (Compras, Estoque...). O selecionado mostra a sua faixa de ícones.
 public sealed partial class ModuloMenuViewModel : ObservableObject
 {
-    public ModuloMenuViewModel(ModuloCatalogo modulo, Func<ListMode, bool> permitida, Action<TelaItemViewModel> abrir)
+    public ModuloMenuViewModel(ModuloCatalogo modulo, Func<TelaCatalogo, bool> permitida, Action<TelaItemViewModel> abrir)
     {
         Id = modulo.Id;
         Nome = modulo.Nome;
         Descricao = modulo.Descricao;
         Icone = modulo.Icone;
         SepararAntes = modulo.SepararAntes;
-        Itens = modulo.Telas.Select(t => new TelaItemViewModel(this, t, t.Lista is { } l && permitida(l), abrir)).ToList();
+        Itens = modulo.Telas.Select(t => new TelaItemViewModel(this, t, t.Pronta && permitida(t), abrir)).ToList();
         Grupos = Itens.GroupBy(i => i.Grupo).Select(g => new GrupoFaixa(g.Key, g.ToList())).ToList();
     }
 
