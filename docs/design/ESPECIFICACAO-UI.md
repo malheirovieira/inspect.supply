@@ -360,8 +360,8 @@ Só o papel **Administrador** abre (para os outros, "Sem acesso"); a API confere
     - Administrador: tudo marcado e travado. Usuários e Parametrização ficam fora da grade (exclusivos do Administrador);
     - sem Consultar, a tela fica "Sem acesso" no menu; nas telas prontas, a API confere a ação em cada chamada e os botões da ficha da requisição somem.
   - **Empresas e setores:** duas grades com caixas de marcação.
-    - **Por empresa do grupo:** Código (laranja) · Empresa · sigla · Pedir · Comprar · Receber.
-    - **Por setor:** Setor · Empresas ligadas · Criar · Ver o setor · Gestor · Diretor.
+    - **Por empresa do grupo:** Código (laranja) · Empresa · sigla · Pedir · Comprar · Receber · Diretoria (decisão de 04/12/2026).
+    - **Por setor:** Setor · Empresas ligadas · Criar · Ver o setor · Gestor.
     - Empresas e setores inativos aparecem com "(inativa)" ou "(inativo)".
     - Linha sem nenhuma marcação não é gravada.
     - Com o papel Administrador, um aviso amarelo explica que ele já tem tudo e que as marcações valem para os avisos do sino.
@@ -370,6 +370,20 @@ Só o papel **Administrador** abre (para os outros, "Sem acesso"); a API confere
   - o aviso "aparece só agora e não fica guardada";
   - os botões **Copiar senha** (vira "Copiada ✓") e **Concluir**. No cadastro novo, Concluir fecha a janela; na nova senha, volta ao formulário.
 - **Caixa de marcação** (padrão do app): quadrado de 16 px, raio 4, borda `Cor.BordaCampo`.
+
+### 5.4 Cadastros › Setores (decisão de 07/12/2026)
+
+Antes os setores só eram cadastrados na versão web (Parametrização › Setores e permissões). Agora ficam em **Cadastros**, no grupo **Acesso**, logo abaixo de Usuários, com o ícone `Icone.Setor` (três caixas ligadas, como um organograma). Só o papel **Administrador** abre; a API confere de novo em cada chamada.
+
+- **Lista (aba):** a mesma moldura de Cadastros › Usuários.
+  - Barra: **+ Incluir** (Insert) · busca "Nome do setor" (Enter) · pesquisar · limpar · abrir o selecionado (lápis).
+  - Grade: Setor (seminegrito) · Empresas (siglas) · Gestor (nomes, ou "Sem gestor") · Pessoas · Situação (selo **Ativo** verde ou **Inativo** cinza).
+  - Duplo clique ou Enter abre a ficha.
+- **Ficha:** janela própria do Windows, do mesmo tamanho e com a mesma moldura da ficha do usuário.
+  - À esquerda, as seções **Dados** e **Pessoas**. Rodapé: erro à esquerda · Cancelar · Cadastrar setor / Salvar alterações.
+  - **Dados:** nome do setor (2 a 80 caracteres, sem repetir no grupo), "Setor ativo" e a grade **Empresas do grupo** (Código · Empresa · sigla · Tem o setor). É preciso marcar ao menos uma empresa; num grupo com uma empresa ativa só, o setor novo já vem nela.
+  - **Pessoas:** Pessoa · e-mail · Grupo · Criar · Ver o setor · Gestor. Aparecem as pessoas ativas e, num setor já gravado, também as desativadas que ainda estão nele ("(desativado)"). Linha sem nenhuma marcação não é gravada. Sem nenhum gestor marcado, um aviso amarelo explica que as requisições do setor vão direto para a Diretoria.
+  - As marcações são as mesmas da seção Empresas e setores da ficha do usuário: mudar num lugar aparece no outro.
   - Ao passar o mouse, borda laranja.
   - Marcada: fundo e borda `Cor.Primaria` com ✓ branco de traço 2.
   - Desabilitada: fundo `Cor.CabecalhoTabela`.
