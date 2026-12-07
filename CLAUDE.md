@@ -129,8 +129,8 @@ tela, `check:browser` e `check:design`. Com banco, testar a tela de verdade em `
 - Papel geral (`users.role`, menu em `lib/config/supplyModules.ts`): `ADMIN`
   (tudo + Parametrização), `BUYER` (Comprador) e `REQUESTER` (Requisitante).
 - Permissões das Requisições (especificação, seção 3), em tabelas próprias:
-  - por **empresa do grupo** (`business_unit_members`): pedir, comprar, receber;
-  - por **setor** (`department_members`): criar, ver o setor, gestor, diretor.
+  - por **empresa do grupo** (`business_unit_members`): pedir, comprar, receber, Diretoria;
+  - por **setor** (`department_members`): criar, ver o setor, gestor.
   - **Administrador vale tudo** (decisão de 02/12/2026, API do desktop): quem tem o papel
     `ADMIN` recebe todas essas permissões em todas as empresas e setores da conta, inclusive
     os criados depois (`Access.ForAdmin`). Desde 03/12/2026 faz **de tudo**: aprova também o
@@ -151,6 +151,14 @@ tela, `check:browser` e `check:design`. Com banco, testar a tela de verdade em `
   aguarda a etapa da pessoa (gestor ou diretor do setor, nunca o próprio pedido:
   `awaitsMyApproval`); a ficha abre com Aprovar (o estimado vira o aprovado) e
   Reprovar (motivo; volta como Devolvida). A mesma ficha aprova a partir de Requisições.
+  Desde 04/12/2026 o envio tem **duas etapas** em qualquer valor: gestor do setor e depois
+  **Diretoria da empresa** (`business_unit_members.is_director`, migration 0009; marcada em
+  Cadastros › Usuários, por empresa), sempre por **duas pessoas** diferentes (quem aprovou
+  como gestor não decide pela Diretoria, nem o administrador: `ManagerApprover`, do histórico);
+  só então entra na fila de Compras. Gestor que pede ou setor sem gestor vai direto à Diretoria;
+  quem é Diretoria e pede vai direto a Compras. Compra acima do aprovado segue com uma etapa
+  só, pela alçada (`SubmissionRoute`; especificação, seção 5.1). O "Diretor" por setor
+  (`department_members.is_director`) não é mais usado.
 - Fase D (Compras › Fila de compras, `app/(dashboard)/compras/fila/`): para quem tem
   "comprar" na empresa. Registrar compra (data, previsão e valor de cada item; acima do
   aprovado volta para aprovação e, aprovada, o total da compra vira o aprovado),
@@ -166,8 +174,8 @@ tela, `check:browser` e `check:design`. Com banco, testar a tela de verdade em `
   em `/compras/requisicoes/<id>/pdf` (`lib/requisicoes/pdf.ts`, `pdf-lib`); previsões de
   chegada das compradas na Agenda, com link para a requisição.
 - Usuários no app desktop: **Cadastros › Usuários** (decisão de 03/12/2026, só ADMIN), lista e ficha
-  com as seções Dados e Permissões (por empresa: pedir, comprar, receber; por setor: criar, ver o
-  setor, gestor, diretor). API em `Api/Endpoints/UsuariosEndpoints.cs`; regras em
+  com as seções Dados e Permissões (por empresa: pedir, comprar, receber, Diretoria; por setor: criar,
+  ver o setor, gestor). API em `Api/Endpoints/UsuariosEndpoints.cs`; regras em
   `Domain/Usuarios/Usuarios.cs`; tela em `Views/Usuarios/` e `Views/Dialogos/CadastroUsuarioWindow`.
 - Permissões por tela e ação (decisões de 03/12/2026): o grupo (`users.role`, na tela "Grupo") é o
   modelo e cada usuário pode ganhar ou perder ações (Consultar, Incluir, Alterar, Excluir, Cancelar,
