@@ -11,7 +11,7 @@ import { deleteDraft, removeItem, saveNotes, sendRequisition } from "@/app/(dash
 import { approveRequisition, rejectRequisition } from "@/app/(dashboard)/compras/aprovacoes/actions";
 import { formatMoney } from "@/lib/requisicoes/setup";
 import { MAX_NOTES, STATUS_TONES, brDate, formatQuantity, lineTotal } from "@/lib/requisicoes/items";
-import { MIN_REASON, STATUS_LABELS, type Status } from "@/lib/requisicoes/lifecycle";
+import { MIN_REASON, STATUS_LABELS, stepText, type Status } from "@/lib/requisicoes/lifecycle";
 import { cn } from "@/lib/utils";
 import type { RequisitionDetail } from "@/services/requisicoes";
 import { BUYER_ACTION_LABELS, type BuyerAction } from "@/lib/requisicoes/purchase";
@@ -36,6 +36,8 @@ export function RequisitionEditor({ requisition: req, editable, deletable, appro
   const router = useRouter();
   const janela = useCadastroJanela();
   const [tab, setTab] = useState<Tab>("itens");
+  // Em aprovação com total da compra preenchido = nova aprovação por compra acima do aprovado.
+  const step = stepText(req.status, req.stage, req.purchaseTotalCents != null);
   const [itemForm, setItemForm] = useState<string | null>(null); // "novo" ou id do item
   const [buyerForm, setBuyerForm] = useState<BuyerAction | null>(null); // fase D
   const [receiverForm, setReceiverForm] = useState<ReceiverAction | null>(null); // fase E
@@ -153,6 +155,8 @@ export function RequisitionEditor({ requisition: req, editable, deletable, appro
 
         <dl className="supply-req__summary">
           <div><dt>Situação</dt><dd><StatusBadge tone={STATUS_TONES[req.status]}>{statusLabel(req)}</StatusBadge></dd></div>
+          {/* Etapa da aprovação: gestor do setor, Diretoria ou liberada para Compras (decisão de 04/12/2026). */}
+          {step && <div><dt>Etapa</dt><dd>{step}</dd></div>}
           <div><dt>Solicitante</dt><dd>{req.requesterName}</dd></div>
           <div><dt>Setor</dt><dd>{req.departmentName}</dd></div>
           <div><dt>Empresa</dt><dd>{req.unitName}</dd></div>

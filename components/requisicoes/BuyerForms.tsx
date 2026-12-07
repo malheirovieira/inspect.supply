@@ -106,7 +106,7 @@ export function PurchaseForm({ requisition: req, today, onCancel, onDone }: { re
         </div>
         <p className="supply-form__hint" aria-live="polite">
           Total da compra: <strong>{formatMoney(total, true)}</strong> · {req.approvedTotalCents != null ? "aprovado" : "estimado"}: {formatMoney(reference, true)}.
-          {above && " Acima desse valor, a requisição pode voltar para aprovação (conforme a alçada da empresa)."}
+          {above && " Como passou do aprovado, pode precisar de nova aprovação do gestor ou da Diretoria, conforme os valores da empresa (Parametrização › Empresas do grupo)."}
         </p>
       </fieldset>
 
@@ -125,7 +125,7 @@ const REASON_COPY: Record<Exclude<BuyerAction, "COMPRAR">, { hint: string; submi
   DEVOLVER: { hint: "O solicitante vê o motivo, ajusta a requisição e reenvia. A aprovação recomeça.", submit: "Devolver" },
   CANCELAR: { hint: "A requisição fica cancelada. Compras pode reabrir depois, com motivo.", submit: "Cancelar requisição", danger: true },
   ALTERAR_PREVISAO: { hint: "A previsão antiga e a nova ficam no histórico.", submit: "Salvar previsão" },
-  REABRIR: { hint: "Comprada volta para Aguardando compra; cancelada volta para a alçada do valor.", submit: "Reabrir" },
+  REABRIR: { hint: "Comprada volta para Aguardando compra; cancelada volta para aprovação, começando pelo gestor do setor.", submit: "Reabrir" },
 };
 
 // Ações com motivo (e, na previsão, a nova data).

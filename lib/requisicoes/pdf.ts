@@ -28,14 +28,15 @@ export type PdfRequisition = {
   approvals: { role: string; name: string; at: string }[];
 };
 
-// Assinaturas: aprovações (Em aprovação → Aguardando compra) desde a última
-// devolução, porque reenviar recomeça a aprovação.
+// Assinaturas: aprovações (saídas de Em aprovação para Aguardando compra ou, do gestor
+// para a Diretoria, Em aprovação → Em aprovação) desde a última devolução, porque
+// reenviar recomeça a aprovação. A etapa vem da primeira frase do histórico.
 export function approvalsFromEvents(events: readonly { actorName: string | null; fromStatus: string | null; toStatus: string; message: string; createdAt: string }[]): PdfRequisition["approvals"] {
   const lastReturn = events.reduce((last, e, i) => (e.toStatus === "DEVOLVIDA" ? i : last), -1);
   return events
     .slice(lastReturn + 1)
-    .filter((e) => e.fromStatus === "EM_APROVACAO" && e.toStatus === "AGUARDANDO_COMPRA")
-    .map((e) => ({ role: /diretor/i.test(e.message) ? "Diretor" : "Gestor", name: e.actorName ?? "Usuário removido", at: e.createdAt }));
+    .filter((e) => e.fromStatus === "EM_APROVACAO" && (e.toStatus === "AGUARDANDO_COMPRA" || e.toStatus === "EM_APROVACAO"))
+    .map((e) => ({ role: /gestor/i.test(e.message.split(".")[0]) ? "Gestor" : "Diretor", name: e.actorName ?? "Usuário removido", at: e.createdAt }));
 }
 
 const A4: [number, number] = [595.28, 841.89];
@@ -84,7 +85,7 @@ export async function buildRequisitionPdf(req: PdfRequisition): Promise<Uint8Arr
   text(req.companyName, M, 9, regular, MUTED, width);
   y -= 22;
   text(`Requisição ${req.number ?? "(rascunho)"}`, M, 18, bold, ACCENT);
-  const status = req.status === "EM_APROVACAO" && req.stage ? `Em aprovação (${req.stage === "GESTOR" ? "gestor" : "diretor"})` : STATUS_LABELS[req.status];
+  const status = req.status === "EM_APROVACAO" && req.stage ? `Em aprovação (${req.stage === "GESTOR" ? "gestor" : "Diretoria"})` : STATUS_LABELS[req.status];
   text(status, A4[0] - M - bold.widthOfTextAtSize(pdfSafe(status, bold), 10), 10, bold);
   y -= 22;
   rule();

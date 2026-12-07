@@ -7,7 +7,7 @@ import { requireSession } from "@/lib/session";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { todayIso } from "@/lib/agenda/calendar";
 import { sniffImageType } from "@/lib/onboarding/companyProfile";
-import { canRequestIn } from "@/lib/requisicoes/access";
+import { canRequestIn, isDirectorIn } from "@/lib/requisicoes/access";
 import { MAX_DRAFTS, MIN_PRODUCT_SEARCH, PHOTO_BUCKET, requisitionTotal, validateItem, validateNotes, validatePhoto, type ItemField } from "@/lib/requisicoes/items";
 import { canDelete, canEdit, decide, type Status } from "@/lib/requisicoes/lifecycle";
 import { requisitionNumber } from "@/lib/requisicoes/number";
@@ -238,8 +238,9 @@ export async function sendRequisition(input: { id: string }): Promise<ActionResu
   ]);
   const unitIds = req.department.businessUnits.map((b) => b.businessUnitId);
   const canCreate = req.businessUnit.active && req.department.active && canRequestIn(member, req.businessUnitId, req.departmentId, unitIds);
+  // Gestor é do setor; Diretoria é da empresa (decisão de 04/12/2026).
   const inSector = member.departments.find((d) => d.departmentId === req.departmentId);
-  const requesterRole = { isManager: inSector?.isManager ?? false, isDirector: inSector?.isDirector ?? false };
+  const requesterRole = { isManager: inSector?.isManager ?? false, isDirector: isDirectorIn(member, req.businessUnitId) };
   const total = Number(req.estimatedTotalCents);
 
   const decision = decide(
@@ -284,7 +285,8 @@ export async function sendRequisition(input: { id: string }): Promise<ActionResu
       return number;
     });
     revalidatePath(PATH);
-    return { ok: true, id: req.id, message: `Requisição ${number} enviada.` };
+    const destination = decision.stage === "GESTOR" ? "para aprovação do gestor do setor" : decision.stage === "DIRETOR" ? "para aprovação da Diretoria" : "para Compras";
+    return { ok: true, id: req.id, message: `Requisição ${number} enviada ${destination}.` };
   } catch (error) {
     if (error instanceof Error && error.message === "changed") return fail("A requisição mudou enquanto você enviava. Abra de novo e confira.");
     return fail("Não foi possível enviar. Tente novamente.");

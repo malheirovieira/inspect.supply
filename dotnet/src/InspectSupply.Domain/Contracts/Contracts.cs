@@ -86,8 +86,9 @@ public sealed record UsuarioLinha(
     Guid Id, string Nome, string Email, string Papel, bool Ativo, bool TrocarSenha, DateTimeOffset? UltimoAcesso, int Empresas, int Setores,
     int Ajustes = 0);   // permissões de tela que diferem do grupo
 // Permissões das Requisições (especificação, seção 3): por empresa do grupo e por setor.
-public sealed record PermissaoEmpresa(Guid EmpresaId, bool Pedir, bool Comprar, bool Receber);
-public sealed record PermissaoSetor(Guid SetorId, bool Criar, bool VerSetor, bool Gestor, bool Diretor);
+// Diretoria: aprova a segunda etapa das requisições da empresa, em todos os setores (04/12/2026).
+public sealed record PermissaoEmpresa(Guid EmpresaId, bool Pedir, bool Comprar, bool Receber, bool Diretoria = false);
+public sealed record PermissaoSetor(Guid SetorId, bool Criar, bool VerSetor, bool Gestor);
 // Papel = o grupo (ADMIN, BUYER, REQUESTER). Telas: as ações marcadas ("tela:ACAO"); a API grava
 // só o que difere do grupo. null = o padrão do grupo.
 public sealed record UsuarioDados(

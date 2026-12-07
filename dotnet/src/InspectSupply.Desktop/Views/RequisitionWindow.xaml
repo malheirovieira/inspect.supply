@@ -16,6 +16,8 @@
                             </Border>
                         </StackPanel>
                         <TextBlock x:Name="Subtitle" Style="{StaticResource Muted}" Margin="0,6,0,0" />
+                        <!-- Etapa da aprovação: gestor do setor, Diretoria ou liberada para Compras (decisão de 04/12/2026). -->
+                        <TextBlock x:Name="StepText" FontSize="12.5" FontWeight="SemiBold" Margin="0,6,0,0" Visibility="Collapsed" />
                     </StackPanel>
                 </Grid>
 

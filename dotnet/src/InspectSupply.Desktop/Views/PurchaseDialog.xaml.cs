@@ -19,7 +19,7 @@ public partial class PurchaseDialog : Window
     {
         InitializeComponent();
         _detail = detail;
-        Intro.Text = $"{detail.Number} · aprovado: {Fmt.Money(detail.ApprovedTotalCents ?? detail.EstimatedTotalCents)}. Acima do aprovado, a requisição volta para aprovação.";
+        Intro.Text = $"{detail.Number} · aprovado: {Fmt.Money(detail.ApprovedTotalCents ?? detail.EstimatedTotalCents)}. Se passar do aprovado, pode precisar de nova aprovação do gestor ou da Diretoria, conforme os valores da empresa.";
         PurchaseDate.SelectedDate = DateTime.Today;
         // Valor sugerido: o da compra anterior (reaberta) ou o estimado.
         _lines = detail.Items.Select(i => new LineInput(i, Money.Format(i.PurchaseUnitPriceCents ?? i.UnitPriceCents))).ToList();

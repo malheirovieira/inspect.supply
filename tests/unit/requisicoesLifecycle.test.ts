@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  STATUSES, STATUS_LABELS, approvalRoute, canDelete, canEdit, decide, validLimits,
+  STATUSES, STATUS_LABELS, approvalRoute, canDelete, canEdit, decide, managerApprover, stepText, submissionRoute, validLimits,
   type Action, type Actor, type Requisition, type Status,
 } from "@/lib/requisicoes/lifecycle";
 
@@ -70,17 +70,31 @@ describe("faixa de aprovação (alçadas por empresa)", () => {
   });
 });
 
-describe("envio", () => {
-  it("rascunho na faixa do gestor vai para aprovação do gestor", () => {
-    expect(next(req(), requester, { type: "ENVIAR" })).toMatchObject({ status: "EM_APROVACAO", stage: "GESTOR" });
+describe("envio: gestor do setor e depois Diretoria (decisão de 04/12/2026)", () => {
+  const asManager = { isManager: true, isDirector: false };
+  const asDirector = { isManager: false, isDirector: true };
+
+  it("primeira etapa do envio", () => {
+    expect(submissionRoute(plain, true)).toBe("GESTOR");
+    expect(submissionRoute(asManager, true)).toBe("DIRETOR"); // gestor não aprova o próprio pedido
+    expect(submissionRoute(plain, false)).toBe("DIRETOR"); // setor sem gestor
+    expect(submissionRoute(asDirector, true)).toBe("COMPRADOR"); // diretor: direto a Compras (04/11, mantida)
   });
 
-  it("na faixa do comprador, vai para Aguardando compra", () => {
-    expect(next(req({ estimatedTotal: 30_000 }), requester, { type: "ENVIAR" })).toMatchObject({ status: "AGUARDANDO_COMPRA", stage: null });
+  it.each([1, 200_000, 99_000_000])("todo valor (%i centavos) vai primeiro para o gestor", (total) => {
+    const d = next(req({ estimatedTotal: total }), requester, { type: "ENVIAR" });
+    expect(d).toMatchObject({ status: "EM_APROVACAO", stage: "GESTOR" });
+    expect(d.ok && d.event).toContain("gestor do setor");
   });
 
-  it("devolvida pode ser reenviada, e a faixa é recalculada", () => {
-    expect(next(req({ status: "DEVOLVIDA", estimatedTotal: 2_000_000 }), requester, { type: "ENVIAR" })).toMatchObject({ status: "EM_APROVACAO", stage: "DIRETOR" });
+  it("pedido do gestor ou de setor sem gestor vai para a Diretoria", () => {
+    expect(next(req({ requesterId: "gil", requesterRole: asManager }), manager, { type: "ENVIAR" })).toMatchObject({ status: "EM_APROVACAO", stage: "DIRETOR" });
+    expect(next(req({ sectorHasManager: false }), requester, { type: "ENVIAR" })).toMatchObject({ status: "EM_APROVACAO", stage: "DIRETOR" });
+  });
+
+  it("pedido do diretor vai direto para Compras", () => {
+    expect(next(req({ requesterId: "dora", requesterRole: asDirector, estimatedTotal: 5_000_000 }), director, { type: "ENVIAR" }))
+      .toMatchObject({ status: "AGUARDANDO_COMPRA", stage: null });
   });
 
   it("bloqueia sem itens, com total zero, por outra pessoa ou fora do rascunho", () => {
@@ -92,32 +106,88 @@ describe("envio", () => {
   });
 });
 
-describe("aprovação e reprovação", () => {
+describe("aprovação em duas etapas", () => {
   const waitingManager = req({ status: "EM_APROVACAO", stage: "GESTOR" });
   const waitingDirector = req({ status: "EM_APROVACAO", stage: "DIRETOR" });
 
-  it("gestor aprova a etapa do gestor; diretor, a do diretor", () => {
-    expect(next(waitingManager, manager, { type: "APROVAR" })).toMatchObject({ status: "AGUARDANDO_COMPRA" });
-    expect(next(waitingDirector, director, { type: "APROVAR" })).toMatchObject({ status: "AGUARDANDO_COMPRA" });
+  it("gestor aprova e a requisição segue para a Diretoria", () => {
+    expect(next(waitingManager, manager, { type: "APROVAR" }))
+      .toMatchObject({ status: "EM_APROVACAO", stage: "DIRETOR", event: "Aprovada pelo gestor do setor. Segue para aprovação da Diretoria." });
   });
 
-  it("cada um só aprova a própria etapa", () => {
+  it("Diretoria aprova e libera para Compras", () => {
+    expect(next(waitingDirector, director, { type: "APROVAR" }))
+      .toMatchObject({ status: "AGUARDANDO_COMPRA", stage: null, event: "Aprovada pela Diretoria. Liberada para Compras." });
+  });
+
+  it("fluxo completo: envio, gestor, Diretoria, Compras", () => {
+    const sent = next(req(), requester, { type: "ENVIAR" });
+    const afterManager = next(req({ status: sent.status, stage: sent.stage }), manager, { type: "APROVAR" });
+    const afterDirector = next(req({ status: afterManager.status, stage: afterManager.stage }), director, { type: "APROVAR" });
+    expect([sent, afterManager, afterDirector].map((d) => [d.status, d.stage])).toEqual([
+      ["EM_APROVACAO", "GESTOR"], ["EM_APROVACAO", "DIRETOR"], ["AGUARDANDO_COMPRA", null],
+    ]);
+  });
+
+  it("fora da etapa ou sem permissão, não aprova", () => {
     expect(error(waitingManager, director, { type: "APROVAR" })).toMatch(/gestor do setor/);
-    expect(error(waitingDirector, manager, { type: "APROVAR" })).toMatch(/diretor/);
+    expect(error(waitingDirector, manager, { type: "APROVAR" })).toMatch(/Diretoria/);
     expect(error(waitingManager, buyer, { type: "APROVAR" })).toMatch(/gestor do setor/);
+    expect(error(waitingDirector, buyer, { type: "REPROVAR", reason })).toMatch(/Diretoria/);
+    expect(error(req({ status: "AGUARDANDO_COMPRA" }), director, { type: "APROVAR" })).toMatch(/aguardando aprovação/);
+    expect(error(req({ status: "DEVOLVIDA" }), manager, { type: "APROVAR" })).toMatch(/aguardando aprovação/);
   });
 
   it("ninguém aprova o próprio pedido", () => {
     expect(error(waitingManager, actor({ isManager: true }), { type: "APROVAR" })).toMatch(/próprio pedido/);
+    expect(error(req({ status: "EM_APROVACAO", stage: "DIRETOR", requesterId: "dora" }), director, { type: "APROVAR" })).toMatch(/próprio pedido/);
   });
 
-  it("reprovar devolve ao solicitante e exige motivo", () => {
-    expect(next(waitingManager, manager, { type: "REPROVAR", reason })).toMatchObject({ status: "DEVOLVIDA", stage: null });
+  it("reprovar em qualquer etapa devolve com o motivo e a etapa", () => {
+    expect(next(waitingManager, manager, { type: "REPROVAR", reason }))
+      .toMatchObject({ status: "DEVOLVIDA", stage: null, event: `Reprovada pelo gestor do setor. Motivo: ${reason}` });
+    expect(next(waitingDirector, director, { type: "REPROVAR", reason }))
+      .toMatchObject({ status: "DEVOLVIDA", event: `Reprovada pela Diretoria. Motivo: ${reason}` });
     expect(error(waitingManager, manager, { type: "REPROVAR", reason: "  não " })).toMatch(/motivo/);
   });
 
-  it("não aprova o que não está em aprovação", () => {
-    expect(error(req({ status: "AGUARDANDO_COMPRA" }), manager, { type: "APROVAR" })).toMatch(/aguardando aprovação/);
+  it("devolvida e reenviada recomeça pelo gestor", () => {
+    const returned = next(waitingDirector, director, { type: "REPROVAR", reason });
+    expect(next(req({ status: returned.status, estimatedTotal: 2_000_000 }), requester, { type: "ENVIAR" })).toMatchObject({ status: "EM_APROVACAO", stage: "GESTOR" });
+  });
+
+  it("nova aprovação de compra acima do aprovado tem uma etapa só", () => {
+    expect(next(req({ status: "EM_APROVACAO", stage: "GESTOR", approvedTotal: 200_000, purchaseTotal: 250_000 }), manager, { type: "APROVAR" }))
+      .toMatchObject({ status: "AGUARDANDO_COMPRA", stage: null });
+  });
+
+  it("Diretoria sempre é outra pessoa: quem aprovou como gestor não decide pela Diretoria", () => {
+    const gilBoth = actor({ userId: "gil", isManager: true, isDirector: true });
+    const afterGil = req({ status: "EM_APROVACAO", stage: "DIRETOR", managerApproverId: "gil" });
+    expect(error(afterGil, gilBoth, { type: "APROVAR" })).toMatch(/outra pessoa/);
+    expect(error(afterGil, gilBoth, { type: "REPROVAR", reason })).toMatch(/outra pessoa/);
+    expect(next(afterGil, director, { type: "APROVAR" })).toMatchObject({ status: "AGUARDANDO_COMPRA" });
+    expect(next(req({ status: "EM_APROVACAO", stage: "DIRETOR" }), gilBoth, { type: "APROVAR" })).toMatchObject({ status: "AGUARDANDO_COMPRA" });
+  });
+
+  it("quem aprovou como gestor vem do histórico da rodada atual", () => {
+    const e = (fromStatus: string | null, toStatus: string, actorId: string) => ({ fromStatus, toStatus, actorId });
+    expect(managerApprover([e("RASCUNHO", "EM_APROVACAO", "ana"), e("EM_APROVACAO", "EM_APROVACAO", "gil")])).toBe("gil");
+    expect(managerApprover([
+      e("RASCUNHO", "EM_APROVACAO", "ana"), e("EM_APROVACAO", "EM_APROVACAO", "gil"),
+      e("EM_APROVACAO", "DEVOLVIDA", "dora"), e("DEVOLVIDA", "EM_APROVACAO", "ana"),
+    ])).toBeNull();
+    expect(managerApprover([e("RASCUNHO", "EM_APROVACAO", "gil")])).toBeNull();
+    expect(managerApprover([])).toBeNull();
+  });
+
+  it("etapa na ficha", () => {
+    expect(stepText("EM_APROVACAO", "GESTOR")).toBe("Aguardando o gestor do setor (1ª aprovação; depois vai para a Diretoria)");
+    expect(stepText("EM_APROVACAO", "DIRETOR")).toBe("Aguardando a Diretoria (última aprovação antes de Compras)");
+    expect(stepText("AGUARDANDO_COMPRA", null)).toBe("Liberada para Compras");
+    expect(stepText("EM_APROVACAO", "GESTOR", true)).toMatch(/^Valor da compra acima do aprovado/);
+    expect(stepText("RASCUNHO", null)).toBeNull();
+    expect(stepText("COMPRADA", null)).toBeNull();
   });
 });
 
@@ -188,9 +258,10 @@ describe("devolver, cancelar, previsão e reabrir", () => {
     expect(error(req({ status: "COMPRADA", anyReceived: true }), buyer, { type: "REABRIR", reason })).toMatch(/desfaça os recebimentos/);
   });
 
-  it("reabre cancelada recalculando a faixa", () => {
+  it("reabre cancelada recomeçando pelo gestor, em qualquer valor (decisão de 04/12/2026)", () => {
     expect(next(req({ status: "CANCELADA" }), buyer, { type: "REABRIR", reason })).toMatchObject({ status: "EM_APROVACAO", stage: "GESTOR" });
-    expect(next(req({ status: "CANCELADA", estimatedTotal: 10_000 }), buyer, { type: "REABRIR", reason })).toMatchObject({ status: "AGUARDANDO_COMPRA" });
+    expect(next(req({ status: "CANCELADA", estimatedTotal: 10_000 }), buyer, { type: "REABRIR", reason })).toMatchObject({ status: "EM_APROVACAO", stage: "GESTOR" });
+    expect(next(req({ status: "CANCELADA", requesterRole: { isManager: false, isDirector: true } }), buyer, { type: "REABRIR", reason })).toMatchObject({ status: "AGUARDANDO_COMPRA" });
   });
 
   it("concluída não reabre direto (só desfazendo o recebimento)", () => {

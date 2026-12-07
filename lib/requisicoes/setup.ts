@@ -57,20 +57,20 @@ export function validateBusinessUnit(input: Record<string, unknown>): Result<Bus
   const manager = parseMoney(text(input.managerLimit) || "0");
   if (buyer === null) errors.buyerLimit = "Valor inválido. Use o formato 1.234,56.";
   if (manager === null) errors.managerLimit = "Valor inválido. Use o formato 1.234,56.";
-  if (buyer !== null && manager !== null && !validLimits({ buyer, manager })) errors.managerLimit = "O limite do gestor precisa ser igual ou maior que o do comprador.";
+  if (buyer !== null && manager !== null && !validLimits({ buyer, manager })) errors.managerLimit = "O valor do gestor precisa ser igual ou maior que o de seguir sem nova aprovação.";
   if (Object.keys(errors).length > 0) return { ok: false, errors };
   return { ok: true, data: { name, prefix: prefix!, cnpj: cnpj || null, buyerLimitCents: buyer!, managerLimitCents: manager!, active: input.active !== false } };
 }
 
-// Quem pode pedir, comprar e receber na empresa. Linha sem nenhuma permissão sai.
-export type UnitMember = { userId: string; canRequest: boolean; canBuy: boolean; canReceive: boolean };
+// Quem pode pedir, comprar, receber e é Diretoria na empresa. Linha sem nenhuma permissão sai.
+export type UnitMember = { userId: string; canRequest: boolean; canBuy: boolean; canReceive: boolean; isDirector: boolean };
 export function cleanUnitMembers(rows: unknown): UnitMember[] {
   if (!Array.isArray(rows)) return [];
   const byUser = new Map<string, UnitMember>();
   for (const row of rows as Record<string, unknown>[]) {
     const userId = text(row?.userId);
-    const member = { userId, canRequest: flag(row?.canRequest), canBuy: flag(row?.canBuy), canReceive: flag(row?.canReceive) };
-    if (userId && (member.canRequest || member.canBuy || member.canReceive)) byUser.set(userId, member);
+    const member = { userId, canRequest: flag(row?.canRequest), canBuy: flag(row?.canBuy), canReceive: flag(row?.canReceive), isDirector: flag(row?.isDirector) };
+    if (userId && (member.canRequest || member.canBuy || member.canReceive || member.isDirector)) byUser.set(userId, member);
   }
   return [...byUser.values()];
 }
@@ -90,14 +90,14 @@ export function validateDepartment(input: Record<string, unknown>): Result<Depar
   return { ok: true, data: { name, active: input.active !== false, businessUnitIds } };
 }
 
-export type DepartmentMemberData = { userId: string; canCreate: boolean; canViewSector: boolean; isManager: boolean; isDirector: boolean };
+export type DepartmentMemberData = { userId: string; canCreate: boolean; canViewSector: boolean; isManager: boolean };
 export function cleanDepartmentMembers(rows: unknown): DepartmentMemberData[] {
   if (!Array.isArray(rows)) return [];
   const byUser = new Map<string, DepartmentMemberData>();
   for (const row of rows as Record<string, unknown>[]) {
     const userId = text(row?.userId);
-    const member = { userId, canCreate: flag(row?.canCreate), canViewSector: flag(row?.canViewSector), isManager: flag(row?.isManager), isDirector: flag(row?.isDirector) };
-    if (userId && (member.canCreate || member.canViewSector || member.isManager || member.isDirector)) byUser.set(userId, member);
+    const member = { userId, canCreate: flag(row?.canCreate), canViewSector: flag(row?.canViewSector), isManager: flag(row?.isManager) };
+    if (userId && (member.canCreate || member.canViewSector || member.isManager)) byUser.set(userId, member);
   }
   return [...byUser.values()];
 }

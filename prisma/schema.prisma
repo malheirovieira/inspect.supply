@@ -167,6 +167,8 @@ model BusinessUnitMember {
   canRequest     Boolean  @default(true) @map("can_request")
   canBuy         Boolean  @default(false) @map("can_buy")
   canReceive     Boolean  @default(false) @map("can_receive")
+  // Diretoria: aprova a segunda etapa das requisições da empresa, em todos os setores (migration 0009).
+  isDirector     Boolean  @default(false) @map("is_director")
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
   businessUnit BusinessUnit @relation(fields: [businessUnitId, companyId], references: [id, companyId], onDelete: Cascade)
@@ -217,7 +219,7 @@ model DepartmentMember {
   canCreate     Boolean  @default(true) @map("can_create")
   canViewSector Boolean  @default(false) @map("can_view_sector")
   isManager     Boolean  @default(false) @map("is_manager")
-  isDirector    Boolean  @default(false) @map("is_director")
+  isDirector    Boolean  @default(false) @map("is_director") // sem uso desde 04/12/2026: a Diretoria é por empresa
   createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
   department Department @relation(fields: [departmentId, companyId], references: [id, companyId], onDelete: Cascade)

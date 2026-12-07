@@ -40,8 +40,8 @@ public static class UsuariosEndpoints
 
     private sealed class EmpresaRow { public Guid Id { get; set; } public int? Code { get; set; } public string Name { get; set; } = ""; public string Prefix { get; set; } = ""; public bool Active { get; set; } }
     private sealed class SetorRow { public Guid Id { get; set; } public string Name { get; set; } = ""; public string? Units { get; set; } public bool Active { get; set; } }
-    private sealed class UnitMemberRow { public Guid BusinessUnitId { get; set; } public bool CanRequest { get; set; } public bool CanBuy { get; set; } public bool CanReceive { get; set; } }
-    private sealed class DeptMemberRow { public Guid DepartmentId { get; set; } public bool CanCreate { get; set; } public bool CanViewSector { get; set; } public bool IsManager { get; set; } public bool IsDirector { get; set; } }
+    private sealed class UnitMemberRow { public Guid BusinessUnitId { get; set; } public bool CanRequest { get; set; } public bool CanBuy { get; set; } public bool CanReceive { get; set; } public bool IsDirector { get; set; } }
+    private sealed class DeptMemberRow { public Guid DepartmentId { get; set; } public bool CanCreate { get; set; } public bool CanViewSector { get; set; } public bool IsManager { get; set; } }
 
     private static bool Admin(Session s) => s.Role == Roles.Admin;
     private static DateTimeOffset? Utc(DateTime? d) => d is { } v ? new DateTimeOffset(DateTime.SpecifyKind(v, DateTimeKind.Utc)) : null;
@@ -89,15 +89,15 @@ public static class UsuariosEndpoints
         if (d.Empresas.Count > 0)
             await conn.ExecuteAsync(
                 """
-                insert into public.business_unit_members (business_unit_id, user_id, company_id, can_request, can_buy, can_receive)
-                values (@EmpresaId, @userId, @companyId, @Pedir, @Comprar, @Receber)
-                """, d.Empresas.Select(e => new { e.EmpresaId, userId, companyId, e.Pedir, e.Comprar, e.Receber }), tx);
+                insert into public.business_unit_members (business_unit_id, user_id, company_id, can_request, can_buy, can_receive, is_director)
+                values (@EmpresaId, @userId, @companyId, @Pedir, @Comprar, @Receber, @Diretoria)
+                """, d.Empresas.Select(e => new { e.EmpresaId, userId, companyId, e.Pedir, e.Comprar, e.Receber, e.Diretoria }), tx);
         if (d.Setores.Count > 0)
             await conn.ExecuteAsync(
                 """
-                insert into public.department_members (department_id, user_id, company_id, can_create, can_view_sector, is_manager, is_director)
-                values (@SetorId, @userId, @companyId, @Criar, @VerSetor, @Gestor, @Diretor)
-                """, d.Setores.Select(s => new { s.SetorId, userId, companyId, s.Criar, s.VerSetor, s.Gestor, s.Diretor }), tx);
+                insert into public.department_members (department_id, user_id, company_id, can_create, can_view_sector, is_manager)
+                values (@SetorId, @userId, @companyId, @Criar, @VerSetor, @Gestor)
+                """, d.Setores.Select(s => new { s.SetorId, userId, companyId, s.Criar, s.VerSetor, s.Gestor }), tx);
     }
 
     // Troca as exceções de tela da pessoa (dentro da transação). Sem a tabela (migration 0008
@@ -168,16 +168,16 @@ public static class UsuariosEndpoints
             var alvo = await AlvoAsync(conn, s.CompanyId, id);
             if (alvo is null) return Results.NotFound();
             var unidades = await conn.QueryAsync<UnitMemberRow>(
-                "select business_unit_id, can_request, can_buy, can_receive from public.business_unit_members where user_id = @id and company_id = @companyId",
+                "select business_unit_id, can_request, can_buy, can_receive, is_director from public.business_unit_members where user_id = @id and company_id = @companyId",
                 new { id, companyId = s.CompanyId });
             var setoresDele = await conn.QueryAsync<DeptMemberRow>(
-                "select department_id, can_create, can_view_sector, is_manager, is_director from public.department_members where user_id = @id and company_id = @companyId",
+                "select department_id, can_create, can_view_sector, is_manager from public.department_members where user_id = @id and company_id = @companyId",
                 new { id, companyId = s.CompanyId });
             var (empresas, setores) = await OpcoesAsync(conn, s.CompanyId);
             var telas = Permissoes.Efetivas(alvo.Role, await PermissoesUsuario.ExcecoesAsync(conn, s.CompanyId, id));
             var dados = new UsuarioDados(alvo.Name, alvo.Email, alvo.Role, alvo.Active,
-                unidades.Select(u => new PermissaoEmpresa(u.BusinessUnitId, u.CanRequest, u.CanBuy, u.CanReceive)).ToList(),
-                setoresDele.Select(d => new PermissaoSetor(d.DepartmentId, d.CanCreate, d.CanViewSector, d.IsManager, d.IsDirector)).ToList(),
+                unidades.Select(u => new PermissaoEmpresa(u.BusinessUnitId, u.CanRequest, u.CanBuy, u.CanReceive, u.IsDirector)).ToList(),
+                setoresDele.Select(d => new PermissaoSetor(d.DepartmentId, d.CanCreate, d.CanViewSector, d.IsManager)).ToList(),
                 telas.Order().ToList());
             return Results.Ok(new UsuarioFicha(id, dados, empresas, setores, id == s.UserId, Utc(alvo.LastAccessAt)));
         }).RequireSupplySession();

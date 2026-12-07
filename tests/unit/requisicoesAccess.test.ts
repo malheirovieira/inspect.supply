@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { approvalDepartments, awaitsMyApproval, canRequestIn, canView, requestOptions, viewScopes, type Membership } from "@/lib/requisicoes/access";
+import { approvalScopes, awaitsMyApproval, canRequestIn, canView, requestOptions, viewScopes, type Membership } from "@/lib/requisicoes/access";
 import type { Status } from "@/lib/requisicoes/lifecycle";
 
 const units = [
@@ -12,8 +12,8 @@ const departments = [
   { id: "man", name: "Manutenção", active: true, businessUnitIds: ["eng"] },
   { id: "fin", name: "Financeiro", active: false, businessUnitIds: ["eng"] },
 ];
-const unit = (businessUnitId: string, flags: Partial<Membership["units"][number]> = {}) => ({ businessUnitId, canRequest: true, canBuy: false, canReceive: false, ...flags });
-const dept = (departmentId: string, flags: Partial<Membership["departments"][number]> = {}) => ({ departmentId, canCreate: true, canViewSector: false, isManager: false, isDirector: false, ...flags });
+const unit = (businessUnitId: string, flags: Partial<Membership["units"][number]> = {}) => ({ businessUnitId, canRequest: true, canBuy: false, canReceive: false, isDirector: false, ...flags });
+const dept = (departmentId: string, flags: Partial<Membership["departments"][number]> = {}) => ({ departmentId, canCreate: true, canViewSector: false, isManager: false, ...flags });
 
 describe("onde a pessoa pode pedir", () => {
   it("cruza empresa (pedir) × setor (criar) × setor existir na empresa, só ativos", () => {
@@ -49,11 +49,18 @@ describe("quem vê a requisição", () => {
   it("administrador vê todas as enviadas", () => {
     expect(canView(req("EM_APROVACAO"), scopesOf("ADMIN", none))).toBe(true);
   });
-  it("ver o setor, gestor e diretor veem as do setor", () => {
-    for (const flags of [{ canViewSector: true }, { isManager: true }, { isDirector: true }]) {
+  it("ver o setor e gestor veem as do setor", () => {
+    for (const flags of [{ canViewSector: true }, { isManager: true }]) {
       expect(canView(req("EM_APROVACAO"), scopesOf("REQUESTER", { units: [], departments: [dept("ti", { canCreate: false, ...flags })] }))).toBe(true);
     }
     expect(canView(req("EM_APROVACAO"), scopesOf("REQUESTER", { units: [], departments: [dept("ti")] }))).toBe(false);
+  });
+  it("Diretoria vê as da empresa, em todos os setores, menos o rascunho alheio", () => {
+    const diretoria = scopesOf("REQUESTER", { units: [unit("eng", { canRequest: false, isDirector: true })], departments: [] });
+    expect(canView(req("EM_APROVACAO"), diretoria)).toBe(true);
+    expect(canView({ ...req("DEVOLVIDA"), departmentId: "man" }, diretoria)).toBe(true);
+    expect(canView(req("RASCUNHO"), diretoria)).toBe(false);
+    expect(canView({ ...req("EM_APROVACAO"), businessUnitId: "bag" }, diretoria)).toBe(false);
   });
   it("comprador e recebedor da empresa: a partir de Aguardando compra", () => {
     const buyer = scopesOf("BUYER", { units: [unit("eng", { canBuy: true })], departments: [] });
@@ -66,18 +73,25 @@ describe("quem vê a requisição", () => {
 });
 
 describe("fila de Aprovações", () => {
-  const pending = (stage: "GESTOR" | "DIRETOR", requesterId = "ana", departmentId = "ti") => ({ status: "EM_APROVACAO" as Status, stage, requesterId, departmentId });
+  const pending = (stage: "GESTOR" | "DIRETOR", requesterId = "ana", departmentId = "ti", businessUnitId = "eng") => ({ status: "EM_APROVACAO" as Status, stage, requesterId, departmentId, businessUnitId });
   const manager: Membership = { units: [], departments: [dept("ti", { isManager: true })] };
-  const director: Membership = { units: [], departments: [dept("ti", { isDirector: true }), dept("man", { isManager: true })] };
+  // Diretoria da EngeBag e gestor da Manutenção.
+  const director: Membership = { units: [unit("eng", { isDirector: true })], departments: [dept("man", { isManager: true })] };
 
-  it("separa os setores por etapa", () => {
-    expect(approvalDepartments(director)).toEqual({ GESTOR: ["man"], DIRETOR: ["ti"] });
+  it("gestor por setor, Diretoria por empresa", () => {
+    expect(approvalScopes(director)).toEqual({ GESTOR: ["man"], DIRETOR: ["eng"] });
   });
-  it("gestor vê só a etapa do gestor no setor dele; diretor, só a do diretor", () => {
+  it("gestor vê só a etapa do gestor no setor dele; Diretoria, a etapa dela em qualquer setor da empresa", () => {
     expect(awaitsMyApproval(pending("GESTOR"), "bia", manager)).toBe(true);
     expect(awaitsMyApproval(pending("DIRETOR"), "bia", manager)).toBe(false);
     expect(awaitsMyApproval(pending("DIRETOR"), "bia", director)).toBe(true);
+    expect(awaitsMyApproval(pending("DIRETOR", "ana", "man"), "bia", director)).toBe(true);
+    expect(awaitsMyApproval(pending("DIRETOR", "ana", "ti", "bag"), "bia", director)).toBe(false);
     expect(awaitsMyApproval(pending("GESTOR"), "bia", director)).toBe(false);
+  });
+  it("quem aprovou como gestor não aprova pela Diretoria (sempre duas pessoas)", () => {
+    expect(awaitsMyApproval({ ...pending("DIRETOR", "ana", "man"), managerApproverId: "bia" }, "bia", director)).toBe(false);
+    expect(awaitsMyApproval({ ...pending("DIRETOR", "ana", "man"), managerApproverId: "gil" }, "bia", director)).toBe(true);
   });
   it("outro setor, o próprio pedido ou outro status ficam fora", () => {
     expect(awaitsMyApproval(pending("GESTOR", "ana", "man"), "bia", manager)).toBe(false);

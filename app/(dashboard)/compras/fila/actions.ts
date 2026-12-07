@@ -124,7 +124,7 @@ export async function purchaseRequisition(input: { id: string; purchaseDate: str
     }
     return updated.count;
   }, (r, decision) => decision.reapproval
-    ? `Valor acima do aprovado: ${label(r)} voltou para aprovação do ${decision.stage === "GESTOR" ? "gestor" : "diretor"}.`
+    ? `Valor acima do aprovado: ${label(r)} voltou para aprovação ${decision.stage === "GESTOR" ? "do gestor do setor" : "da Diretoria"}.`
     : `${label(r)} comprada.`);
 }
 
@@ -179,7 +179,7 @@ export async function changeForecast(input: { id: string; forecastDate: string; 
 
 // ---- Reabrir ----
 // Comprada → Aguardando compra: limpa a compra (os valores dos itens ficam
-// como sugestão para a nova compra). Cancelada → a alçada é recalculada.
+// como sugestão para a nova compra). Cancelada → recomeça pelo gestor do setor.
 
 export async function reopenRequisition(input: { id: string; reason: string }): Promise<ActionResult<string>> {
   return run(input?.id, { type: "REABRIR", reason: text(input?.reason) }, async (tx, r, decision, s) => {

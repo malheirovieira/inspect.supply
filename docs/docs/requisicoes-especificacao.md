@@ -1,6 +1,7 @@
 # Requisições: especificação para o Supply
 
-4 de novembro de 2026 · versão 2, com as decisões confirmadas
+4 de novembro de 2026 · versão 2, com as decisões confirmadas · revisada em 4/12/2026
+(aprovação em duas etapas no envio, seção 5.1)
 
 > Base: análise do legado em `docs/docs/requisicoes-plano.md`, código em
 > `docs/legado/requisicao/` (só referência) e respostas da usuária de 4/11/2026.
@@ -20,7 +21,7 @@ empresa. O Supply começa do zero, sem migrar dados do PHP.
 | Processo | O mesmo para as duas empresas (o fluxo da Engebag); cada requisição pertence a uma empresa. |
 | Produtos | Um catálogo próprio para o grupo, cadastrado pelo comprador. Cada produto diz se pode ser comprado pela Engebag, pela Bag Cleaner ou pelas duas. Sem integração com o TOTVS RM. |
 | Acesso | Por **setor**: em cada setor, cada pessoa tem permissões (criar, aprovar, comprar, receber). Não há senha compartilhada. |
-| Aprovação | Por faixa de valor, com limites definidos **por empresa** pelo Administrador: até o limite do comprador, ele mesmo aprova e compra; até o limite do gestor, aprova o gestor; acima, aprova **só o diretor**. Requisição de gestor vai direto ao diretor; requisição de diretor vai direto ao comprador, sem aprovação. |
+| Aprovação | **Desde 4/12/2026, no envio: gestor do setor e depois Diretoria, em qualquer valor (seção 5.1).** A regra abaixo vale só para a nova aprovação por compra acima do aprovado. Por faixa de valor, com limites definidos **por empresa** pelo Administrador: até o limite do comprador, ele mesmo aprova e compra; até o limite do gestor, aprova o gestor; acima, aprova **só o diretor**. Requisição de gestor vai direto ao diretor; requisição de diretor vai direto ao comprador, sem aprovação. |
 | Compra acima do aprovado | Se o valor da compra passar do total aprovado, a requisição volta para **nova aprovação** pela faixa do novo valor. |
 | Reprovação | A requisição volta ao solicitante, com o motivo, para corrigir e reenviar. |
 | Recebimento | Feito pelo comprador (ou por quem tiver a permissão de receber), **item a item**. |
@@ -62,6 +63,8 @@ inteira, e não só para um setor.
 | Acima do limite do gestor | Só o diretor | acima de R$ 10.000 |
 
 Uma etapa só de aprovação por requisição: a faixa do total decide quem aprova.
+**Substituído no envio em 4/12/2026** (seção 5.1); as alçadas continuam valendo na
+nova aprovação por compra acima do aprovado.
 
 **Catálogo de produtos** (Estoque › Produtos e serviços), **um só para o grupo**,
 cadastrado pelo comprador: código interno (único no grupo), descrição, unidade de
@@ -157,6 +160,40 @@ Regras da máquina de status:
 8. Saem do sistema os status soltos do PHP (Chegou, Inválido, Pendente, Visualizado,
    Corrigir) e o "Concluir direto" sem recebimento: toda conclusão passa pelo registro
    de chegada.
+
+### 5.1 Aprovação em duas etapas (decisões de 4/12/2026)
+
+No envio, no reenvio de uma Devolvida e na reabertura de uma Cancelada, a requisição
+passa por **duas aprovações**, em qualquer valor, na EngeBag e na Bag Cleaner:
+
+| Etapa | Status · etapa | Quem aprova | Aprovando, vai para |
+| --- | --- | --- | --- |
+| 1 | Em aprovação · `GESTOR` | Gestor (chefe) do setor | Em aprovação · `DIRETOR` |
+| 2 | Em aprovação · `DIRETOR` | Diretoria **da empresa** (todos os setores) | Aguardando compra (fila de Compras) |
+
+- **Diretoria é por empresa** (EngeBag, Bag Cleaner), marcada em Cadastros › Usuários junto
+  com Pedir, Comprar e Receber (`business_unit_members.is_director`, migration 0009). Vale
+  para todos os setores, inclusive os criados depois, e quem é Diretoria vê as requisições
+  da empresa. A marcação "Diretor" por setor (`department_members.is_director`) deixou de
+  ser usada (a coluna fica no banco, sem uso).
+- **Sempre duas pessoas:** quem aprovou a etapa do gestor não aprova nem reprova pela
+  Diretoria na mesma rodada, nem sendo administrador. Quem aprovou vem do histórico
+  (`ManagerApprover`: o evento Em aprovação → Em aprovação da rodada atual).
+- Quem pede não aprova o próprio pedido: **gestor que pede** vai direto à Diretoria;
+  **setor sem gestor** também. **Quem é Diretoria e pede** vai direto a Compras, sem
+  aprovação (decisão de 4/11 mantida). O limite do comprador não dispensa mais a aprovação no envio.
+- Reprovar em qualquer etapa devolve ao solicitante (Devolvida) com o motivo; ele corrige
+  e reenvia **mantendo o número**, e a aprovação recomeça pelo gestor.
+- Cada decisão fica no histórico com quem, quando e a etapa ("Aprovada pelo gestor do
+  setor. Segue para aprovação da Diretoria.", "Aprovada pela Diretoria. Liberada para
+  Compras.", "Reprovada pela Diretoria. Motivo: …"). A ficha mostra a etapa atual.
+- **Compra acima do aprovado** continua com **uma etapa só**, pela faixa do valor da
+  compra (seção 3): aprovada, volta a Aguardando compra.
+- Requisições que já estavam em andamento: as que aguardavam o gestor seguem para a
+  Diretoria quando ele aprovar; as que já estavam em Aguardando compra ficaram como estavam.
+- Reaproveita o status `EM_APROVACAO` e as etapas `GESTOR` e `DIRETOR`; a única migration
+  é a 0009 (coluna da Diretoria por empresa).
+  Regra pura em `Lifecycle.cs` / `lib/requisicoes/lifecycle.ts` (`SubmissionRoute`).
 
 ## 6. Visibilidade
 

@@ -26,4 +26,8 @@ describe("texto do aviso", () => {
     expect(notificationText("ENG-0001/26", "COMPRADA", null, false).title).toBe("ENG-0001/26: comprada");
     expect(notificationText("ENG-0001/26", "COMPRADA", null, true).title).toBe("ENG-0001/26: previsão alterada");
   });
+
+  it("gestor aprovou (Em aprovação → Em aprovação): avisa a Diretoria, não é previsão alterada", () => {
+    expect(notificationText("ENG-0001/26", "EM_APROVACAO", "DIRETOR", true).title).toBe("ENG-0001/26: aguardando aprovação da Diretoria");
+  });
 });

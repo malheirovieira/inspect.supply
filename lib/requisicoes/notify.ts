@@ -32,9 +32,10 @@ export function audiences(to: Status, stage: ApprovalStage | null, from: Status 
 }
 
 // Título e texto curtos (sem valores nem motivos: o detalhe fica na ficha).
+// Em aprovação → Em aprovação é a passagem do gestor para a Diretoria, não uma previsão.
 export function notificationText(number: string | null, to: Status, stage: ApprovalStage | null, sameStatus: boolean): { title: string; message: string } {
   const name = number ?? "Requisição";
-  if (sameStatus) return { title: `${name}: previsão alterada`, message: "A previsão de chegada mudou. Abra a requisição para ver a nova data." };
-  const label = to === "EM_APROVACAO" && stage ? `aguardando aprovação do ${stage === "GESTOR" ? "gestor" : "diretor"}` : STATUS_LABELS[to].toLowerCase();
+  if (sameStatus && to !== "EM_APROVACAO") return { title: `${name}: previsão alterada`, message: "A previsão de chegada mudou. Abra a requisição para ver a nova data." };
+  const label = to === "EM_APROVACAO" && stage ? `aguardando aprovação ${stage === "GESTOR" ? "do gestor" : "da Diretoria"}` : STATUS_LABELS[to].toLowerCase();
   return { title: `${name}: ${label}`, message: `A requisição ${name} agora está ${label}.` };
 }

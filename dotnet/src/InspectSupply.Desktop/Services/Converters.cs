@@ -17,7 +17,7 @@ public static class Fmt
     public static string When(DateTimeOffset? value) => value is { } v ? v.ToLocalTime().ToString("dd/MM/yyyy HH:mm", Domain.Common.Money.PtBr) : "—";
 
     public static string StatusLabel(string status, string? stage) =>
-        status == Status.EmAprovacao && stage is not null ? $"Em aprovação ({(stage == Stage.Gestor ? "gestor" : "diretor")})" : Status.Label(status);
+        status == Status.EmAprovacao && stage is not null ? $"Em aprovação ({(stage == Stage.Gestor ? "gestor" : "Diretoria")})" : Status.Label(status);
 
     // Mesmos tons de lib/requisicoes/items.ts (STATUS_TONES).
     public static (Brush Fore, Brush Back) Tone(string status) => status switch

@@ -50,7 +50,11 @@ describe("empresa do grupo", () => {
       { userId: "b" },
       { userId: "a", canBuy: true },
       { canBuy: true },
-    ])).toEqual([{ userId: "a", canRequest: false, canBuy: true, canReceive: false }]);
+    ])).toEqual([{ userId: "a", canRequest: false, canBuy: true, canReceive: false, isDirector: false }]);
+  });
+
+  it("membros: só Diretoria já conta como permissão na empresa", () => {
+    expect(cleanUnitMembers([{ userId: "d", isDirector: true }])).toEqual([{ userId: "d", canRequest: false, canBuy: false, canReceive: false, isDirector: true }]);
   });
 });
 
@@ -62,7 +66,7 @@ describe("setor", () => {
 
   it("membros só com alguma permissão; aceita valores não booleanos como falso", () => {
     expect(cleanDepartmentMembers([{ userId: "g", isManager: true, canCreate: "sim" }, { userId: "x" }])).toEqual([
-      { userId: "g", canCreate: false, canViewSector: false, isManager: true, isDirector: false },
+      { userId: "g", canCreate: false, canViewSector: false, isManager: true },
     ]);
   });
 });

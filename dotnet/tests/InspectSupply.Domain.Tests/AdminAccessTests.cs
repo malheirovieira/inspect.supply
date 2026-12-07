@@ -17,9 +17,9 @@ public class AdminAccessTests
         Assert.True(admin.CanBuyIn(Bag));
         Assert.True(admin.CanReceiveIn(Eng));
         Assert.True(Access.CanRequestIn(admin, Eng, Ti, [Eng]));
-        var (gestor, diretor) = Access.ApprovalDepartments(admin);
+        var (gestor, diretoria) = Access.ApprovalScopes(admin);
         Assert.Equal([Ti, Manutencao], gestor);
-        Assert.Equal([Ti, Manutencao], diretor);
+        Assert.Equal([Eng, Bag], diretoria);   // Diretoria em todas as empresas
     }
 
     [Fact]
@@ -37,10 +37,13 @@ public class AdminAccessTests
     {
         var eu = Guid.NewGuid();
         var admin = Access.ForAdmin([Eng], [Ti]);
-        Assert.True(Access.AwaitsMyApproval(Status.EmAprovacao, Stage.Gestor, eu, Ti, eu, admin, admin: true));
-        Assert.True(Access.AwaitsMyApproval(Status.EmAprovacao, Stage.Gestor, Guid.NewGuid(), Ti, eu, admin, admin: true));
+        Assert.True(Access.AwaitsMyApproval(Status.EmAprovacao, Stage.Gestor, eu, Ti, Eng, eu, admin, admin: true));
+        Assert.True(Access.AwaitsMyApproval(Status.EmAprovacao, Stage.Gestor, Guid.NewGuid(), Ti, Eng, eu, admin, admin: true));
         // Gestor comum continua sem aprovar o próprio pedido.
-        Assert.False(Access.AwaitsMyApproval(Status.EmAprovacao, Stage.Gestor, eu, Ti, eu, admin));
+        Assert.False(Access.AwaitsMyApproval(Status.EmAprovacao, Stage.Gestor, eu, Ti, Eng, eu, admin));
+        // Sempre duas pessoas: o administrador que aprovou como gestor não aprova pela Diretoria.
+        Assert.True(Access.AwaitsMyApproval(Status.EmAprovacao, Stage.Diretor, Guid.NewGuid(), Ti, Eng, eu, admin, admin: true));
+        Assert.False(Access.AwaitsMyApproval(Status.EmAprovacao, Stage.Diretor, Guid.NewGuid(), Ti, Eng, eu, admin, admin: true, managerApproverId: eu));
 
         var pedido = new RequisitionState(Status.EmAprovacao, Stage.Gestor, eu, new RequesterRole(false, false), true, 1, 50_000, null, false);
         var ctx = new LifecycleContext("2026-12-03", new Limits(10_000, 100_000));

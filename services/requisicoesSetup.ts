@@ -24,12 +24,12 @@ export async function listUsers(companyId: string): Promise<UserRow[]> {
 export type BusinessUnitRow = {
   id: string; name: string; prefix: string; cnpj: string | null; active: boolean;
   buyerLimitCents: number; managerLimitCents: number;
-  members: { userId: string; canRequest: boolean; canBuy: boolean; canReceive: boolean }[];
+  members: { userId: string; canRequest: boolean; canBuy: boolean; canReceive: boolean; isDirector: boolean }[];
 };
 
 export type DepartmentRow = {
   id: string; name: string; active: boolean; businessUnitIds: string[];
-  members: { userId: string; canCreate: boolean; canViewSector: boolean; isManager: boolean; isDirector: boolean }[];
+  members: { userId: string; canCreate: boolean; canViewSector: boolean; isManager: boolean }[];
 };
 
 export type ProductRow = {
@@ -45,7 +45,7 @@ export async function listSetupUsers(companyId: string): Promise<SetupUser[]> {
 export async function listBusinessUnits(companyId: string): Promise<BusinessUnitRow[]> {
   const units = await prisma.businessUnit.findMany({
     where: { companyId },
-    include: { members: { select: { userId: true, canRequest: true, canBuy: true, canReceive: true } } },
+    include: { members: { select: { userId: true, canRequest: true, canBuy: true, canReceive: true, isDirector: true } } },
     orderBy: { name: "asc" },
   });
   return units.map((u) => ({
@@ -59,7 +59,7 @@ export async function listDepartments(companyId: string): Promise<DepartmentRow[
     where: { companyId },
     include: {
       businessUnits: { select: { businessUnitId: true } },
-      members: { select: { userId: true, canCreate: true, canViewSector: true, isManager: true, isDirector: true } },
+      members: { select: { userId: true, canCreate: true, canViewSector: true, isManager: true } },
     },
     orderBy: { name: "asc" },
   });

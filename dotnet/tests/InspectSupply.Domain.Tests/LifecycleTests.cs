@@ -14,8 +14,8 @@ public class LifecycleTests
     private const string Reason = "Fornecedor sem estoque";
 
     private static RequisitionState Req(string status = Status.Rascunho, string? stage = null, Guid? requester = null, RequesterRole? role = null,
-        bool sectorHasManager = true, int itemCount = 2, long estimated = 200_000, long? approved = null, bool anyReceived = false) =>
-        new(status, stage, requester ?? Ana, role ?? Plain, sectorHasManager, itemCount, estimated, approved, anyReceived);
+        bool sectorHasManager = true, int itemCount = 2, long estimated = 200_000, long? approved = null, bool anyReceived = false, long? purchase = null) =>
+        new(status, stage, requester ?? Ana, role ?? Plain, sectorHasManager, itemCount, estimated, approved, anyReceived, purchase);
 
     private static readonly Actor Requester = new(Ana, CanCreate: true);
     private static readonly Actor Manager = new(Gil, CanCreate: true, IsManager: true);
@@ -74,27 +74,45 @@ public class LifecycleTests
         Assert.False(Lifecycle.ValidLimits(new Limits(-1, 10)));
     }
 
-    // ---- Envio ----
+    // ---- Envio: gestor do setor e depois Diretoria (decisão de 04/12/2026) ----
+
+    private static readonly RequesterRole AsManager = new(true, false), AsDirector = new(false, true);
 
     [Fact]
-    public void Rascunho_na_faixa_do_gestor_vai_para_o_gestor()
+    public void Primeira_etapa_do_envio()
     {
-        var d = Next(Req(), Requester, new A.Enviar());
+        Assert.Equal(Route.Gestor, Lifecycle.SubmissionRoute(Plain, sectorHasManager: true));
+        Assert.Equal(Route.Diretor, Lifecycle.SubmissionRoute(AsManager, sectorHasManager: true));   // gestor não aprova o próprio pedido
+        Assert.Equal(Route.Diretor, Lifecycle.SubmissionRoute(Plain, sectorHasManager: false));      // setor sem gestor
+        Assert.Equal(Route.Comprador, Lifecycle.SubmissionRoute(AsDirector, sectorHasManager: true)); // diretor: direto a Compras (04/11, mantida)
+    }
+
+    [Theory]
+    [InlineData(1L)]            // dentro do limite do comprador
+    [InlineData(200_000L)]      // faixa do gestor
+    [InlineData(99_000_000L)]   // acima do limite do gestor
+    public void Todo_valor_vai_primeiro_para_o_gestor(long total)
+    {
+        var d = Next(Req(estimated: total), Requester, new A.Enviar());
         Assert.Equal((Status.EmAprovacao, Stage.Gestor), (d.NextStatus, d.NextStage));
+        Assert.Contains("gestor do setor", d.Event);
     }
 
     [Fact]
-    public void Na_faixa_do_comprador_vai_para_Aguardando_compra()
+    public void Pedido_do_gestor_ou_de_setor_sem_gestor_vai_para_a_Diretoria()
     {
-        var d = Next(Req(estimated: 30_000), Requester, new A.Enviar());
+        var gestor = Next(Req(requester: Gil, role: AsManager), Manager, new A.Enviar());
+        Assert.Equal((Status.EmAprovacao, Stage.Diretor), (gestor.NextStatus, gestor.NextStage));
+        Assert.Contains("Diretoria", gestor.Event);
+        var semGestor = Next(Req(sectorHasManager: false), Requester, new A.Enviar());
+        Assert.Equal((Status.EmAprovacao, Stage.Diretor), (semGestor.NextStatus, semGestor.NextStage));
+    }
+
+    [Fact]
+    public void Pedido_do_diretor_vai_direto_para_Compras()
+    {
+        var d = Next(Req(requester: Dora, role: AsDirector, estimated: 5_000_000), Director, new A.Enviar());
         Assert.Equal((Status.AguardandoCompra, (string?)null), (d.NextStatus, d.NextStage));
-    }
-
-    [Fact]
-    public void Devolvida_reenviada_recalcula_a_faixa()
-    {
-        var d = Next(Req(Status.Devolvida, estimated: 2_000_000), Requester, new A.Enviar());
-        Assert.Equal((Status.EmAprovacao, Stage.Diretor), (d.NextStatus, d.NextStage));
     }
 
     [Fact]
@@ -107,30 +125,120 @@ public class LifecycleTests
         Assert.Contains("rascunho", Error(Req(Status.EmAprovacao, Stage.Gestor), Requester, new A.Enviar()));
     }
 
-    // ---- Aprovação ----
+    // ---- Aprovação em duas etapas ----
 
     private static RequisitionState WaitingManager => Req(Status.EmAprovacao, Stage.Gestor);
     private static RequisitionState WaitingDirector => Req(Status.EmAprovacao, Stage.Diretor);
 
     [Fact]
-    public void Cada_etapa_aprovada_por_quem_deve()
+    public void Gestor_aprova_e_segue_para_a_Diretoria()
     {
-        Assert.Equal(Status.AguardandoCompra, Next(WaitingManager, Manager, new A.Aprovar()).NextStatus);
-        Assert.Equal(Status.AguardandoCompra, Next(WaitingDirector, Director, new A.Aprovar()).NextStatus);
-        Assert.Contains("gestor do setor", Error(WaitingManager, Director, new A.Aprovar()));
-        Assert.Contains("diretor", Error(WaitingDirector, Manager, new A.Aprovar()));
-        Assert.Contains("gestor do setor", Error(WaitingManager, Buyer, new A.Aprovar()));
+        var d = Next(WaitingManager, Manager, new A.Aprovar());
+        Assert.Equal((Status.EmAprovacao, Stage.Diretor), (d.NextStatus, d.NextStage));
+        Assert.Equal("Aprovada pelo gestor do setor. Segue para aprovação da Diretoria.", d.Event);
     }
 
-    [Fact] public void Ninguem_aprova_o_proprio_pedido() => Assert.Contains("próprio pedido", Error(WaitingManager, Requester with { IsManager = true }, new A.Aprovar()));
+    [Fact]
+    public void Diretoria_aprova_e_libera_para_Compras()
+    {
+        var d = Next(WaitingDirector, Director, new A.Aprovar());
+        Assert.Equal((Status.AguardandoCompra, (string?)null), (d.NextStatus, d.NextStage));
+        Assert.Equal("Aprovada pela Diretoria. Liberada para Compras.", d.Event);
+    }
 
     [Fact]
-    public void Reprovar_devolve_e_exige_motivo()
+    public void Fluxo_completo_do_envio_ate_Compras()
     {
-        var d = Next(WaitingManager, Manager, new A.Reprovar(Reason));
-        Assert.Equal((Status.Devolvida, (string?)null), (d.NextStatus, d.NextStage));
+        var sent = Next(Req(), Requester, new A.Enviar());
+        var afterManager = Next(Req(sent.NextStatus, sent.NextStage), Manager, new A.Aprovar());
+        var afterDirector = Next(Req(afterManager.NextStatus, afterManager.NextStage), Director, new A.Aprovar());
+        Assert.Equal(
+            [(Status.EmAprovacao, Stage.Gestor), (Status.EmAprovacao, Stage.Diretor), (Status.AguardandoCompra, (string?)null)],
+            new[] { (sent.NextStatus, sent.NextStage), (afterManager.NextStatus, afterManager.NextStage), (afterDirector.NextStatus, afterDirector.NextStage) });
+    }
+
+    [Fact]
+    public void Fora_da_etapa_ou_sem_permissao_nao_aprova()
+    {
+        // Diretor não pula a etapa do gestor, e o gestor não aprova pela Diretoria.
+        Assert.Contains("gestor do setor", Error(WaitingManager, Director, new A.Aprovar()));
+        Assert.Contains("Diretoria", Error(WaitingDirector, Manager, new A.Aprovar()));
+        // Sem papel no setor (o comprador, o solicitante comum).
+        Assert.Contains("gestor do setor", Error(WaitingManager, Buyer, new A.Aprovar()));
+        Assert.Contains("Diretoria", Error(WaitingDirector, Buyer, new A.Reprovar(Reason)));
+        // Fora de Em aprovação não há o que aprovar.
+        Assert.Contains("aguardando aprovação", Error(Req(Status.AguardandoCompra), Director, new A.Aprovar()));
+        Assert.Contains("aguardando aprovação", Error(Req(Status.Devolvida), Manager, new A.Aprovar()));
+    }
+
+    [Fact]
+    public void Ninguem_aprova_o_proprio_pedido()
+    {
+        Assert.Contains("próprio pedido", Error(WaitingManager, Requester with { IsManager = true }, new A.Aprovar()));
+        Assert.Contains("próprio pedido", Error(Req(Status.EmAprovacao, Stage.Diretor, requester: Dora), Director, new A.Aprovar()));
+    }
+
+    [Fact]
+    public void Reprovar_em_qualquer_etapa_devolve_com_o_motivo()
+    {
+        var byManager = Next(WaitingManager, Manager, new A.Reprovar(Reason));
+        Assert.Equal((Status.Devolvida, (string?)null), (byManager.NextStatus, byManager.NextStage));
+        Assert.Equal($"Reprovada pelo gestor do setor. Motivo: {Reason}", byManager.Event);
+        var byDirector = Next(WaitingDirector, Director, new A.Reprovar(Reason));
+        Assert.Equal(Status.Devolvida, byDirector.NextStatus);
+        Assert.Equal($"Reprovada pela Diretoria. Motivo: {Reason}", byDirector.Event);
         Assert.Contains("motivo", Error(WaitingManager, Manager, new A.Reprovar("  não ")));
-        Assert.Contains("aguardando aprovação", Error(Req(Status.AguardandoCompra), Manager, new A.Aprovar()));
+    }
+
+    [Fact]
+    public void Devolvida_reenviada_recomeca_pelo_gestor()
+    {
+        // Devolvida pela Diretoria, corrigida e reenviada: a aprovação recomeça pelo gestor.
+        var returned = Next(WaitingDirector, Director, new A.Reprovar(Reason));
+        var resent = Next(Req(returned.NextStatus, estimated: 2_000_000), Requester, new A.Enviar());
+        Assert.Equal((Status.EmAprovacao, Stage.Gestor), (resent.NextStatus, resent.NextStage));
+    }
+
+    [Fact]
+    public void Diretoria_sempre_outra_pessoa()
+    {
+        // Gil é gestor e também Diretoria: aprovou como gestor, não aprova (nem reprova) pela Diretoria.
+        var gilBoth = Manager with { IsDirector = true };
+        var afterGil = Req(Status.EmAprovacao, Stage.Diretor) with { ManagerApproverId = Gil };
+        Assert.Contains("outra pessoa", Error(afterGil, gilBoth, new A.Aprovar()));
+        Assert.Contains("outra pessoa", Error(afterGil, gilBoth, new A.Reprovar(Reason)));
+        // Vale também para o administrador.
+        Assert.Contains("outra pessoa", Error(afterGil, gilBoth with { IsAdmin = true }, new A.Aprovar()));
+        // Outra pessoa da Diretoria aprova normalmente.
+        Assert.Equal(Status.AguardandoCompra, Next(afterGil, Director, new A.Aprovar()).NextStatus);
+        // Sem aprovação de gestor nesta rodada (gestor que pediu), Gil pode decidir pela Diretoria.
+        Assert.Equal(Status.AguardandoCompra, Next(Req(Status.EmAprovacao, Stage.Diretor, requester: Ana), gilBoth, new A.Aprovar()).NextStatus);
+    }
+
+    [Fact]
+    public void Quem_aprovou_como_gestor_vem_do_historico_da_rodada_atual()
+    {
+        (string?, string, Guid?) E(string? from, string to, Guid who) => (from, to, who);
+        // Envio, Gil aprova como gestor: a Diretoria não pode ser o Gil.
+        Assert.Equal(Gil, Lifecycle.ManagerApprover([E(Status.Rascunho, Status.EmAprovacao, Ana), E(Status.EmAprovacao, Status.EmAprovacao, Gil)]));
+        // Devolvida e reenviada: a rodada recomeça, a aprovação antiga não conta.
+        Assert.Null(Lifecycle.ManagerApprover([
+            E(Status.Rascunho, Status.EmAprovacao, Ana), E(Status.EmAprovacao, Status.EmAprovacao, Gil),
+            E(Status.EmAprovacao, Status.Devolvida, Dora), E(Status.Devolvida, Status.EmAprovacao, Ana)]));
+        // Enviada direto à Diretoria (pedido de gestor): ninguém aprovou como gestor.
+        Assert.Null(Lifecycle.ManagerApprover([E(Status.Rascunho, Status.EmAprovacao, Gil)]));
+        Assert.Null(Lifecycle.ManagerApprover([]));
+    }
+
+    [Fact]
+    public void Etapa_na_ficha()
+    {
+        Assert.Equal("Aguardando o gestor do setor (1ª aprovação; depois vai para a Diretoria)", Lifecycle.StepText(Status.EmAprovacao, Stage.Gestor));
+        Assert.Equal("Aguardando a Diretoria (última aprovação antes de Compras)", Lifecycle.StepText(Status.EmAprovacao, Stage.Diretor));
+        Assert.Equal("Liberada para Compras", Lifecycle.StepText(Status.AguardandoCompra, null));
+        Assert.StartsWith("Valor da compra acima do aprovado", Lifecycle.StepText(Status.EmAprovacao, Stage.Gestor, reapproval: true));
+        Assert.Null(Lifecycle.StepText(Status.Rascunho, null));
+        Assert.Null(Lifecycle.StepText(Status.Comprada, null));
     }
 
     // ---- Compra ----
@@ -163,6 +271,15 @@ public class LifecycleTests
         Assert.Equal((Status.EmAprovacao, Stage.Gestor, true), (gestor.NextStatus, gestor.NextStage, gestor.Reapproval));
         var diretor = Next(Waiting, Buyer, Buy(1_500_000));
         Assert.Equal((Status.EmAprovacao, Stage.Diretor, true), (diretor.NextStatus, diretor.NextStage, diretor.Reapproval));
+    }
+
+    [Fact]
+    public void Nova_aprovacao_da_compra_tem_uma_etapa_so()
+    {
+        // Gestor aprova o valor da compra: volta para Compras, sem passar pela Diretoria.
+        var d = Next(Req(Status.EmAprovacao, Stage.Gestor, approved: 200_000, purchase: 250_000), Manager, new A.Aprovar());
+        Assert.Equal((Status.AguardandoCompra, (string?)null), (d.NextStatus, d.NextStage));
+        Assert.Contains("Valor da compra aprovado pelo gestor do setor", d.Event);
     }
 
     [Fact]
@@ -206,9 +323,12 @@ public class LifecycleTests
         Assert.Equal(Status.AguardandoCompra, Next(Req(Status.Comprada), Buyer, new A.Reabrir(Reason)).NextStatus);
         Assert.Contains("desfaça os recebimentos", Error(Req(Status.RecebidaParcial, anyReceived: true), Buyer, new A.Reabrir(Reason)));
         Assert.Contains("desfaça os recebimentos", Error(Req(Status.Comprada, anyReceived: true), Buyer, new A.Reabrir(Reason)));
+        // Cancelada reaberta: recomeça pelo gestor em qualquer valor (decisão de 04/12/2026).
         var cancelled = Next(Req(Status.Cancelada), Buyer, new A.Reabrir(Reason));
         Assert.Equal((Status.EmAprovacao, Stage.Gestor), (cancelled.NextStatus, cancelled.NextStage));
-        Assert.Equal(Status.AguardandoCompra, Next(Req(Status.Cancelada, estimated: 10_000), Buyer, new A.Reabrir(Reason)).NextStatus);
+        var small = Next(Req(Status.Cancelada, estimated: 10_000), Buyer, new A.Reabrir(Reason));
+        Assert.Equal((Status.EmAprovacao, Stage.Gestor), (small.NextStatus, small.NextStage));
+        Assert.Equal(Status.AguardandoCompra, Next(Req(Status.Cancelada, role: AsDirector), Buyer, new A.Reabrir(Reason)).NextStatus);
         Assert.Contains("comprada ou cancelada", Error(Req(Status.Concluida, anyReceived: true), Buyer, new A.Reabrir(Reason)));
     }
 

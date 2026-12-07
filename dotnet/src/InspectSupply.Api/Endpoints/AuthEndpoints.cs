@@ -73,11 +73,10 @@ public static class AuthEndpoints
                 where m.company_id = @companyId and m.user_id = @userId
                 order by d.name
                 """, new { companyId = s.CompanyId, userId = s.UserId })).ToList();
-            var (gestor, diretor) = Access.ApprovalDepartments(member);
             return Results.Ok(new MeResponse(
                 s.UserId, s.CompanyId, s.CompanyName, s.Role, s.Name, s.DisplayName, s.Email, s.AvatarUrl, s.MustChangePassword,
                 CanRequest: member.Units.Any(u => u.CanRequest) && member.Departments.Any(d => d.CanCreate),
-                IsApprover: gestor.Count > 0 || diretor.Count > 0,
+                IsApprover: Access.IsApprover(member),
                 IsBuyer: member.Units.Any(u => u.CanBuy),
                 IsReceiver: member.Units.Any(u => u.CanReceive),
                 Departments: setores,
