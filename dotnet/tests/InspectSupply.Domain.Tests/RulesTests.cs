@@ -102,8 +102,8 @@ public class AccessTests
 {
     private static readonly Guid U1 = Guid.NewGuid(), U2 = Guid.NewGuid(), D1 = Guid.NewGuid(), D2 = Guid.NewGuid(), Me = Guid.NewGuid(), Other = Guid.NewGuid();
 
-    private static Membership Member(bool canRequest = true, bool canCreate = true, bool viewSector = false, bool manager = false, bool buy = false) =>
-        new([new UnitMembership(U1, canRequest, buy, false)], [new DepartmentMembership(D1, canCreate, viewSector, manager, false)]);
+    private static Membership Member(bool canRequest = true, bool canCreate = true, bool viewSector = false, bool manager = false, bool buy = false, bool diretoria = false) =>
+        new([new UnitMembership(U1, canRequest, buy, false, diretoria)], [new DepartmentMembership(D1, canCreate, viewSector, manager)]);
 
     [Fact]
     public void Opcoes_de_abertura()
@@ -139,6 +139,12 @@ public class AccessTests
         Assert.True(Access.CanView(Other, Status.AguardandoCompra, D2, U1, buyer));
         Assert.False(Access.CanView(Other, Status.EmAprovacao, D2, U1, buyer));
 
+        // Diretoria vê a empresa inteira (todos os setores), menos o rascunho alheio.
+        var diretoria = Access.ViewScopes(Me, Roles.Requester, Member(diretoria: true));
+        Assert.True(Access.CanView(Other, Status.EmAprovacao, D2, U1, diretoria));
+        Assert.False(Access.CanView(Other, Status.Rascunho, D2, U1, diretoria));
+        Assert.False(Access.CanView(Other, Status.EmAprovacao, D2, U2, diretoria));
+
         var admin = Access.ViewScopes(Me, Roles.Admin, Member());
         Assert.True(Access.CanView(Other, Status.Devolvida, D2, U2, admin));
         Assert.True(Access.CanView(Other, Status.Rascunho, D2, U2, admin));   // vê tudo (decisão de 03/12/2026)
@@ -148,10 +154,17 @@ public class AccessTests
     public void Aguarda_minha_aprovacao()
     {
         var gestor = Member(manager: true);
-        Assert.True(Access.AwaitsMyApproval(Status.EmAprovacao, Stage.Gestor, Other, D1, Me, gestor));
-        Assert.False(Access.AwaitsMyApproval(Status.EmAprovacao, Stage.Gestor, Me, D1, Me, gestor));
-        Assert.False(Access.AwaitsMyApproval(Status.EmAprovacao, Stage.Diretor, Other, D1, Me, gestor));
-        Assert.False(Access.AwaitsMyApproval(Status.EmAprovacao, Stage.Gestor, Other, D2, Me, gestor));
+        Assert.True(Access.AwaitsMyApproval(Status.EmAprovacao, Stage.Gestor, Other, D1, U1, Me, gestor));
+        Assert.False(Access.AwaitsMyApproval(Status.EmAprovacao, Stage.Gestor, Me, D1, U1, Me, gestor));
+        Assert.False(Access.AwaitsMyApproval(Status.EmAprovacao, Stage.Diretor, Other, D1, U1, Me, gestor));
+        Assert.False(Access.AwaitsMyApproval(Status.EmAprovacao, Stage.Gestor, Other, D2, U1, Me, gestor));
+
+        // Diretoria: qualquer setor da empresa, menos se já aprovou como gestor nesta rodada.
+        var diretoria = Member(diretoria: true);
+        Assert.True(Access.AwaitsMyApproval(Status.EmAprovacao, Stage.Diretor, Other, D2, U1, Me, diretoria));
+        Assert.False(Access.AwaitsMyApproval(Status.EmAprovacao, Stage.Diretor, Other, D2, U2, Me, diretoria));
+        Assert.False(Access.AwaitsMyApproval(Status.EmAprovacao, Stage.Gestor, Other, D1, U1, Me, diretoria));
+        Assert.False(Access.AwaitsMyApproval(Status.EmAprovacao, Stage.Diretor, Other, D1, U1, Me, Member(manager: true, diretoria: true), managerApproverId: Me));
     }
 
     [Fact]
@@ -280,6 +293,9 @@ public class NumberNotifyCnpjTests
         Assert.Empty(Notify.Audiences(Status.Rascunho, null, null));
         Assert.Equal("ENG-0001/26: aguardando aprovação do gestor", Notify.Text("ENG-0001/26", Status.EmAprovacao, Stage.Gestor, false).Title);
         Assert.Equal("ENG-0001/26: previsão alterada", Notify.Text("ENG-0001/26", Status.Comprada, null, true).Title);
+        // Gestor aprovou (Em aprovação → Em aprovação): avisa a Diretoria, não é previsão alterada.
+        Assert.Equal("ENG-0001/26: aguardando aprovação da Diretoria", Notify.Text("ENG-0001/26", Status.EmAprovacao, Stage.Diretor, true).Title);
+        Assert.Equal([Audience.Directors], Notify.Audiences(Status.EmAprovacao, Stage.Diretor, Status.EmAprovacao));
     }
 
     [Fact]

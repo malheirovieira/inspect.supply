@@ -339,7 +339,7 @@
                                 <!-- Por empresa do grupo -->
                                 <c:TextoEspacado Texto="Por empresa do grupo" Style="{StaticResource Texto.SecaoPerfil}" Margin="{StaticResource Margem.SecaoPerfil}" />
                                 <TextBlock Style="{StaticResource Texto.Dica}" TextWrapping="Wrap"
-                                           Text="Pedir: fazer requisições pela empresa. Comprar: registrar as compras dela. Receber: conferir o que chega." />
+                                           Text="Pedir: fazer requisições pela empresa. Comprar: registrar as compras dela. Receber: conferir o que chega. Diretoria: dar a última aprovação das requisições da empresa, em todos os setores, depois do gestor (nunca no próprio pedido nem em requisição que já aprovou como gestor)." />
                                 <StackPanel Margin="{StaticResource Margem.GradePermissao}">
                                     <Border Style="{StaticResource Grade.CabecalhoPermissao}">
                                         <Grid>
@@ -349,12 +349,14 @@
                                                 <ColumnDefinition Width="{StaticResource Coluna.Permissao}" />
                                                 <ColumnDefinition Width="{StaticResource Coluna.Permissao}" />
                                                 <ColumnDefinition Width="{StaticResource Coluna.Permissao}" />
+                                                <ColumnDefinition Width="{StaticResource Coluna.Permissao}" />
                                             </Grid.ColumnDefinitions>
                                             <TextBlock Grid.Column="0" Text="Código" Style="{StaticResource Texto.CelulaPermissao}" />
                                             <TextBlock Grid.Column="1" Text="Empresa" Style="{StaticResource Texto.CelulaPermissao}" />
                                             <TextBlock Grid.Column="2" Text="Pedir" Style="{StaticResource Texto.CelulaPermissao}" />
                                             <TextBlock Grid.Column="3" Text="Comprar" Style="{StaticResource Texto.CelulaPermissao}" />
                                             <TextBlock Grid.Column="4" Text="Receber" Style="{StaticResource Texto.CelulaPermissao}" />
+                                            <TextBlock Grid.Column="5" Text="Diretoria" Style="{StaticResource Texto.CelulaPermissao}" />
                                         </Grid>
                                     </Border>
                                     <ItemsControl ItemsSource="{Binding Empresas}" Focusable="False">
@@ -365,6 +367,7 @@
                                                         <Grid.ColumnDefinitions>
                                                             <ColumnDefinition Width="{StaticResource Coluna.CodigoPermissao}" />
                                                             <ColumnDefinition Width="*" />
+                                                            <ColumnDefinition Width="{StaticResource Coluna.Permissao}" />
                                                             <ColumnDefinition Width="{StaticResource Coluna.Permissao}" />
                                                             <ColumnDefinition Width="{StaticResource Coluna.Permissao}" />
                                                             <ColumnDefinition Width="{StaticResource Coluna.Permissao}" />
@@ -380,6 +383,8 @@
                                                                   AutomationProperties.Name="{Binding Nome, StringFormat='Comprar em {0}'}" />
                                                         <CheckBox Grid.Column="4" IsChecked="{Binding Receber}" Margin="{StaticResource Padding.CelulaPermissao}"
                                                                   AutomationProperties.Name="{Binding Nome, StringFormat='Receber em {0}'}" />
+                                                        <CheckBox Grid.Column="5" IsChecked="{Binding Diretoria}" Margin="{StaticResource Padding.CelulaPermissao}"
+                                                                  AutomationProperties.Name="{Binding Nome, StringFormat='Diretoria em {0}'}" />
                                                     </Grid>
                                                 </Border>
                                             </DataTemplate>
@@ -394,7 +399,7 @@
                                 <!-- Por setor -->
                                 <c:TextoEspacado Texto="Por setor" Style="{StaticResource Texto.SecaoPerfil}" Margin="{StaticResource Margem.SecaoPerfil}" />
                                 <TextBlock Style="{StaticResource Texto.Dica}" TextWrapping="Wrap"
-                                           Text="Criar: fazer requisições pelo setor. Ver o setor: acompanhar as requisições de todos do setor. Gestor e Diretor: aprovar as requisições do setor (nunca as próprias)." />
+                                           Text="Criar: fazer requisições pelo setor. Ver o setor: acompanhar as requisições de todos do setor. Gestor: primeira aprovação das requisições do setor (nunca as próprias); depois vão para a Diretoria da empresa." />
                                 <StackPanel Margin="{StaticResource Margem.GradePermissao}">
                                     <Border Style="{StaticResource Grade.CabecalhoPermissao}">
                                         <Grid>
@@ -404,14 +409,12 @@
                                                 <ColumnDefinition Width="{StaticResource Coluna.Permissao}" />
                                                 <ColumnDefinition Width="{StaticResource Coluna.Permissao}" />
                                                 <ColumnDefinition Width="{StaticResource Coluna.Permissao}" />
-                                                <ColumnDefinition Width="{StaticResource Coluna.Permissao}" />
                                             </Grid.ColumnDefinitions>
                                             <TextBlock Grid.Column="0" Text="Setor" Style="{StaticResource Texto.CelulaPermissao}" />
                                             <TextBlock Grid.Column="1" Text="Empresas" Style="{StaticResource Texto.CelulaPermissao}" />
                                             <TextBlock Grid.Column="2" Text="Criar" Style="{StaticResource Texto.CelulaPermissao}" />
                                             <TextBlock Grid.Column="3" Text="Ver o setor" Style="{StaticResource Texto.CelulaPermissao}" />
                                             <TextBlock Grid.Column="4" Text="Gestor" Style="{StaticResource Texto.CelulaPermissao}" />
-                                            <TextBlock Grid.Column="5" Text="Diretor" Style="{StaticResource Texto.CelulaPermissao}" />
                                         </Grid>
                                     </Border>
                                     <ItemsControl ItemsSource="{Binding Setores}" Focusable="False">
@@ -425,7 +428,6 @@
                                                             <ColumnDefinition Width="{StaticResource Coluna.Permissao}" />
                                                             <ColumnDefinition Width="{StaticResource Coluna.Permissao}" />
                                                             <ColumnDefinition Width="{StaticResource Coluna.Permissao}" />
-                                                            <ColumnDefinition Width="{StaticResource Coluna.Permissao}" />
                                                         </Grid.ColumnDefinitions>
                                                         <TextBlock Grid.Column="0" Text="{Binding Nome}" Style="{StaticResource Texto.CelulaPermissao}" />
                                                         <TextBlock Grid.Column="1" Text="{Binding Empresas}" Foreground="{StaticResource Pincel.TextoTerciario}"
@@ -436,8 +438,6 @@
                                                                   AutomationProperties.Name="{Binding Nome, StringFormat='Ver o setor {0}'}" />
                                                         <CheckBox Grid.Column="4" IsChecked="{Binding Gestor}" Margin="{StaticResource Padding.CelulaPermissao}"
                                                                   AutomationProperties.Name="{Binding Nome, StringFormat='Gestor de {0}'}" />
-                                                        <CheckBox Grid.Column="5" IsChecked="{Binding Diretor}" Margin="{StaticResource Padding.CelulaPermissao}"
-                                                                  AutomationProperties.Name="{Binding Nome, StringFormat='Diretor de {0}'}" />
                                                     </Grid>
                                                 </Border>
                                             </DataTemplate>

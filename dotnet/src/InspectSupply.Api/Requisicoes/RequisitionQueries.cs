@@ -18,8 +18,8 @@ public sealed class RequisitionQueries(NpgsqlDataSource db, SupabaseStorage stor
     private const int PhotoLinkSeconds = 60 * 60;
 
     // ---- Linhas do banco (Dapper, snake_case → PascalCase) ----
-    private sealed class UnitMemberRow { public Guid BusinessUnitId { get; set; } public bool CanRequest { get; set; } public bool CanBuy { get; set; } public bool CanReceive { get; set; } }
-    private sealed class DeptMemberRow { public Guid DepartmentId { get; set; } public bool CanCreate { get; set; } public bool CanViewSector { get; set; } public bool IsManager { get; set; } public bool IsDirector { get; set; } }
+    private sealed class UnitMemberRow { public Guid BusinessUnitId { get; set; } public bool CanRequest { get; set; } public bool CanBuy { get; set; } public bool CanReceive { get; set; } public bool IsDirector { get; set; } }
+    private sealed class DeptMemberRow { public Guid DepartmentId { get; set; } public bool CanCreate { get; set; } public bool CanViewSector { get; set; } public bool IsManager { get; set; } }
     private sealed class UnitRow { public Guid Id { get; set; } public string Name { get; set; } = ""; public string Prefix { get; set; } = ""; public bool Active { get; set; } }
     private sealed class DeptRow { public Guid Id { get; set; } public string Name { get; set; } = ""; public bool Active { get; set; } public Guid[] BusinessUnitIds { get; set; } = []; }
 
@@ -49,7 +49,7 @@ public sealed class RequisitionQueries(NpgsqlDataSource db, SupabaseStorage stor
         public string UseLocation { get; set; } = ""; public string UseDescription { get; set; } = ""; public string? PhotoPath { get; set; }
     }
 
-    private sealed class EventRow { public long Id { get; set; } public string? ActorName { get; set; } public string? FromStatus { get; set; } public string ToStatus { get; set; } = ""; public string Message { get; set; } = ""; public DateTime CreatedAt { get; set; } }
+    private sealed class EventRow { public long Id { get; set; } public Guid? ActorId { get; set; } public string? ActorName { get; set; } public string? FromStatus { get; set; } public string ToStatus { get; set; } = ""; public string Message { get; set; } = ""; public DateTime CreatedAt { get; set; } }
     private sealed class ReceiptRow { public Guid Id { get; set; } public string Kind { get; set; } = ""; public Guid? ReversesId { get; set; } public DateTime CreatedAt { get; set; } }
     private sealed class ProductRow { public Guid Id { get; set; } public string Code { get; set; } = ""; public string Description { get; set; } = ""; public string Unit { get; set; } = ""; public long? ReferencePriceCents { get; set; } }
 
@@ -68,14 +68,14 @@ public sealed class RequisitionQueries(NpgsqlDataSource db, SupabaseStorage stor
             return Access.ForAdmin(allUnits, allDepartments);
         }
         var units = await conn.QueryAsync<UnitMemberRow>(
-            "select business_unit_id, can_request, can_buy, can_receive from public.business_unit_members where company_id = @companyId and user_id = @userId",
+            "select business_unit_id, can_request, can_buy, can_receive, is_director from public.business_unit_members where company_id = @companyId and user_id = @userId",
             new { companyId, userId }, tx);
         var departments = await conn.QueryAsync<DeptMemberRow>(
-            "select department_id, can_create, can_view_sector, is_manager, is_director from public.department_members where company_id = @companyId and user_id = @userId",
+            "select department_id, can_create, can_view_sector, is_manager from public.department_members where company_id = @companyId and user_id = @userId",
             new { companyId, userId }, tx);
         return new Membership(
-            units.Select(u => new UnitMembership(u.BusinessUnitId, u.CanRequest, u.CanBuy, u.CanReceive)).ToList(),
-            departments.Select(d => new DepartmentMembership(d.DepartmentId, d.CanCreate, d.CanViewSector, d.IsManager, d.IsDirector)).ToList());
+            units.Select(u => new UnitMembership(u.BusinessUnitId, u.CanRequest, u.CanBuy, u.CanReceive, u.IsDirector)).ToList(),
+            departments.Select(d => new DepartmentMembership(d.DepartmentId, d.CanCreate, d.CanViewSector, d.IsManager)).ToList());
     }
 
     public async Task<Membership> LoadMembershipAsync(Guid companyId, Guid userId, string role)
@@ -113,14 +113,26 @@ public sealed class RequisitionQueries(NpgsqlDataSource db, SupabaseStorage stor
         p.Add("scopeDepartments", scopes.DepartmentIds.ToArray());
         p.Add("scopeUnits", scopes.PurchasingUnitIds.ToArray());
         p.Add("purchasingStatuses", Access.PurchasingStatuses.ToArray());
+        p.Add("scopeDirectorUnits", scopes.DirectorUnits.ToArray());
         return """
             (r.requester_id = @viewerId or (r.status <> 'RASCUNHO' and (
                 r.department_id = any(@scopeDepartments)
+                or r.business_unit_id = any(@scopeDirectorUnits)
                 or (r.business_unit_id = any(@scopeUnits) and r.status = any(@purchasingStatuses)))))
             """;
     }
 
     public enum ListKind { Visible, Approvals, PurchaseQueue, ReceiptQueue }
+
+    // Quem aprovou a etapa do gestor na rodada atual (a mesma regra de Lifecycle.ManagerApprover):
+    // o último evento Em aprovação → Em aprovação depois da última entrada em Em aprovação.
+    internal const string ManagerApproverSql = """
+        (select e.actor_id from public.requisition_events e
+         where e.requisition_id = r.id and e.from_status = 'EM_APROVACAO' and e.to_status = 'EM_APROVACAO'
+           and e.id > coalesce((select max(x.id) from public.requisition_events x
+                                where x.requisition_id = r.id and x.to_status = 'EM_APROVACAO' and x.from_status is distinct from 'EM_APROVACAO'), 0)
+         order by e.id desc limit 1)
+        """;
 
     // Filtro: condições da janela de filtros (já validadas por Filtros.Validar no endpoint).
     // Empresa: a selecionada no topo; com ela, a lista mostra só essa empresa do grupo.
@@ -141,13 +153,18 @@ public sealed class RequisitionQueries(NpgsqlDataSource db, SupabaseStorage stor
                 if (Domain.Requisicoes.Status.IsValid(query.Status)) { where.Add("r.status = @status"); p.Add("status", query.Status); }
                 break;
 
-            // Em aprovação na etapa em que a pessoa aprova, no setor dela, menos os próprios pedidos.
+            // Em aprovação na etapa em que a pessoa aprova (gestor no setor, Diretoria na empresa),
+            // menos os próprios pedidos e, na Diretoria, as que ela mesma aprovou como gestor.
             case ListKind.Approvals:
             {
-                var (gestor, diretor) = Access.ApprovalDepartments(member);
-                if (gestor.Count == 0 && diretor.Count == 0) return [];
-                where.Add("r.status = 'EM_APROVACAO' and (r.requester_id <> @viewerId or @viewerAdmin) and ((r.stage = 'GESTOR' and r.department_id = any(@gestor)) or (r.stage = 'DIRETOR' and r.department_id = any(@diretor)))");
-                p.Add("viewerId", scopes.UserId); p.Add("viewerAdmin", scopes.Admin); p.Add("gestor", gestor.ToArray()); p.Add("diretor", diretor.ToArray());
+                var (gestor, diretoria) = Access.ApprovalScopes(member);
+                if (gestor.Count == 0 && diretoria.Count == 0) return [];
+                where.Add($"""
+                    r.status = 'EM_APROVACAO' and (r.requester_id <> @viewerId or @viewerAdmin)
+                    and ((r.stage = 'GESTOR' and r.department_id = any(@gestor))
+                      or (r.stage = 'DIRETOR' and r.business_unit_id = any(@diretoria) and {ManagerApproverSql} is distinct from @viewerId))
+                    """);
+                p.Add("viewerId", scopes.UserId); p.Add("viewerAdmin", scopes.Admin); p.Add("gestor", gestor.ToArray()); p.Add("diretoria", diretoria.ToArray());
                 break;
             }
 
@@ -283,13 +300,14 @@ public sealed class RequisitionQueries(NpgsqlDataSource db, SupabaseStorage stor
             order by i.created_at
             """, new { id, companyId })).ToList();
 
-        var events = await conn.QueryAsync<EventRow>(
+        var events = (await conn.QueryAsync<EventRow>(
             """
-            select e.id, coalesce(nullif(trim(a.display_name), ''), a.name) as actor_name, e.from_status, e.to_status, e.message, e.created_at
+            select e.id, e.actor_id, coalesce(nullif(trim(a.display_name), ''), a.name) as actor_name, e.from_status, e.to_status, e.message, e.created_at
             from public.requisition_events e left join public.users a on a.id = e.actor_id
             where e.requisition_id = @id and e.company_id = @companyId
             order by e.created_at, e.id
-            """, new { id, companyId });
+            """, new { id, companyId })).ToList();
+        var managerApprover = Lifecycle.ManagerApprover(events.Select(e => (e.FromStatus, e.ToStatus, e.ActorId)));
 
         var receipts = await conn.QueryAsync<ReceiptRow>(
             "select id, kind, reverses_id, created_at from public.requisition_receipts where requisition_id = @id and company_id = @companyId",
@@ -315,7 +333,7 @@ public sealed class RequisitionQueries(NpgsqlDataSource db, SupabaseStorage stor
             // tela e da ação (grupo + ajustes do usuário).
             Editable: Lifecycle.CanEdit(r.Status, r.RequesterId, scopes.UserId, scopes.Admin) && permissoes.PodeEditarRequisicao(),
             Deletable: Lifecycle.CanDelete(r.Status, r.RequesterId, scopes.UserId, scopes.Admin) && permissoes.Pode(P.Requisicoes, Acao.Excluir),
-            Approvable: Access.AwaitsMyApproval(r.Status, r.Stage, r.RequesterId, r.DepartmentId, scopes.UserId, member, scopes.Admin)
+            Approvable: Access.AwaitsMyApproval(r.Status, r.Stage, r.RequesterId, r.DepartmentId, r.BusinessUnitId, scopes.UserId, member, scopes.Admin, managerApprover)
                         && permissoes.Pode(P.AprovacaoCompras, Acao.Aprovar),
             BuyerActions: Purchase.BuyerActionsFor(r.Status, r.BusinessUnitId, member, anyReceived)
                 .Where(a => permissoes.Pode(P.PedidoCompra, P.AcaoDeCompra(a))).ToList(),

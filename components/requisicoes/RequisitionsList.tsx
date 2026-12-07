@@ -21,7 +21,7 @@ import { RequisitionEditor } from "./RequisitionEditor";
 const dateFmt = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "America/Sao_Paulo" });
 
 export function statusLabel(row: Pick<RequisitionRow, "status" | "stage">): string {
-  if (row.status === "EM_APROVACAO" && row.stage) return `Em aprovação (${row.stage === "GESTOR" ? "gestor" : "diretor"})`;
+  if (row.status === "EM_APROVACAO" && row.stage) return `Em aprovação (${row.stage === "GESTOR" ? "gestor" : "Diretoria"})`;
   return STATUS_LABELS[row.status];
 }
 

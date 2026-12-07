@@ -25,18 +25,20 @@ async function peopleFor(tx: Prisma.TransactionClient, change: RequisitionChange
   const active = { active: true };
   switch (audience) {
     case "REQUESTER": return [change.requesterId];
-    case "MANAGERS":
-    case "DIRECTORS": {
+    case "MANAGERS": {
       const rows = await tx.departmentMember.findMany({
-        where: { companyId: change.companyId, departmentId: change.departmentId, user: active, ...(audience === "MANAGERS" ? { isManager: true } : { isDirector: true }) },
+        where: { companyId: change.companyId, departmentId: change.departmentId, user: active, isManager: true },
         select: { userId: true },
       });
       return rows.map((r) => r.userId);
     }
+    // Diretoria, Compras e Recebimento valem para a empresa inteira.
+    case "DIRECTORS":
     case "BUYERS":
     case "RECEIVERS": {
+      const flag = audience === "DIRECTORS" ? { isDirector: true } : audience === "BUYERS" ? { canBuy: true } : { canReceive: true };
       const rows = await tx.businessUnitMember.findMany({
-        where: { companyId: change.companyId, businessUnitId: change.businessUnitId, user: active, ...(audience === "BUYERS" ? { canBuy: true } : { canReceive: true }) },
+        where: { companyId: change.companyId, businessUnitId: change.businessUnitId, user: active, ...flag },
         select: { userId: true },
       });
       return rows.map((r) => r.userId);

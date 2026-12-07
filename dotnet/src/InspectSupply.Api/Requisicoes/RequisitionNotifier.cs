@@ -19,18 +19,16 @@ public static class RequisitionNotifier
         {
             case Audience.Requester:
                 return [c.RequesterId];
-            case Audience.Managers or Audience.Directors:
-            {
-                var column = audience == Audience.Managers ? "is_manager" : "is_director";
+            case Audience.Managers:
                 return await conn.QueryAsync<Guid>(
-                    $"""
+                    """
                     select m.user_id from public.department_members m join public.users u on u.id = m.user_id
-                    where m.company_id = @CompanyId and m.department_id = @DepartmentId and u.active and m.{column}
+                    where m.company_id = @CompanyId and m.department_id = @DepartmentId and u.active and m.is_manager
                     """, c, tx);
-            }
             default:
             {
-                var column = audience == Audience.Buyers ? "can_buy" : "can_receive";
+                // Diretoria, Compras e Recebimento valem para a empresa inteira.
+                var column = audience switch { Audience.Directors => "is_director", Audience.Buyers => "can_buy", _ => "can_receive" };
                 return await conn.QueryAsync<Guid>(
                     $"""
                     select m.user_id from public.business_unit_members m join public.users u on u.id = m.user_id

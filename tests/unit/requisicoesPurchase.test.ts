@@ -21,7 +21,7 @@ describe("botões do comprador por status", () => {
 });
 
 describe("botões só para quem compra na empresa", () => {
-  const member = (canBuy: boolean, businessUnitId = "eng") => ({ units: [{ businessUnitId, canRequest: true, canBuy, canReceive: false }], departments: [] });
+  const member = (canBuy: boolean, businessUnitId = "eng") => ({ units: [{ businessUnitId, canRequest: true, canBuy, canReceive: false, isDirector: false }], departments: [] });
   it("comprar na empresa da requisição libera; outra empresa ou sem comprar, nada", () => {
     expect(buyerActionsFor({ status: "AGUARDANDO_COMPRA", businessUnitId: "eng" }, member(true))).toEqual(["COMPRAR", "DEVOLVER", "CANCELAR"]);
     expect(buyerActionsFor({ status: "AGUARDANDO_COMPRA", businessUnitId: "eng" }, member(false))).toEqual([]);

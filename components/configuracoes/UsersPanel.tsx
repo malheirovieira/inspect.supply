@@ -110,8 +110,8 @@ function UserForm({ user, units, departments, isSelf }: { user: UserRow | null; 
   }
 
   const roleHint = ROLE_HINTS[values.role];
-  const unitPerms = user ? units.flatMap((u) => u.members.filter((m) => m.userId === user.id).map((m) => `${u.name}: ${[m.canRequest && "pedir", m.canBuy && "comprar", m.canReceive && "receber"].filter(Boolean).join(", ")}`)) : [];
-  const deptPerms = user ? departments.flatMap((d) => d.members.filter((m) => m.userId === user.id).map((m) => `${d.name}: ${[m.canCreate && "criar", m.canViewSector && "ver o setor", m.isManager && "gestor", m.isDirector && "diretor"].filter(Boolean).join(", ")}`)) : [];
+  const unitPerms = user ? units.flatMap((u) => u.members.filter((m) => m.userId === user.id).map((m) => `${u.name}: ${[m.canRequest && "pedir", m.canBuy && "comprar", m.canReceive && "receber", m.isDirector && "Diretoria"].filter(Boolean).join(", ")}`)) : [];
+  const deptPerms = user ? departments.flatMap((d) => d.members.filter((m) => m.userId === user.id).map((m) => `${d.name}: ${[m.canCreate && "criar", m.canViewSector && "ver o setor", m.isManager && "gestor"].filter(Boolean).join(", ")}`)) : [];
 
   return (
     <form className="supply-form" onSubmit={onSubmit} noValidate>

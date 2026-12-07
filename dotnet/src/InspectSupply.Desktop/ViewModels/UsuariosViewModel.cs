@@ -113,8 +113,9 @@ public sealed partial class PermissaoEmpresaLinha(OpcaoEmpresa empresa) : Observ
     [ObservableProperty] private bool _pedir;
     [ObservableProperty] private bool _comprar;
     [ObservableProperty] private bool _receber;
+    [ObservableProperty] private bool _diretoria;   // aprova a 2ª etapa das requisições da empresa (04/12/2026)
 
-    public PermissaoEmpresa ParaGravar() => new(Id, Pedir, Comprar, Receber);
+    public PermissaoEmpresa ParaGravar() => new(Id, Pedir, Comprar, Receber, Diretoria);
 }
 
 public sealed partial class PermissaoSetorLinha(OpcaoSetor setor) : ObservableObject
@@ -126,9 +127,8 @@ public sealed partial class PermissaoSetorLinha(OpcaoSetor setor) : ObservableOb
     [ObservableProperty] private bool _criar;
     [ObservableProperty] private bool _verSetor;
     [ObservableProperty] private bool _gestor;
-    [ObservableProperty] private bool _diretor;
 
-    public PermissaoSetor ParaGravar() => new(Id, Criar, VerSetor, Gestor, Diretor);
+    public PermissaoSetor ParaGravar() => new(Id, Criar, VerSetor, Gestor);
 }
 
 // ---- Grade de telas e ações (grupo como modelo, ajuste por usuário; decisões de 03/12/2026) ----
@@ -354,10 +354,10 @@ public sealed partial class CadastroUsuarioViewModel : ObservableObject
             Ativo = _ativoGravado = d.Ativo;
             UltimoAcesso = ficha.UltimoAcesso is { } u ? $"Último acesso em {u.ToLocalTime():dd/MM/yyyy HH:mm}." : "Ainda não entrou no SUPPLY.";
             foreach (var p in d.Empresas)
-                if (Empresas.FirstOrDefault(e => e.Id == p.EmpresaId) is { } linha) (linha.Pedir, linha.Comprar, linha.Receber) = (p.Pedir, p.Comprar, p.Receber);
+                if (Empresas.FirstOrDefault(e => e.Id == p.EmpresaId) is { } linha) (linha.Pedir, linha.Comprar, linha.Receber, linha.Diretoria) = (p.Pedir, p.Comprar, p.Receber, p.Diretoria);
             foreach (var p in d.Setores)
                 if (Setores.FirstOrDefault(s => s.Id == p.SetorId) is { } linha)
-                    (linha.Criar, linha.VerSetor, linha.Gestor, linha.Diretor) = (p.Criar, p.VerSetor, p.Gestor, p.Diretor);
+                    (linha.Criar, linha.VerSetor, linha.Gestor) = (p.Criar, p.VerSetor, p.Gestor);
         }
         OnPropertyChanged(nameof(PodeDesativar));
         OnPropertyChanged(nameof(PodeGerarSenha));

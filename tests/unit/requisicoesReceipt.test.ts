@@ -79,7 +79,7 @@ describe("desfazer o último recebimento", () => {
 });
 
 describe("botões do recebedor", () => {
-  const member = (canReceive: boolean, businessUnitId = "eng") => ({ units: [{ businessUnitId, canRequest: false, canBuy: false, canReceive }], departments: [] });
+  const member = (canReceive: boolean, businessUnitId = "eng") => ({ units: [{ businessUnitId, canRequest: false, canBuy: false, canReceive, isDirector: false }], departments: [] });
   const req = (status: Status, canUndoReceipt = true) => ({ status, businessUnitId: "eng", canUndoReceipt });
   it("por status, só para quem recebe na empresa", () => {
     expect(receiverActionsFor(req("COMPRADA", false), member(true))).toEqual(["RECEBER"]);

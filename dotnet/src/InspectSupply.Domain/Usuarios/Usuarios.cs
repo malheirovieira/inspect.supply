@@ -16,7 +16,7 @@ public static partial class Usuarios
     {
         [Roles.Admin] = "Tem tudo, sempre: todas as telas e ações, Usuários e Parametrização. Nas requisições, age em todas as empresas e setores, inclusive no próprio pedido.",
         [Roles.Buyer] = "Todas as telas de Compras, Estoque, Logística, Recebimento, Cadastros e Relatórios. Empresa e setor dizem onde compra, recebe e aprova.",
-        [Roles.Requester] = "Faz e acompanha requisições, aprova nos setores em que for gestor ou diretor, acompanha entregas e consulta o estoque.",
+        [Roles.Requester] = "Faz e acompanha requisições, aprova nos setores em que for gestor e nas empresas em que for Diretoria, acompanha entregas e consulta o estoque.",
     };
 
     public static string Rotulo(string papel) => Roles.Labels.TryGetValue(papel, out var r) ? r : papel;
@@ -36,11 +36,11 @@ public static partial class Usuarios
 
     // Uma linha por empresa (a primeira vale); linha sem nenhuma marcação não é gravada.
     public static IReadOnlyList<PermissaoEmpresa> LimparEmpresas(IEnumerable<PermissaoEmpresa>? linhas) =>
-        (linhas ?? []).Where(p => p is not null && p.EmpresaId != Guid.Empty && (p.Pedir || p.Comprar || p.Receber))
+        (linhas ?? []).Where(p => p is not null && p.EmpresaId != Guid.Empty && (p.Pedir || p.Comprar || p.Receber || p.Diretoria))
             .DistinctBy(p => p.EmpresaId).ToList();
 
     public static IReadOnlyList<PermissaoSetor> LimparSetores(IEnumerable<PermissaoSetor>? linhas) =>
-        (linhas ?? []).Where(p => p is not null && p.SetorId != Guid.Empty && (p.Criar || p.VerSetor || p.Gestor || p.Diretor))
+        (linhas ?? []).Where(p => p is not null && p.SetorId != Guid.Empty && (p.Criar || p.VerSetor || p.Gestor))
             .DistinctBy(p => p.SetorId).ToList();
 
     // Travas: ninguém se desativa nem tira o próprio papel de administrador, e o último

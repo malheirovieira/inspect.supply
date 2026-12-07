@@ -68,7 +68,7 @@ public sealed class RequisitionCommands(NpgsqlDataSource db, RequisitionQueries 
 
     private static RequisitionState State(Loaded r, bool sectorHasManager, bool? anyReceived = null) => new(
         r.Status, r.Stage, r.RequesterId, new RequesterRole(r.RequesterIsManager, r.RequesterIsDirector), sectorHasManager,
-        r.Items.Count, r.EstimatedTotalCents, r.ApprovedTotalCents, anyReceived ?? r.AnyReceived);
+        r.Items.Count, r.EstimatedTotalCents, r.ApprovedTotalCents, anyReceived ?? r.AnyReceived, r.PurchaseTotalCents);
 
     private static ActionResult FailDecision(Decision decision, bool hasReason) =>
         ActionResult.Fail(decision.Error!, hasReason && decision.Error!.StartsWith("Informe o motivo", StringComparison.Ordinal)
@@ -354,8 +354,8 @@ public sealed class RequisitionCommands(NpgsqlDataSource db, RequisitionQueries 
         var admin = s.Role == Roles.Admin;
         var requesterMember = req.RequesterId == s.UserId ? member : await queries.LoadMembershipAsync(conn, s.CompanyId, req.RequesterId,
             await conn.ExecuteScalarAsync<string>("select role from public.users where id = @id and company_id = @companyId", new { id = req.RequesterId, companyId = s.CompanyId }) ?? "");
-        var inSector = requesterMember.In(req.DepartmentId);
-        var role = new RequesterRole(inSector?.IsManager ?? false, inSector?.IsDirector ?? false);
+        // Gestor é do setor; Diretoria é da empresa (decisão de 04/12/2026).
+        var role = new RequesterRole(requesterMember.In(req.DepartmentId)?.IsManager ?? false, requesterMember.IsDirectorIn(req.BusinessUnitId));
         var total = req.EstimatedTotalCents;
         var today = Dates.TodayIso();
 
@@ -398,12 +398,18 @@ public sealed class RequisitionCommands(NpgsqlDataSource db, RequisitionQueries 
             if (updated == 0) throw new ChangedException();
             await AddEventAsync(conn, tx, s.CompanyId, req.Id, s.UserId, req.Status, decision.NextStatus, decision.Event);
             await RequisitionNotifier.NotifyAsync(conn, tx, Change(s, req, decision.NextStatus, decision.NextStage) with { Number = number });
-        }, () => ActionResult.Success(req.Id, $"Requisição {number} enviada."), "Não foi possível enviar. Tente novamente.");
+        }, () => ActionResult.Success(req.Id, decision.NextStage is null
+                ? $"Requisição {number} enviada para Compras."
+                : $"Requisição {number} enviada para aprovação {(decision.NextStage == Stage.Gestor ? "do gestor do setor" : "da Diretoria")}."),
+           "Não foi possível enviar. Tente novamente.");
     }
 
     // =====================================================================
-    // Aprovações (gestor e diretor do setor)
+    // Aprovações: gestor do setor e depois Diretoria (diretor do setor)
     // =====================================================================
+
+    // A etapa é conferida em Lifecycle.Decide (quem aprova a etapa atual) e de novo
+    // no UPDATE (status e etapa esperados no WHERE); o histórico grava a etapa no texto.
 
     public async Task<ActionResult> DecideApprovalAsync(Session s, Guid id, string? rejectReason)
     {
@@ -411,29 +417,41 @@ public sealed class RequisitionCommands(NpgsqlDataSource db, RequisitionQueries 
         var req = await LoadAsync(conn, s.CompanyId, id);
         if (req is null) return ActionResult.Fail("Requisição não encontrada.");
         var member = await queries.LoadMembershipAsync(conn, s.CompanyId, s.UserId, s.Role);
-        var inSector = member.In(req.DepartmentId);
         LifecycleAction action = rejectReason is null ? new LifecycleAction.Aprovar() : new LifecycleAction.Reprovar(Clip(rejectReason));
+        // Quem aprovou como gestor nesta rodada não decide pela Diretoria (sempre duas pessoas).
+        var events = await conn.QueryAsync<(string? From, string To, Guid? ActorId)>(
+            "select from_status, to_status, actor_id from public.requisition_events where requisition_id = @id and company_id = @companyId order by created_at, id",
+            new { id, companyId = s.CompanyId });
 
         var decision = Lifecycle.Decide(
-            State(req, sectorHasManager: true, anyReceived: false),
-            new Actor(s.UserId, IsManager: inSector?.IsManager ?? false, IsDirector: inSector?.IsDirector ?? false, IsAdmin: s.Role == Roles.Admin),
+            State(req, sectorHasManager: true, anyReceived: false) with { ManagerApproverId = Lifecycle.ManagerApprover(events) },
+            new Actor(s.UserId, IsManager: member.In(req.DepartmentId)?.IsManager ?? false, IsDirector: member.IsDirectorIn(req.BusinessUnitId), IsAdmin: s.Role == Roles.Admin),
             action, new LifecycleContext(Dates.TodayIso(), req.Limits));
         if (!decision.Ok) return FailDecision(decision, rejectReason is not null);
 
         return await InTransactionAsync(conn, async tx =>
         {
-            var p = new { id, companyId = s.CompanyId, stage = req.Stage, status = decision.NextStatus, approved = req.PurchaseTotalCents ?? req.EstimatedTotalCents };
-            var updated = decision.NextStatus == Status.AguardandoCompra
-                // Aprovada: o estimado vira o aprovado (teto da compra). Na nova
+            var p = new { id, companyId = s.CompanyId, stage = req.Stage, status = decision.NextStatus, nextStage = decision.NextStage, approved = req.PurchaseTotalCents ?? req.EstimatedTotalCents };
+            var updated = decision.NextStatus switch
+            {
+                // Gestor aprovou: segue para a Diretoria, ainda sem total aprovado.
+                Status.EmAprovacao => await conn.ExecuteAsync("update public.requisitions set stage = @nextStage, updated_at = now() where id = @id and company_id = @companyId and status = 'EM_APROVACAO' and stage = @stage", p, tx),
+                // Liberada para Compras: o estimado vira o aprovado (teto da compra). Na nova
                 // aprovação por compra acima do aprovado, vale o total da compra.
-                ? await conn.ExecuteAsync("update public.requisitions set status = @status, stage = null, approved_total_cents = @approved, updated_at = now() where id = @id and company_id = @companyId and status = 'EM_APROVACAO' and stage = @stage", p, tx)
+                Status.AguardandoCompra => await conn.ExecuteAsync("update public.requisitions set status = @status, stage = null, approved_total_cents = @approved, updated_at = now() where id = @id and company_id = @companyId and status = 'EM_APROVACAO' and stage = @stage", p, tx),
                 // Reprovada: volta ao solicitante sem aprovação nem dados de compra.
-                : await conn.ExecuteAsync("update public.requisitions set status = @status, stage = null, approved_total_cents = null, purchase_total_cents = null, purchase_date = null, forecast_date = null, updated_at = now() where id = @id and company_id = @companyId and status = 'EM_APROVACAO' and stage = @stage", p, tx);
+                _ => await conn.ExecuteAsync("update public.requisitions set status = @status, stage = null, approved_total_cents = null, purchase_total_cents = null, purchase_date = null, forecast_date = null, updated_at = now() where id = @id and company_id = @companyId and status = 'EM_APROVACAO' and stage = @stage", p, tx),
+            };
             if (updated == 0) throw new ChangedException();
             if (decision.NextStatus == Status.Devolvida) await ClearPurchaseAsync(conn, tx, id, s.CompanyId);
             await AddEventAsync(conn, tx, s.CompanyId, id, s.UserId, req.Status, decision.NextStatus, decision.Event);
             await RequisitionNotifier.NotifyAsync(conn, tx, Change(s, req, decision.NextStatus, decision.NextStage));
-        }, () => ActionResult.Success(id, rejectReason is null ? $"{req.Label} aprovada e enviada para Compras." : $"{req.Label} reprovada e devolvida ao solicitante."),
+        }, () => ActionResult.Success(id, decision.NextStatus switch
+            {
+                Status.EmAprovacao => $"{req.Label} aprovada e enviada para a Diretoria.",
+                Status.AguardandoCompra => $"{req.Label} aprovada e liberada para Compras.",
+                _ => $"{req.Label} reprovada e devolvida ao solicitante.",
+            }),
            "Não foi possível registrar a decisão. Tente novamente.");
     }
 
@@ -506,7 +524,7 @@ public sealed class RequisitionCommands(NpgsqlDataSource db, RequisitionQueries 
                 return updated;
             },
             (r, decision) => decision.Reapproval
-                ? $"Valor acima do aprovado: {r.Label} voltou para aprovação do {(decision.NextStage == Stage.Gestor ? "gestor" : "diretor")}."
+                ? $"Valor acima do aprovado: {r.Label} voltou para aprovação {(decision.NextStage == Stage.Gestor ? "do gestor do setor" : "da Diretoria")}."
                 : $"{r.Label} comprada.",
             preloaded: req);
     }

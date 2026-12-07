@@ -67,6 +67,11 @@ public partial class RequisitionWindow : Window
         BadgeText.Foreground = tone.Fore;
         BadgeText.Text = Fmt.StatusLabel(d.Status, d.Stage);
         Subtitle.Text = $"{d.UnitName} ({d.UnitPrefix}) · {d.DepartmentName} · solicitada por {d.RequesterName}";
+        // Em aprovação com total da compra preenchido = nova aprovação por compra acima do aprovado.
+        var step = Lifecycle.StepText(d.Status, d.Stage, reapproval: d.PurchaseTotalCents is not null);
+        StepText.Text = step is null ? "" : $"Etapa: {step}";
+        StepText.Foreground = tone.Fore;
+        StepText.Visibility = step is null ? Visibility.Collapsed : Visibility.Visible;
 
         Estimated.Text = Fmt.Money(d.EstimatedTotalCents);
         Approved.Text = Fmt.Money(d.ApprovedTotalCents);

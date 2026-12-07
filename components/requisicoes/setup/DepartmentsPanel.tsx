@@ -15,15 +15,14 @@ import type { DepartmentField } from "@/lib/requisicoes/setup";
 import type { BusinessUnitRow, DepartmentRow, SetupUser } from "@/services/requisicoesSetup";
 import { FieldError, FormFooter, NEW_RECORD, PermissionGrid, gridRows, useEditParam, type GridColumn, type GridValue } from "./shared";
 
-type Flag = "canCreate" | "canViewSector" | "isManager" | "isDirector";
+type Flag = "canCreate" | "canViewSector" | "isManager";
 const COLUMNS: GridColumn<Flag>[] = [
   { key: "canCreate", label: "Criar", hint: "Cria e envia requisições por este setor" },
   { key: "canViewSector", label: "Ver o setor", hint: "Vê as requisições do setor, sem editar" },
-  { key: "isManager", label: "Gestor", hint: "Aprova as requisições do setor na faixa do gestor" },
-  { key: "isDirector", label: "Diretor", hint: "Aprova as requisições do setor acima do limite do gestor" },
+  { key: "isManager", label: "Gestor", hint: "Primeira aprovação das requisições do setor; depois vão para a Diretoria da empresa" },
 ];
 
-const names = (members: DepartmentRow["members"], users: SetupUser[], key: "isManager" | "isDirector") =>
+const names = (members: DepartmentRow["members"], users: SetupUser[], key: "isManager") =>
   members.filter((m) => m[key]).map((m) => users.find((u) => u.id === m.userId)?.name ?? "—").join(", ") || "—";
 
 // Parametrização › Setores e permissões: setores, em quais empresas existem,
@@ -38,7 +37,6 @@ export function DepartmentsPanel({ departments, units, users }: { departments: D
     { key: "name", label: "Setor", width: "minmax(160px,1.4fr)", render: (d) => <span className="font-medium">{d.name}</span> },
     { key: "units", label: "Empresas", width: "minmax(160px,1.4fr)", render: (d) => d.businessUnitIds.map(unitName).join(", ") },
     { key: "managers", label: "Gestor", width: "minmax(140px,1.2fr)", render: (d) => names(d.members, users, "isManager") },
-    { key: "directors", label: "Diretor", width: "minmax(140px,1.2fr)", render: (d) => names(d.members, users, "isDirector") },
     { key: "people", label: "Pessoas", width: "90px", align: "end", render: (d) => d.members.length },
     { key: "status", label: "Situação", width: "110px", render: (d) => <StatusBadge tone={d.active ? "success" : "neutral"}>{d.active ? "Ativo" : "Inativo"}</StatusBadge> },
   ];
@@ -66,7 +64,7 @@ function DepartmentForm({ department, units, users }: { department: DepartmentRo
   const [name, setName] = useState(department?.name ?? "");
   const [active, setActive] = useState(department?.active ?? true);
   const [unitIds, setUnitIds] = useState<string[]>(department?.businessUnitIds ?? (units.length === 1 ? [units[0].id] : []));
-  const [grid, setGrid] = useState<GridValue<Flag>>(() => Object.fromEntries((department?.members ?? []).map((m) => [m.userId, { canCreate: m.canCreate, canViewSector: m.canViewSector, isManager: m.isManager, isDirector: m.isDirector }])));
+  const [grid, setGrid] = useState<GridValue<Flag>>(() => Object.fromEntries((department?.members ?? []).map((m) => [m.userId, { canCreate: m.canCreate, canViewSector: m.canViewSector, isManager: m.isManager }])));
   const [errors, setErrors] = useState<Partial<Record<DepartmentField, string>>>({});
   const [message, setMessage] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -113,7 +111,7 @@ function DepartmentForm({ department, units, users }: { department: DepartmentRo
         </fieldset>
         <fieldset className="supply-wizard__group">
           <legend>Pessoas e permissões</legend>
-          <p className="supply-form__hint">Quem pede não aprova o próprio pedido: gestor que pede vai para o diretor, e diretor que pede vai direto para Compras.</p>
+          <p className="supply-form__hint">Quem pede não aprova o próprio pedido: gestor que pede vai direto para a Diretoria, e quem é Diretoria da empresa e pede vai direto para Compras. A Diretoria é marcada em Empresas do grupo.</p>
           <PermissionGrid users={users} columns={COLUMNS} value={grid} onChange={setGrid} caption="Permissões por pessoa neste setor" />
         </fieldset>
       </div>

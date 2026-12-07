@@ -36,7 +36,7 @@ public class UsuariosTests
         var r = U.Validar(Dados() with
         {
             Empresas = [new(Eng, true, false, false), new(Eng, false, true, false), new(Bag, false, false, false), new(Guid.Empty, true, true, true)],
-            Setores = [new(Ti, false, false, true, false), new(Ti, true, true, true, true), new(Guid.NewGuid(), false, false, false, false)],
+            Setores = [new(Ti, false, false, true), new(Ti, true, true, true), new(Guid.NewGuid(), false, false, false)],
         });
         var empresa = Assert.Single(r.Valor!.Empresas);
         Assert.Equal(new PermissaoEmpresa(Eng, true, false, false), empresa);

@@ -52,12 +52,13 @@ public class UsuariosTests
         vm.Nome = "Maria da Silva";
         vm.Email = "Maria@EngeBag.com.br";
         vm.Empresas[0].Pedir = true;
+        vm.Empresas[1].Diretoria = true;
         vm.Setores[0].Gestor = true;
         await vm.SalvarCommand.ExecuteAsync(null);
 
         Assert.Equal("maria@engebag.com.br", api.Gravado!.Email);
-        Assert.Equal([new PermissaoEmpresa(Eng.Id, true, false, false)], api.Gravado.Empresas);
-        Assert.Equal([new PermissaoSetor(Ti.Id, false, false, true, false)], api.Gravado.Setores);
+        Assert.Equal([new PermissaoEmpresa(Eng.Id, true, false, false), new PermissaoEmpresa(Bag.Id, false, false, false, Diretoria: true)], api.Gravado.Empresas);
+        Assert.Equal([new PermissaoSetor(Ti.Id, false, false, true)], api.Gravado.Setores);
         Assert.Equal(1, salvou);
         Assert.True(vm.MostrandoSenha);
         Assert.Equal("Sp-abcDEF234xyz", vm.SenhaTemporaria);
@@ -112,7 +113,7 @@ public class UsuariosTests
         var api = new Api
         {
             Ficha = new UsuarioFicha(id, new UsuarioDados("Ana Souza", "ana@engebag.com.br", Roles.Admin, true,
-                [new PermissaoEmpresa(Bag.Id, false, true, true)], [new PermissaoSetor(Ti.Id, true, true, false, true)]),
+                [new PermissaoEmpresa(Bag.Id, false, true, true, Diretoria: true)], [new PermissaoSetor(Ti.Id, true, true, false)]),
                 [Eng, Bag], [Ti], EuMesmo: true, UltimoAcesso: null),
             Resposta = new UsuarioSalvo(true, id),
         };
@@ -121,7 +122,8 @@ public class UsuariosTests
         Assert.True(vm.EhAdministrador);
         Assert.True(vm.Empresas[1].Comprar);
         Assert.False(vm.Empresas[0].Pedir);
-        Assert.True(vm.Setores[0].Diretor);
+        Assert.True(vm.Empresas[1].Diretoria);
+        Assert.True(vm.Setores[0].VerSetor);
         Assert.False(vm.PodeDesativar);
         Assert.False(vm.PodeGerarSenha);
 

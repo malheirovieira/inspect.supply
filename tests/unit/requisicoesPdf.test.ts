@@ -37,6 +37,19 @@ describe("PDF da requisição", () => {
     expect(approvalsFromEvents(events.slice(0, 2))).toEqual([{ role: "Gestor", name: "Gil Ramos", at: "2026-11-02T10:00:00Z" }]);
   });
 
+  it("assinaturas das duas etapas: gestor do setor e Diretoria", () => {
+    const e = (fromStatus: string | null, toStatus: string, message: string, actorName: string, createdAt: string) => ({ fromStatus, toStatus, message, actorName, createdAt });
+    const events = [
+      e("RASCUNHO", "EM_APROVACAO", "Enviada para aprovação do gestor do setor. Total estimado: R$ 2.000,00.", "Ana Souza", "2026-12-01T10:00:00Z"),
+      e("EM_APROVACAO", "EM_APROVACAO", "Aprovada pelo gestor do setor. Segue para aprovação da Diretoria.", "Gil Ramos", "2026-12-02T10:00:00Z"),
+      e("EM_APROVACAO", "AGUARDANDO_COMPRA", "Aprovada pela Diretoria. Liberada para Compras.", "Dora Lima", "2026-12-03T10:00:00Z"),
+    ];
+    expect(approvalsFromEvents(events)).toEqual([
+      { role: "Gestor", name: "Gil Ramos", at: "2026-12-02T10:00:00Z" },
+      { role: "Diretor", name: "Dora Lima", at: "2026-12-03T10:00:00Z" },
+    ]);
+  });
+
   it("caractere que a fonte padrão não desenha vira ?", async () => {
     const font = await (await PDFDocument.create()).embedFont(StandardFonts.Helvetica);
     expect(pdfSafe("Ação · ção — ok ✓ 漢", font)).toBe("Ação · ção — ok ? ?");

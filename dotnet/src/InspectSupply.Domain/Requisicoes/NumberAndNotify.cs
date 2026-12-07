@@ -61,12 +61,13 @@ public static class Notify
     };
 
     // Título e texto curtos (sem valores nem motivos: o detalhe fica na ficha).
+    // Em aprovação → Em aprovação é a passagem do gestor para a Diretoria, não uma previsão.
     public static (string Title, string Message) Text(string? number, string to, string? stage, bool sameStatus)
     {
         var name = number ?? "Requisição";
-        if (sameStatus) return ($"{name}: previsão alterada", "A previsão de chegada mudou. Abra a requisição para ver a nova data.");
+        if (sameStatus && to != Status.EmAprovacao) return ($"{name}: previsão alterada", "A previsão de chegada mudou. Abra a requisição para ver a nova data.");
         var label = to == Status.EmAprovacao && stage is not null
-            ? $"aguardando aprovação do {(stage == Stage.Gestor ? "gestor" : "diretor")}"
+            ? $"aguardando aprovação {(stage == Stage.Gestor ? "do gestor" : "da Diretoria")}"
             : Status.Label(to).ToLowerInvariant();
         return ($"{name}: {label}", $"A requisição {name} agora está {label}.");
     }

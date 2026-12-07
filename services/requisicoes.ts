@@ -2,10 +2,10 @@ import "server-only";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
-import { PURCHASING_STATUSES, type DepartmentOption, type Membership, type Scopes, type UnitOption } from "@/lib/requisicoes/access";
+import { PURCHASING_STATUSES, type ApprovalScopes, type DepartmentOption, type Membership, type Scopes, type UnitOption } from "@/lib/requisicoes/access";
 import { PHOTO_BUCKET } from "@/lib/requisicoes/items";
 import { lastUndoable } from "@/lib/requisicoes/receipt";
-import type { ApprovalStage, Status } from "@/lib/requisicoes/lifecycle";
+import { managerApprover, type ApprovalStage, type Status } from "@/lib/requisicoes/lifecycle";
 
 // Consultas da fase B das Requisições. Sempre pela conta da sessão; a visão
 // segue lib/requisicoes/access.ts. BigInt vira number antes do navegador.
@@ -14,8 +14,8 @@ const day = (date: Date | null) => (date ? date.toISOString().slice(0, 10) : nul
 
 export async function loadMembership(companyId: string, userId: string): Promise<Membership> {
   const [units, departments] = await Promise.all([
-    prisma.businessUnitMember.findMany({ where: { companyId, userId }, select: { businessUnitId: true, canRequest: true, canBuy: true, canReceive: true } }),
-    prisma.departmentMember.findMany({ where: { companyId, userId }, select: { departmentId: true, canCreate: true, canViewSector: true, isManager: true, isDirector: true } }),
+    prisma.businessUnitMember.findMany({ where: { companyId, userId }, select: { businessUnitId: true, canRequest: true, canBuy: true, canReceive: true, isDirector: true } }),
+    prisma.departmentMember.findMany({ where: { companyId, userId }, select: { departmentId: true, canCreate: true, canViewSector: true, isManager: true } }),
   ]);
   return { units, departments };
 }
@@ -36,6 +36,7 @@ function visibleWhere(companyId: string, scopes: Scopes): Prisma.RequisitionWher
         status: { not: "RASCUNHO" },
         OR: [
           { departmentId: { in: scopes.departmentIds } },
+          { businessUnitId: { in: scopes.directorUnitIds } },
           { businessUnitId: { in: scopes.purchasingUnitIds }, status: { in: [...PURCHASING_STATUSES] } },
         ],
       };
@@ -50,16 +51,31 @@ export type RequisitionRow = {
 
 export type RequisitionFilters = { q?: string; status?: string; id?: string };
 
-// Fila de Aprovações: Em aprovação na etapa em que a pessoa aprova, no setor
-// dela, menos os próprios pedidos (a mesma regra de awaitsMyApproval).
-export function approvalWhere(companyId: string, userId: string, departments: Record<ApprovalStage, string[]>): Prisma.RequisitionWhereInput {
+// Fila de Aprovações: Em aprovação na etapa em que a pessoa aprova (gestor no setor,
+// Diretoria na empresa), menos os próprios pedidos (a mesma regra de awaitsMyApproval).
+// Quem aprovou como gestor sai depois, em withoutOwnManagerApprovals.
+export function approvalWhere(companyId: string, userId: string, scopes: ApprovalScopes): Prisma.RequisitionWhereInput {
   return {
     companyId, status: "EM_APROVACAO", requesterId: { not: userId },
     OR: [
-      { stage: "GESTOR", departmentId: { in: departments.GESTOR } },
-      { stage: "DIRETOR", departmentId: { in: departments.DIRETOR } },
+      { stage: "GESTOR", departmentId: { in: scopes.GESTOR } },
+      { stage: "DIRETOR", businessUnitId: { in: scopes.DIRETOR } },
     ],
   };
+}
+
+// Tira da fila da Diretoria o que a própria pessoa aprovou como gestor nesta rodada
+// (sempre duas pessoas, decisão de 04/12/2026).
+export async function withoutOwnManagerApprovals(companyId: string, userId: string, rows: RequisitionRow[]): Promise<RequisitionRow[]> {
+  const ids = rows.filter((r) => r.stage === "DIRETOR").map((r) => r.id);
+  if (ids.length === 0) return rows;
+  const events = await prisma.requisitionEvent.findMany({
+    where: { companyId, requisitionId: { in: ids } },
+    select: { requisitionId: true, fromStatus: true, toStatus: true, actorId: true },
+    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+  });
+  const mine = new Set(ids.filter((id) => managerApprover(events.filter((e) => e.requisitionId === id)) === userId));
+  return rows.filter((r) => !mine.has(r.id));
 }
 
 export async function listRequisitions(companyId: string, scopes: Scopes, filters: RequisitionFilters, take = 200, base?: Prisma.RequisitionWhereInput): Promise<RequisitionRow[]> {
@@ -133,6 +149,8 @@ export type RequisitionDetail = Omit<RequisitionRow, "itemCount"> & {
   approvedTotalCents: number | null; purchaseTotalCents: number | null; purchaseDate: string | null; arrivalDate: string | null;
   // Fase E: há recebimento que pode ser desfeito (o último ainda não estornado).
   canUndoReceipt: boolean;
+  // Quem aprovou a etapa do gestor nesta rodada: não decide pela Diretoria (04/12/2026).
+  managerApproverId: string | null;
   items: RequisitionItemRow[]; events: RequisitionEventRow[];
 };
 
@@ -148,7 +166,7 @@ export async function getRequisition(companyId: string, scopes: Scopes, id: stri
       requester: { select: { name: true, displayName: true } },
       items: { orderBy: { createdAt: "asc" }, include: { receiptLines: { select: { quantityMilli: true } } } },
       receipts: { select: { id: true, kind: true, reversesId: true, createdAt: true } },
-      events: { orderBy: { createdAt: "asc" }, include: { actor: { select: { name: true, displayName: true } } } },
+      events: { orderBy: [{ createdAt: "asc" }, { id: "asc" }], include: { actor: { select: { name: true, displayName: true } } } },
     },
   });
   if (!r) return null;
@@ -171,6 +189,7 @@ export async function getRequisition(companyId: string, scopes: Scopes, id: stri
     purchaseTotalCents: r.purchaseTotalCents == null ? null : Number(r.purchaseTotalCents),
     purchaseDate: day(r.purchaseDate), forecastDate: day(r.forecastDate), arrivalDate: day(r.arrivalDate),
     canUndoReceipt: lastUndoable(r.receipts.map((x) => ({ ...x, createdAt: x.createdAt.toISOString() }))) != null,
+    managerApproverId: managerApprover(r.events),
     items: r.items.map((i) => ({
       id: i.id, productId: i.productId, productCode: i.productCode, productDescription: i.productDescription, unit: i.unit,
       quantityMilli: Number(i.quantityMilli), receivedMilli: i.receiptLines.reduce((sum, l) => sum + Number(l.quantityMilli), 0), unitPriceCents: Number(i.unitPriceCents),

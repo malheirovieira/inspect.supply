@@ -38,11 +38,17 @@ public static class Status
     public static string Label(string status) => Labels.TryGetValue(status, out var label) ? label : status;
 }
 
-// Quem aprova uma requisição Em aprovação.
+// Quem aprova uma requisição Em aprovação. No envio, a aprovação tem duas etapas
+// (decisão de 04/12/2026): primeiro o gestor (chefe) do setor, depois a Diretoria
+// da empresa (UnitMembership.IsDirector), sempre por duas pessoas diferentes. Na nova aprovação por compra acima do aprovado vale
+// uma etapa só, pela faixa do valor.
 public static class Stage
 {
     public const string Gestor = "GESTOR";
     public const string Diretor = "DIRETOR";
+
+    // Nome da etapa nas telas e no histórico.
+    public static string Label(string? stage) => stage == Gestor ? "gestor do setor" : "Diretoria";
 }
 
 // Para onde a requisição vai depois de enviada (ou de uma compra acima do aprovado).
@@ -51,7 +57,7 @@ public enum Route { Comprador, Gestor, Diretor }
 // Alçadas da empresa, em centavos (Parametrização › Alçadas).
 public sealed record Limits(long Buyer, long Manager);
 
-// Papel do solicitante NO SETOR da requisição, guardado no envio.
+// Papel do solicitante na requisição, guardado no envio: gestor do setor e Diretoria da empresa.
 public sealed record RequesterRole(bool IsManager, bool IsDirector);
 
 // Quem está agindo, com as permissões já resolvidas para o setor e a empresa da requisição.
@@ -59,7 +65,7 @@ public sealed record Actor(
     Guid UserId,
     bool CanCreate = false,   // no setor da requisição
     bool IsManager = false,   // gestor do setor da requisição
-    bool IsDirector = false,  // diretor do setor da requisição
+    bool IsDirector = false,  // Diretoria da empresa da requisição
     bool CanBuy = false,      // na empresa da requisição
     bool CanReceive = false,  // na empresa da requisição
     bool IsAdmin = false);    // administrador: age também nas requisições dos outros (decisão de 03/12/2026)
@@ -74,7 +80,13 @@ public sealed record RequisitionState(
     int ItemCount,
     long EstimatedTotal,      // centavos
     long? ApprovedTotal,      // centavos; null antes da primeira aprovação
-    bool AnyReceived);        // algum item com recebimento lançado (saldo > 0)
+    bool AnyReceived,         // algum item com recebimento lançado (saldo > 0)
+    long? PurchaseTotal = null, // centavos; em Em aprovação, preenchido = nova aprovação por compra acima do aprovado
+    Guid? ManagerApproverId = null) // quem aprovou a etapa do gestor nesta rodada (Lifecycle.ManagerApprover)
+{
+    // Em aprovação por causa de uma compra acima do aprovado (uma etapa só).
+    public bool Reapproval => PurchaseTotal is not null;
+}
 
 // Receber e DesfazerRecebimento trazem o status já calculado por Receipt.
 public abstract record LifecycleAction
@@ -121,6 +133,44 @@ public static class Lifecycle
         return Route.Diretor;
     }
 
+    // Primeira etapa no envio, no reenvio e na reabertura de uma cancelada
+    // (decisões de 04/12/2026): todo valor passa pelo gestor e depois pela Diretoria.
+    // - diretor que pede: direto a Compras, sem aprovação (decisão de 04/11/2026, mantida);
+    // - gestor que pede (não aprova o próprio pedido) ou setor sem gestor: direto à Diretoria;
+    // - os demais: o gestor do setor.
+    public static Route SubmissionRoute(RequesterRole requester, bool sectorHasManager)
+    {
+        if (requester.IsDirector) return Route.Comprador;
+        if (requester.IsManager || !sectorHasManager) return Route.Diretor;
+        return Route.Gestor;
+    }
+
+    // Quem aprovou a etapa do gestor na rodada atual de aprovação, a partir do histórico
+    // (em ordem). A rodada começa no último evento que entrou em Em aprovação vindo de outro
+    // status (envio, reenvio, reabertura, compra acima do aprovado); a aprovação do gestor é o
+    // evento Em aprovação → Em aprovação depois dele. null = ninguém aprovou como gestor.
+    public static Guid? ManagerApprover(IEnumerable<(string? From, string To, Guid? ActorId)> events)
+    {
+        Guid? approver = null;
+        foreach (var e in events)
+        {
+            if (e.To != Status.EmAprovacao) { approver = null; continue; }
+            approver = e.From == Status.EmAprovacao ? e.ActorId : null;
+        }
+        return approver;
+    }
+
+    // Etapa em que a requisição está, para a ficha e a lista do solicitante.
+    // null nos status em que não há etapa a mostrar.
+    public static string? StepText(string status, string? stage, bool reapproval = false) => status switch
+    {
+        Status.EmAprovacao when reapproval => $"Valor da compra acima do aprovado: aguardando {(stage == Stage.Gestor ? "o gestor do setor" : "a Diretoria")}",
+        Status.EmAprovacao when stage == Stage.Gestor => "Aguardando o gestor do setor (1ª aprovação; depois vai para a Diretoria)",
+        Status.EmAprovacao => "Aguardando a Diretoria (última aprovação antes de Compras)",
+        Status.AguardandoCompra => "Liberada para Compras",
+        _ => null,
+    };
+
     // Limites cadastráveis: não negativos e o do gestor ≥ o do comprador.
     public static bool ValidLimits(Limits limits) => limits.Buyer >= 0 && limits.Manager >= limits.Buyer;
 
@@ -146,7 +196,10 @@ public static class Lifecycle
     public static Decision Decide(RequisitionState req, Actor actor, LifecycleAction action, LifecycleContext ctx)
     {
         var own = req.RequesterId == actor.UserId;
+        // Faixa de valor: só a nova aprovação por compra acima do aprovado.
         (string Status, string? Stage) Next(long total) => RouteTarget(ApprovalRoute(total, ctx.Limits, req.RequesterRole, req.SectorHasManager));
+        // Envio, reenvio e reabertura: gestor e depois Diretoria.
+        var submission = RouteTarget(SubmissionRoute(req.RequesterRole, req.SectorHasManager));
 
         switch (action)
         {
@@ -156,9 +209,10 @@ public static class Lifecycle
                 if ((!own && !actor.IsAdmin) || !actor.CanCreate) return Decision.Fail("Só quem criou a requisição pode enviá-la.");
                 if (req.ItemCount < 1) return Decision.Fail("Adicione ao menos um item antes de enviar.");
                 if (req.EstimatedTotal <= 0) return Decision.Fail("O total estimado precisa ser maior que zero.");
-                var next = Next(req.EstimatedTotal);
-                var who = next.Stage == Stage.Gestor ? "o gestor" : next.Stage == Stage.Diretor ? "o diretor" : "Compras";
-                return Decision.Go(next.Status, $"Enviada para {who}. Total estimado: {Money.Format(req.EstimatedTotal, currency: true)}.", next.Stage);
+                var total = Money.Format(req.EstimatedTotal, currency: true);
+                return submission.Stage is null
+                    ? Decision.Go(submission.Status, $"Enviada pelo diretor do setor direto para Compras (sem aprovação). Total estimado: {total}.")
+                    : Decision.Go(submission.Status, $"Enviada para aprovação {(submission.Stage == Stage.Gestor ? "do gestor do setor" : "da Diretoria")}. Total estimado: {total}.", submission.Stage);
             }
 
             case LifecycleAction.Aprovar or LifecycleAction.Reprovar:
@@ -166,15 +220,24 @@ public static class Lifecycle
                 if (req.Status != Status.EmAprovacao || req.Stage is null) return Decision.Fail("Esta requisição não está aguardando aprovação.");
                 // Administrador aprova também o próprio pedido (decisão de 03/12/2026).
                 if (own && !actor.IsAdmin) return Decision.Fail("Quem pede não aprova o próprio pedido.");
-                var allowed = req.Stage == Stage.Gestor ? actor.IsManager : actor.IsDirector;
-                if (!allowed) return Decision.Fail(req.Stage == Stage.Gestor ? "Só o gestor do setor aprova esta requisição." : "Só o diretor aprova esta requisição.");
-                var role = req.Stage == Stage.Gestor ? "gestor" : "diretor";
+                var gestor = req.Stage == Stage.Gestor;
+                var allowed = gestor ? actor.IsManager : actor.IsDirector;
+                if (!allowed) return Decision.Fail(gestor ? "Só o gestor do setor aprova esta etapa." : "Só a Diretoria da empresa aprova esta etapa.");
+                // Sempre duas pessoas: quem aprovou como gestor não decide pela Diretoria, nem o administrador.
+                if (!gestor && req.ManagerApproverId is { } approver && approver == actor.UserId)
+                    return Decision.Fail("Você já aprovou esta requisição como gestor: a Diretoria precisa ser outra pessoa.");
+                // O histórico diz a etapa; quem decidiu e quando ficam no próprio registro do evento.
+                var by = gestor ? "pelo gestor do setor" : "pela Diretoria";
                 if (action is LifecycleAction.Reprovar reject)
                 {
                     if (!ReasonOk(reject.Reason)) return Decision.Fail(ReasonError);
-                    return Decision.Go(Status.Devolvida, $"Reprovada pelo {role}. Motivo: {reject.Reason.Trim()}");
+                    return Decision.Go(Status.Devolvida, $"Reprovada {by}. Motivo: {reject.Reason.Trim()}");
                 }
-                return Decision.Go(Status.AguardandoCompra, $"Aprovada pelo {role}.");
+                // Nova aprovação por compra acima do aprovado: uma etapa só (regra de compra preservada).
+                if (req.Reapproval) return Decision.Go(Status.AguardandoCompra, $"Valor da compra aprovado {by}. Liberada para Compras.");
+                // Envio: o gestor aprova e a requisição segue para a Diretoria.
+                if (gestor) return Decision.Go(Status.EmAprovacao, "Aprovada pelo gestor do setor. Segue para aprovação da Diretoria.", Stage.Diretor);
+                return Decision.Go(Status.AguardandoCompra, "Aprovada pela Diretoria. Liberada para Compras.");
             }
 
             case LifecycleAction.Comprar buy:
@@ -233,11 +296,9 @@ public static class Lifecycle
                     if (req.AnyReceived) return Decision.Fail("Já há itens recebidos: desfaça os recebimentos antes de reabrir.");
                     return Decision.Go(Status.AguardandoCompra, $"Reaberta para nova compra. Motivo: {reopen.Reason.Trim()}");
                 }
+                // Cancelada: a aprovação recomeça como num reenvio (decisão de 04/12/2026).
                 if (req.Status == Status.Cancelada)
-                {
-                    var next = Next(req.EstimatedTotal);
-                    return Decision.Go(next.Status, $"Reaberta após cancelamento. Motivo: {reopen.Reason.Trim()}", next.Stage);
-                }
+                    return Decision.Go(submission.Status, $"Reaberta após cancelamento. Motivo: {reopen.Reason.Trim()}", submission.Stage);
                 return Decision.Fail("Só uma requisição comprada ou cancelada pode ser reaberta.");
             }
 

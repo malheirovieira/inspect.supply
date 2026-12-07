@@ -30,11 +30,11 @@ const users = [
   { id: "u3", name: "Dora Lima", email: "dora@exemplo.com" },
 ];
 const units = [
-  { id: "eng", name: "Engebag", prefix: "ENG", cnpj: "11222333000181", active: true, buyerLimitCents: 50_000, managerLimitCents: 1_000_000, members: [{ userId: "u1", canRequest: true, canBuy: true, canReceive: true }] },
+  { id: "eng", name: "Engebag", prefix: "ENG", cnpj: "11222333000181", active: true, buyerLimitCents: 50_000, managerLimitCents: 1_000_000, members: [{ userId: "u1", canRequest: true, canBuy: true, canReceive: true, isDirector: false }, { userId: "u3", canRequest: false, canBuy: false, canReceive: false, isDirector: true }] },
   { id: "bag", name: "Bag Cleaner", prefix: "BAG", cnpj: null, active: true, buyerLimitCents: 30_000, managerLimitCents: 500_000, members: [] },
 ];
 const departments = [
-  { id: "ti", name: "T.I.", active: true, businessUnitIds: ["eng", "bag"], members: [{ userId: "u1", canCreate: true, canViewSector: false, isManager: false, isDirector: false }, { userId: "u2", canCreate: true, canViewSector: true, isManager: true, isDirector: false }, { userId: "u3", canCreate: false, canViewSector: true, isManager: false, isDirector: true }] },
+  { id: "ti", name: "T.I.", active: true, businessUnitIds: ["eng", "bag"], members: [{ userId: "u1", canCreate: true, canViewSector: false, isManager: false }, { userId: "u2", canCreate: true, canViewSector: true, isManager: true }, { userId: "u3", canCreate: false, canViewSector: true, isManager: false }] },
   { id: "rh", name: "RH", active: false, businessUnitIds: ["eng"], members: [] },
 ];
 const products = [
@@ -75,7 +75,7 @@ function reqDetail(id: string | null): RequisitionDetail | null {
     { id: "e2", actorName: "Pessoa de Teste", fromStatus: "RASCUNHO", toStatus: "EM_APROVACAO", message: "Enviada para o gestor. Total estimado: R$ 129,00.", createdAt: "2026-11-03T15:10:00Z" },
     { id: "e3", actorName: "Gil Ramos", fromStatus: "EM_APROVACAO", toStatus: "DEVOLVIDA", message: "Reprovada pelo gestor. Motivo: informe a medida exata do parafuso.", createdAt: "2026-11-04T09:30:00Z" },
   );
-  return { ...row, ...purchase, arrivalDate: null, canUndoReceipt: row.status === "RECEBIDA_PARCIAL", requesterId: row.mine ? "teste" : "u2", businessUnitId: "eng", departmentId: "ti", notes: "", items, events };
+  return { ...row, ...purchase, arrivalDate: null, canUndoReceipt: row.status === "RECEBIDA_PARCIAL", managerApproverId: null, requesterId: row.mine ? "teste" : "u2", businessUnitId: "eng", departmentId: "ti", notes: "", items, events };
 }
 
 const embedded = window.parent !== window;
@@ -100,7 +100,7 @@ function Screen() {
   if (path === "/logistica/recebimento") {
     const detail = reqDetail(search.get("editar"));
     const queue = reqRows.filter((r) => ["COMPRADA", "RECEBIDA_PARCIAL"].includes(r.status));
-    const member = { units: [{ businessUnitId: "eng", canRequest: false, canBuy: false, canReceive: true }], departments: [] };
+    const member = { units: [{ businessUnitId: "eng", canRequest: false, canBuy: false, canReceive: true, isDirector: false }], departments: [] };
     return <ReceiptQueue rows={search.get("status") ? queue : []} gate={!search.get("status")} receiver today="2026-11-06" detail={detail} actions={detail ? receiverActionsFor(detail, member) : []} />;
   }
   if (path === "/compras/fila") {

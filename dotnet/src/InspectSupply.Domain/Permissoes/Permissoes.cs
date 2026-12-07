@@ -79,7 +79,7 @@ public static class Permissoes
         new(PedidoCompra, "compras", "Compras", "Pedido de compra", [Acao.Consultar, Acao.Incluir, Acao.Alterar, Acao.Cancelar],
             "Incluir: registrar a compra. Alterar: devolver, mudar a previsão e reabrir. Cancelar: cancelar a requisição."),
         new(AprovacaoCompras, "compras", "Compras", "Aprovação de compras", [Acao.Consultar, Acao.Aprovar],
-            "Aprovar: aprovar e reprovar, nos setores em que a pessoa é gestor ou diretor."),
+            "Aprovar: aprovar e reprovar, nos setores em que a pessoa é gestor e nas empresas em que é Diretoria."),
         new(Entregas, "compras", "Compras", "Acompanhamento de entregas", SoConsulta),
         new(Movimentacoes, "estoque", "Estoque", "Movimentações", Cadastro),
         new(CorrecaoLote, "estoque", "Estoque", "Correção de lote", [Acao.Consultar, Acao.Alterar]),

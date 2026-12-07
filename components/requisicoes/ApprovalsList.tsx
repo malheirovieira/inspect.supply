@@ -44,12 +44,12 @@ export function ApprovalsList({ rows, approver, today, detail, approvable }: {
   return (
     <ListPage
       title="Aprovações"
-      subtitle={approver ? (count === 0 ? "Nada aguardando a sua aprovação." : `${count} ${count === 1 ? "requisição aguarda" : "requisições aguardam"} a sua aprovação.`) : "Requisições que aguardam a sua aprovação como gestor ou diretor."}
+      subtitle={approver ? (count === 0 ? "Nada aguardando a sua aprovação." : `${count} ${count === 1 ? "requisição aguarda" : "requisições aguardam"} a sua aprovação.`) : "Requisições que aguardam a sua aprovação como gestor do setor ou Diretoria."}
       label="Aprovações"
       dialog={dialog}
       notice={approver ? undefined : (
         <Alert prefix="Você não aprova em nenhum setor:" role="status">
-          quem aprova é o gestor ou o diretor do setor, marcados pelo administrador em Parametrização › Setores e permissões.
+          quem aprova é o gestor do setor (Parametrização › Setores e permissões) e depois a Diretoria da empresa (Parametrização › Empresas do grupo).
         </Alert>
       )}
     >
