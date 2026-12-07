@@ -24,8 +24,9 @@ const COLUMNS: GridColumn<Flag>[] = [
   { key: "isDirector", label: "Diretoria", hint: "Última aprovação das requisições da empresa, em todos os setores, depois do gestor" },
 ];
 
-// Parametrização › Empresas do grupo: empresas, sigla da numeração, alçadas
-// de aprovação e quem pede, compra e recebe em cada uma.
+// Parametrização › Empresas do grupo: empresas, sigla da numeração, quem pede,
+// compra, recebe e é Diretoria, e as alçadas (business_units.*_limit_cents), que só
+// valem quando a compra sai mais cara que o aprovado.
 export function BusinessUnitsPanel({ units, users }: { units: BusinessUnitRow[]; users: SetupUser[] }) {
   const { editing, hrefFor, open, close } = useEditParam();
   const current = editing === NEW_RECORD ? null : units.find((u) => u.id === editing) ?? null;
@@ -35,8 +36,8 @@ export function BusinessUnitsPanel({ units, users }: { units: BusinessUnitRow[];
     { key: "name", label: "Empresa", width: "minmax(180px,2fr)", render: (u) => <span className="font-medium">{u.name}</span> },
     { key: "prefix", label: "Sigla", width: "90px", render: (u) => u.prefix },
     { key: "cnpj", label: "CNPJ", width: "minmax(150px,1fr)", render: (u) => (u.cnpj ? formatCnpj(u.cnpj) : "—") },
-    { key: "buyer", label: "Comprador até", width: "minmax(130px,1fr)", align: "end", render: (u) => formatMoney(u.buyerLimitCents, true) },
-    { key: "manager", label: "Gestor até", width: "minmax(130px,1fr)", align: "end", render: (u) => formatMoney(u.managerLimitCents, true) },
+    { key: "buyer", label: "Sem nova aprovação até", width: "minmax(130px,1fr)", align: "end", render: (u) => formatMoney(u.buyerLimitCents, true) },
+    { key: "manager", label: "Só o gestor até", width: "minmax(130px,1fr)", align: "end", render: (u) => formatMoney(u.managerLimitCents, true) },
     { key: "people", label: "Pessoas", width: "90px", align: "end", render: (u) => u.members.length },
     { key: "status", label: "Situação", width: "110px", render: (u) => <StatusBadge tone={u.active ? "success" : "neutral"}>{u.active ? "Ativa" : "Inativa"}</StatusBadge> },
   ];
@@ -44,7 +45,7 @@ export function BusinessUnitsPanel({ units, users }: { units: BusinessUnitRow[];
   return (
     <ListPage
       title="Empresas do grupo"
-      subtitle="Empresas que fazem requisições, a sigla da numeração, as alçadas e quem pede, compra, recebe e é Diretoria em cada uma."
+      subtitle="Empresas que fazem requisições, a sigla da numeração, quem pede, compra, recebe e é Diretoria, e o que fazer quando a compra sai mais cara que o aprovado."
       label="Empresas do grupo"
       actions={<button type="button" className="shell-btn shell-btn--primary supply-btn" onClick={() => open(NEW_RECORD)} data-new-record><PlusIcon size={14} strokeWidth={2} />Cadastrar empresa</button>}
       dialog={showDialog ? { title: current ? `Editar ${current.name}` : "Cadastrar empresa", onClose: close, content: <BusinessUnitForm unit={current} users={users} /> } : undefined}
@@ -112,11 +113,11 @@ function BusinessUnitForm({ unit, users }: { unit: BusinessUnitRow | null; users
           <label className="supply-form__check"><input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} /> Empresa ativa</label>
         </fieldset>
         <fieldset className="supply-wizard__group">
-          <legend>Alçadas de aprovação</legend>
-          <p className="supply-form__hint">Toda requisição enviada passa pelo gestor do setor e depois pela Diretoria. As alçadas valem quando a compra sai acima do aprovado: até o limite do comprador, a compra segue; até o limite do gestor, aprova o gestor; acima, a Diretoria.</p>
+          <legend>Compra mais cara que o aprovado</legend>
+          <p className="supply-form__hint">Todo pedido passa pelo gestor do setor e depois pela Diretoria, em qualquer valor. Estes dois valores só valem quando o comprador registra a compra por mais do que foi aprovado: o sistema olha o novo total. Até o primeiro valor, a compra segue sem nova aprovação; até o segundo, só o gestor aprova de novo; acima dele, a Diretoria aprova de novo.</p>
           <div className="supply-wizard__grid">
-            {field("buyerLimit", "Comprador aprova até (R$)", { inputMode: "decimal", placeholder: "500,00" })}
-            {field("managerLimit", "Gestor aprova até (R$)", { inputMode: "decimal", placeholder: "10.000,00" })}
+            {field("buyerLimit", "Segue sem nova aprovação até (R$)", { inputMode: "decimal", placeholder: "500,00" })}
+            {field("managerLimit", "Só o gestor aprova de novo até (R$)", { inputMode: "decimal", placeholder: "10.000,00" })}
           </div>
         </fieldset>
         <fieldset className="supply-wizard__group">

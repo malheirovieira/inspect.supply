@@ -57,7 +57,7 @@ export function validateBusinessUnit(input: Record<string, unknown>): Result<Bus
   const manager = parseMoney(text(input.managerLimit) || "0");
   if (buyer === null) errors.buyerLimit = "Valor inválido. Use o formato 1.234,56.";
   if (manager === null) errors.managerLimit = "Valor inválido. Use o formato 1.234,56.";
-  if (buyer !== null && manager !== null && !validLimits({ buyer, manager })) errors.managerLimit = "O limite do gestor precisa ser igual ou maior que o do comprador.";
+  if (buyer !== null && manager !== null && !validLimits({ buyer, manager })) errors.managerLimit = "O valor do gestor precisa ser igual ou maior que o de seguir sem nova aprovação.";
   if (Object.keys(errors).length > 0) return { ok: false, errors };
   return { ok: true, data: { name, prefix: prefix!, cnpj: cnpj || null, buyerLimitCents: buyer!, managerLimitCents: manager!, active: input.active !== false } };
 }
