@@ -14,7 +14,7 @@ public sealed record TelaCatalogo(string Nome, string Descricao, string Grupo, s
 }
 
 // Telas prontas que não são listas de requisições.
-public enum TelaPropria { Usuarios }
+public enum TelaPropria { Usuarios, Setores }
 
 public sealed record ModuloCatalogo(
     string Id, string Nome, string Descricao, string Icone, IReadOnlyList<TelaCatalogo> Telas,
@@ -25,6 +25,7 @@ public static class CatalogoTelas
     public const string AgendaDescricao = "Carregamentos, descargas e compromissos.";
     public const string Requisicoes = "Requisições";
     public const string Usuarios = "Usuários";
+    public const string Setores = "Setores";
 
     public static readonly IReadOnlyList<ModuloCatalogo> Modulos =
     [
@@ -59,6 +60,8 @@ public static class CatalogoTelas
         [
             // Usuários e permissões (pedido de 03/12/2026; antes em Parametrização › Usuários e perfis).
             new(Usuarios, "Quem acessa o SUPPLY, o papel e as permissões por empresa e setor.", "Acesso", "Icone.Usuario", Propria: TelaPropria.Usuarios),
+            // Setores (pedido de 07/12/2026; antes só na versão web, em Parametrização › Setores e permissões).
+            new(Setores, "Setores do grupo, as empresas de cada um e quem cria, acompanha e aprova as requisições.", "Acesso", "Icone.Setor", Propria: TelaPropria.Setores),
             new("Fornecedores", "Dados, contatos e condições de pagamento.", "Cadastros", "Icone.Empresa", Chave: P.Fornecedores),
             new("Produtos e materiais", "Itens comprados, unidades e grupos.", "Cadastros", "Icone.Lote", Chave: P.Produtos),
             new("Clientes", "Dados e locais de entrega dos clientes.", "Cadastros", "Icone.Cliente", Chave: P.Clientes),

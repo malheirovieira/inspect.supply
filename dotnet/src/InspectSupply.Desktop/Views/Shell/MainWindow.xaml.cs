@@ -31,6 +31,7 @@ public partial class MainWindow : Window, IAbreRequisicao
         vm.PediuJanelaPerfil += AbrirJanelaPerfil;
         vm.PediuJanelaCadastro += AbrirJanelaCadastro;
         vm.PediuJanelaUsuario += AbrirJanelaUsuario;
+        vm.PediuJanelaSetor += AbrirJanelaSetor;
         vm.SaiuDaConta += () => { _podeFechar = true; SaiuDaConta?.Invoke(); };
         Loaded += (_, _) =>
         {
@@ -53,6 +54,7 @@ public partial class MainWindow : Window, IAbreRequisicao
             vm.PediuJanelaPerfil -= AbrirJanelaPerfil;
             vm.PediuJanelaCadastro -= AbrirJanelaCadastro;
             vm.PediuJanelaUsuario -= AbrirJanelaUsuario;
+            vm.PediuJanelaSetor -= AbrirJanelaSetor;
         };
     }
 
@@ -126,6 +128,23 @@ public partial class MainWindow : Window, IAbreRequisicao
         var janela = new Dialogos.CadastroUsuarioWindow(ficha) { Owner = this };
         _usuarios[ficha.Chave] = janela;
         janela.Closed += (_, _) => _usuarios.Remove(ficha.Chave);
+        janela.Show();
+    }
+
+    // Ficha do setor (Cadastros › Setores): uma janela por setor e uma de "Novo setor".
+    private readonly Dictionary<string, Dialogos.CadastroSetorWindow> _setores = [];
+
+    private void AbrirJanelaSetor(CadastroSetorViewModel ficha)
+    {
+        if (_setores.TryGetValue(ficha.Chave, out var aberta))
+        {
+            if (aberta.WindowState == WindowState.Minimized) aberta.WindowState = WindowState.Normal;
+            aberta.Activate();
+            return;
+        }
+        var janela = new Dialogos.CadastroSetorWindow(ficha) { Owner = this };
+        _setores[ficha.Chave] = janela;
+        janela.Closed += (_, _) => _setores.Remove(ficha.Chave);
         janela.Show();
     }
 

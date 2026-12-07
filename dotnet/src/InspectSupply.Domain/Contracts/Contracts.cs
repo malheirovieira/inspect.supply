@@ -105,3 +105,14 @@ public sealed record UsuarioFicha(
 // SenhaTemporaria: só ao cadastrar e ao gerar nova senha; aparece uma vez e não é gravada.
 public sealed record UsuarioSalvo(
     bool Ok, Guid? Id = null, string? Message = null, IReadOnlyDictionary<string, string>? Errors = null, string? SenhaTemporaria = null);
+
+// ---- Setores (Cadastros › Setores, pedido de 07/12/2026; só ADMIN) ----
+// Linha da lista: siglas das empresas ligadas, quantas pessoas e o nome dos gestores.
+public sealed record SetorLinha(Guid Id, string Nome, string Empresas, bool Ativo, int Pessoas, string Gestores);
+// Quem participa do setor e o que faz nele (as mesmas permissões da ficha do usuário).
+public sealed record MembroSetor(Guid UsuarioId, bool Criar, bool VerSetor, bool Gestor);
+public sealed record SetorDados(string Nome, bool Ativo, IReadOnlyList<Guid> Empresas, IReadOnlyList<MembroSetor> Pessoas);
+public sealed record OpcaoPessoa(Guid Id, string Nome, string Email, string Papel, bool Ativa);
+// Ficha para a janela: os dados (null num setor novo), as empresas do grupo e as pessoas.
+public sealed record SetorFicha(Guid? Id, SetorDados? Dados, IReadOnlyList<OpcaoEmpresa> Empresas, IReadOnlyList<OpcaoPessoa> Pessoas);
+public sealed record SetorSalvo(bool Ok, Guid? Id = null, string? Message = null, IReadOnlyDictionary<string, string>? Errors = null);

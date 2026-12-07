@@ -22,7 +22,7 @@ O app desktop **nunca** fala direto com o banco nem com o Supabase. Qualquer cha
 | --- | --- |
 | `src/InspectSupply.Domain` | Regras puras, portadas de `lib/requisicoes/*.ts` (status, alçadas, itens, compra, recebimento, avisos), e os contratos JSON |
 | `src/InspectSupply.Api` | API: login pelo Supabase Auth, sessão, consultas e ações das Requisições, avisos do sino |
-| `src/InspectSupply.Desktop` | App WPF: login, troca de senha, Requisições, Aprovações, Fila de compras e Recebimento |
+| `src/InspectSupply.Desktop` | App WPF: login, troca de senha, Requisições, Aprovações, Fila de compras, Recebimento, Usuários e Setores |
 | `tests/InspectSupply.Domain.Tests` | 71 testes das regras (porte de `tests/unit/requisicoes*.test.ts`) |
 
 ## Pré-requisito
@@ -70,10 +70,12 @@ O endereço da API que o app usa fica em `src/InspectSupply.Desktop/appsettings.
 | `POST …/comprar`, `…/devolver`, `…/cancelar`, `…/previsao`, `…/reabrir` | Compras |
 | `POST …/receber`, `…/desfazer-recebimento` | Recebimento |
 | `GET /notificacoes`, `POST /notificacoes/{id}/lida` | Sino |
+| `GET /usuarios`, `/usuarios/opcoes`, `/usuarios/{id}`, `POST /usuarios`, `PUT /usuarios/{id}`, `POST`/`PUT /usuarios/{id}/senha` | Cadastros › Usuários (só administrador) |
+| `GET /setores`, `/setores/opcoes`, `/setores/{id}`, `POST /setores`, `PUT /setores/{id}` | Cadastros › Setores (só administrador) |
 
 ## Ainda não portado da versão web
 
-- Parametrização: empresas do grupo, alçadas, setores, permissões e usuários.
+- Parametrização: alçadas das empresas do grupo.
 - Catálogo de produtos (Estoque › Produtos e serviços).
 - PDF da requisição, Agenda, Fornecedores, Supply News e Assistente.
 - O link de "esqueci a senha" ainda abre a página de redefinição da versão web.

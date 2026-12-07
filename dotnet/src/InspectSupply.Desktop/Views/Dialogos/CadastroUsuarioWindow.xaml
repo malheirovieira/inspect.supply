@@ -444,7 +444,7 @@
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
                                     <Border Style="{StaticResource Grade.LinhaPermissao}" Visibility="{Binding SemSetores, Converter={StaticResource Visible}}">
-                                        <TextBlock Text="Nenhum setor cadastrado. Os setores são criados em Parametrização (versão web, por enquanto)."
+                                        <TextBlock Text="Nenhum setor cadastrado. Cadastre os setores em Cadastros › Setores."
                                                    Style="{StaticResource Texto.CelulaPermissao}" Foreground="{StaticResource Pincel.TextoTerciario}" />
                                     </Border>
                                 </StackPanel>

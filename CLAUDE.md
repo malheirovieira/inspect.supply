@@ -177,6 +177,10 @@ tela, `check:browser` e `check:design`. Com banco, testar a tela de verdade em `
   com as seções Dados e Permissões (por empresa: pedir, comprar, receber, Diretoria; por setor: criar,
   ver o setor, gestor). API em `Api/Endpoints/UsuariosEndpoints.cs`; regras em
   `Domain/Usuarios/Usuarios.cs`; tela em `Views/Usuarios/` e `Views/Dialogos/CadastroUsuarioWindow`.
+- Setores no app desktop: **Cadastros › Setores** (decisão de 07/12/2026, só ADMIN; antes só na web), lista e
+  ficha com as seções Dados (nome, ativo, empresas do grupo) e Pessoas (criar, ver o setor, gestor). API em
+  `Api/Endpoints/SetoresEndpoints.cs`; regras em `Domain/Setores/Setores.cs`; tela em `Views/Setores/` e
+  `Views/Dialogos/CadastroSetorWindow`.
 - Permissões por tela e ação (decisões de 03/12/2026): o grupo (`users.role`, na tela "Grupo") é o
   modelo e cada usuário pode ganhar ou perder ações (Consultar, Incluir, Alterar, Excluir, Cancelar,
   Aprovar); só as diferenças ficam em `user_permissions` (migration 0008). Regras e catálogo em

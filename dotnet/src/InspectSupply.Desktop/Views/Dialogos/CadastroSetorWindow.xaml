@@ -1,0 +1,236 @@
+<Window x:Class="InspectSupply.Desktop.Views.Dialogos.CadastroSetorWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="clr-namespace:InspectSupply.Desktop.Controles"
+        xmlns:vm="clr-namespace:InspectSupply.Desktop.ViewModels"
+        Style="{StaticResource Estilo.Janela}" Background="{StaticResource Pincel.Superficie}"
+        Width="{StaticResource Largura.JanelaUsuario}" Height="{StaticResource Altura.JanelaUsuario}"
+        MinWidth="{StaticResource Largura.JanelaCadastro}" MinHeight="{StaticResource Altura.JanelaUsuarioMinima}"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="True" ResizeMode="CanResize"
+        Icon="pack://application:,,,/InspectSupply;component/Assets/logo-s.png">
+    <!-- Cadastros › Setores (pedido de 07/12/2026): janela própria do Windows, com a mesma moldura
+         da ficha do usuário. À esquerda, as seções Dados e Pessoas; no rodapé, Cancelar e Salvar. -->
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="{StaticResource Altura.TituloJanelaFiltro}" ResizeBorderThickness="{StaticResource Borda.Redimensionar}"
+                      GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
+
+    <Window.Resources>
+        <c:InverterBoolConverter x:Key="Inverter" />
+    </Window.Resources>
+
+    <Window.InputBindings>
+        <KeyBinding Key="Escape" Command="{Binding FecharCommand}" />
+    </Window.InputBindings>
+
+    <Border BorderBrush="{StaticResource Pincel.BordaForte}" BorderThickness="{StaticResource Espessura.ContornoJanela}">
+        <DockPanel>
+            <!-- Barra de título: SUPPLY | Novo setor | Minimizar  Fechar -->
+            <Border DockPanel.Dock="Top" Height="{StaticResource Altura.TituloJanelaFiltro}" Background="{StaticResource Pincel.BarraTitulo}" TextElement.Foreground="{StaticResource Pincel.TextoBarra}"
+                    BorderBrush="{StaticResource Pincel.BarraTitulo}" BorderThickness="0,0,0,1" Padding="{StaticResource Padding.TituloJanelaFiltro}">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Style="{StaticResource Botao.BarraEscura}" Click="OnMinimizar" ToolTip="Minimizar" WindowChrome.IsHitTestVisibleInChrome="True">
+                            <c:Icone Geometria="{StaticResource Icone.Minimizar}" Tamanho="{StaticResource Tamanho.IconeBarra}" />
+                        </Button>
+                        <Button Style="{StaticResource Botao.BarraEscura}" Command="{Binding FecharCommand}" ToolTip="Fechar (Esc)" WindowChrome.IsHitTestVisibleInChrome="True">
+                            <c:Icone Geometria="{StaticResource Icone.Fechar}" Tamanho="{StaticResource Tamanho.IconeBarra}" />
+                        </Button>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <c:TextoEspacado Texto="SUPPLY" Style="{StaticResource Texto.Marca}" />
+                        <Border Style="{StaticResource Divisoria.Barra}" />
+                        <c:Icone Geometria="{StaticResource Icone.Setor}" Foreground="{StaticResource Pincel.Primaria}" Margin="{StaticResource Margem.IconeTexto}" />
+                        <TextBlock Text="{Binding Titulo}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <DockPanel>
+                <!-- Rodapé -->
+                <Border DockPanel.Dock="Bottom" Padding="{StaticResource Padding.RodapePerfil}" Background="{StaticResource Pincel.SuperficieSuave}"
+                        BorderBrush="{StaticResource Pincel.Borda}" BorderThickness="0,1,0,0">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                            <Button Content="Cancelar" Command="{Binding FecharCommand}" Height="{StaticResource Altura.CampoPerfil}"
+                                    Margin="{StaticResource Margem.EntreBotoes}" />
+                            <Button Style="{StaticResource Botao.Primario}" Content="{Binding TextoSalvar}" Command="{Binding SalvarCommand}"
+                                    Height="{StaticResource Altura.CampoPerfil}" IsDefault="True" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding Erro}" Style="{StaticResource Texto.Erro}" VerticalAlignment="Center" Margin="0" TextWrapping="Wrap" />
+                    </DockPanel>
+                </Border>
+
+                <!-- Seções à esquerda -->
+                <Border DockPanel.Dock="Left" Width="{StaticResource Largura.SecoesCadastro}" Background="{StaticResource Pincel.SuperficieSuave}"
+                        BorderBrush="{StaticResource Pincel.Borda}" BorderThickness="0,0,1,0" Padding="{StaticResource Padding.SecoesCadastro}">
+                    <StackPanel>
+                        <Button Style="{StaticResource Botao.SecaoCadastro}" Command="{Binding IrParaCommand}" CommandParameter="dados"
+                                c:Ui.Ativo="{Binding EmDados}">
+                            <StackPanel Orientation="Horizontal">
+                                <c:Icone Geometria="{StaticResource Icone.Setor}" Margin="{StaticResource Margem.IconeTexto}" />
+                                <TextBlock Text="Dados" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource Botao.SecaoCadastro}" Command="{Binding IrParaCommand}" CommandParameter="pessoas"
+                                c:Ui.Ativo="{Binding EmPessoas}">
+                            <StackPanel Orientation="Horizontal">
+                                <c:Icone Geometria="{StaticResource Icone.Usuario}" Margin="{StaticResource Margem.IconeTexto}" />
+                                <TextBlock Text="Pessoas" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Border>
+
+                <Grid IsEnabled="{Binding Carregando, Converter={StaticResource Inverter}}">
+                    <!-- Seção Dados -->
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Visibility="{Binding EmDados, Converter={StaticResource Visible}}">
+                        <StackPanel>
+                            <DockPanel Margin="{StaticResource Padding.CabecalhoPerfil}">
+                                <Grid DockPanel.Dock="Left" Width="{StaticResource Tamanho.IconePerfil}" Height="{StaticResource Tamanho.IconePerfil}"
+                                      VerticalAlignment="Top" Margin="{StaticResource Margem.IconePerfil}">
+                                    <Ellipse Fill="{StaticResource Pincel.PrimariaClara}" />
+                                    <c:Icone Geometria="{StaticResource Icone.Setor}" Tamanho="{StaticResource Tamanho.IconePerfilDesenho}" Foreground="{StaticResource Pincel.Primaria}"
+                                             HorizontalAlignment="Center" />
+                                </Grid>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Titulo}" FontSize="{StaticResource Fonte.Tamanho.TituloSecao}" FontWeight="SemiBold" />
+                                    <TextBlock Text="{Binding Subtitulo}" Style="{StaticResource Texto.Apoio}" Margin="{StaticResource Margem.Pequena}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </DockPanel>
+
+                            <Border BorderBrush="{StaticResource Pincel.Borda}" BorderThickness="0,1,0,0" Padding="{StaticResource Padding.CorpoPerfil}">
+                                <StackPanel>
+                                    <c:TextoEspacado Texto="Identificação" Style="{StaticResource Texto.SecaoPerfil}" />
+
+                                    <TextBlock Text="Nome do setor" Style="{StaticResource Texto.Rotulo}" />
+                                    <TextBox Style="{StaticResource Campo.Perfil}" Text="{Binding Nome, UpdateSourceTrigger=PropertyChanged}" MaxLength="80"
+                                             c:Ui.Placeholder="Ex.: Manutenção" AutomationProperties.Name="Nome do setor" />
+                                    <TextBlock Text="{Binding Erros[nome]}" Style="{StaticResource Texto.Erro}" />
+
+                                    <CheckBox Content="Setor ativo (desmarcado, não aparece para novas requisições)" IsChecked="{Binding Ativo}"
+                                              Margin="{StaticResource Margem.Pequena}" />
+
+                                    <!-- Empresas do grupo em que o setor existe -->
+                                    <c:TextoEspacado Texto="Empresas do grupo" Style="{StaticResource Texto.SecaoPerfil}" Margin="{StaticResource Margem.SecaoPerfil}" />
+                                    <TextBlock Style="{StaticResource Texto.Dica}" TextWrapping="Wrap"
+                                               Text="Marque as empresas em que o setor existe. As requisições do setor só podem ser feitas por essas empresas." />
+                                    <StackPanel Margin="{StaticResource Margem.GradePermissao}">
+                                        <Border Style="{StaticResource Grade.CabecalhoPermissao}">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="{StaticResource Coluna.CodigoPermissao}" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="{StaticResource Coluna.Permissao}" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0" Text="Código" Style="{StaticResource Texto.CelulaPermissao}" />
+                                                <TextBlock Grid.Column="1" Text="Empresa" Style="{StaticResource Texto.CelulaPermissao}" />
+                                                <TextBlock Grid.Column="2" Text="Tem o setor" Style="{StaticResource Texto.CelulaPermissao}" />
+                                            </Grid>
+                                        </Border>
+                                        <ItemsControl ItemsSource="{Binding Empresas}" Focusable="False">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate DataType="{x:Type vm:EmpresaDoSetorLinha}">
+                                                    <Border Style="{StaticResource Grade.LinhaPermissao}">
+                                                        <Grid>
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="{StaticResource Coluna.CodigoPermissao}" />
+                                                                <ColumnDefinition Width="*" />
+                                                                <ColumnDefinition Width="{StaticResource Coluna.Permissao}" />
+                                                            </Grid.ColumnDefinitions>
+                                                            <TextBlock Grid.Column="0" Text="{Binding Codigo}" Foreground="{StaticResource Pincel.PrimariaEscura}" FontWeight="SemiBold"
+                                                                       Style="{StaticResource Texto.CelulaPermissao}" />
+                                                            <TextBlock Grid.Column="1" Style="{StaticResource Texto.CelulaPermissao}">
+                                                                <Run Text="{Binding Nome, Mode=OneWay}" /><Run Text=" · " Foreground="{StaticResource Pincel.TextoTerciario}" /><Run Text="{Binding Sigla, Mode=OneWay}" Foreground="{StaticResource Pincel.TextoTerciario}" />
+                                                            </TextBlock>
+                                                            <CheckBox Grid.Column="2" IsChecked="{Binding Marcada}" Margin="{StaticResource Padding.CelulaPermissao}"
+                                                                      AutomationProperties.Name="{Binding Nome, StringFormat='O setor existe em {0}'}" />
+                                                        </Grid>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                        <Border Style="{StaticResource Grade.LinhaPermissao}" Visibility="{Binding SemEmpresas, Converter={StaticResource Visible}}">
+                                            <TextBlock Text="Nenhuma empresa cadastrada no grupo. Cadastre pelo botão da empresa, no alto à esquerda."
+                                                       Style="{StaticResource Texto.CelulaPermissao}" Foreground="{StaticResource Pincel.TextoTerciario}" />
+                                        </Border>
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding Erros[empresas]}" Style="{StaticResource Texto.Erro}" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <!-- Seção Pessoas: quem cria, acompanha e aprova as requisições do setor -->
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Visibility="{Binding EmPessoas, Converter={StaticResource Visible}}">
+                        <StackPanel Margin="{StaticResource Padding.CorpoPerfil}">
+                            <TextBlock Text="Pessoas" FontSize="{StaticResource Fonte.Tamanho.TituloSecao}" FontWeight="SemiBold" />
+                            <TextBlock Style="{StaticResource Texto.Apoio}" TextWrapping="Wrap" Margin="{StaticResource Margem.Pequena}"
+                                       Text="Marque o que cada pessoa faz neste setor. Sem nenhuma marcação, ela não participa do setor. É o mesmo que a seção Empresas e setores da ficha do usuário." />
+                            <TextBlock Style="{StaticResource Texto.Dica}" TextWrapping="Wrap" Margin="{StaticResource Margem.Pequena}"
+                                       Text="Criar: fazer requisições pelo setor. Ver o setor: acompanhar as requisições de todos do setor. Gestor: primeira aprovação das requisições do setor (nunca as próprias); depois vão para a Diretoria da empresa." />
+
+                            <Border Style="{StaticResource Alerta.Aviso}" Margin="{StaticResource Margem.SecaoPerfil}"
+                                    Visibility="{Binding SemGestor, Converter={StaticResource Visible}}">
+                                <TextBlock Text="{Binding AvisoSemGestor}" TextWrapping="Wrap" />
+                            </Border>
+
+                            <StackPanel Margin="{StaticResource Margem.GradePermissao}">
+                                <Border Style="{StaticResource Grade.CabecalhoPermissao}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="{StaticResource Coluna.EmpresasSetor}" />
+                                            <ColumnDefinition Width="{StaticResource Coluna.Permissao}" />
+                                            <ColumnDefinition Width="{StaticResource Coluna.Permissao}" />
+                                            <ColumnDefinition Width="{StaticResource Coluna.Permissao}" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="Pessoa" Style="{StaticResource Texto.CelulaPermissao}" />
+                                        <TextBlock Grid.Column="1" Text="Grupo" Style="{StaticResource Texto.CelulaPermissao}" />
+                                        <TextBlock Grid.Column="2" Text="Criar" Style="{StaticResource Texto.CelulaPermissao}" />
+                                        <TextBlock Grid.Column="3" Text="Ver o setor" Style="{StaticResource Texto.CelulaPermissao}" />
+                                        <TextBlock Grid.Column="4" Text="Gestor" Style="{StaticResource Texto.CelulaPermissao}" />
+                                    </Grid>
+                                </Border>
+                                <ItemsControl ItemsSource="{Binding Pessoas}" Focusable="False">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="{x:Type vm:PessoaDoSetorLinha}">
+                                            <Border Style="{StaticResource Grade.LinhaPermissao}">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="{StaticResource Coluna.EmpresasSetor}" />
+                                                        <ColumnDefinition Width="{StaticResource Coluna.Permissao}" />
+                                                        <ColumnDefinition Width="{StaticResource Coluna.Permissao}" />
+                                                        <ColumnDefinition Width="{StaticResource Coluna.Permissao}" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Grid.Column="0" Style="{StaticResource Texto.CelulaPermissao}" ToolTip="{Binding Email}">
+                                                        <Run Text="{Binding Nome, Mode=OneWay}" /><Run Text=" · " Foreground="{StaticResource Pincel.TextoTerciario}" /><Run Text="{Binding Email, Mode=OneWay}" Foreground="{StaticResource Pincel.TextoTerciario}" />
+                                                    </TextBlock>
+                                                    <TextBlock Grid.Column="1" Text="{Binding Grupo}" Foreground="{StaticResource Pincel.TextoTerciario}"
+                                                               Style="{StaticResource Texto.CelulaPermissao}" />
+                                                    <CheckBox Grid.Column="2" IsChecked="{Binding Criar}" Margin="{StaticResource Padding.CelulaPermissao}"
+                                                              AutomationProperties.Name="{Binding Nome, StringFormat='{}{0} cria requisições'}" />
+                                                    <CheckBox Grid.Column="3" IsChecked="{Binding VerSetor}" Margin="{StaticResource Padding.CelulaPermissao}"
+                                                              AutomationProperties.Name="{Binding Nome, StringFormat='{}{0} vê o setor'}" />
+                                                    <CheckBox Grid.Column="4" IsChecked="{Binding Gestor}" Margin="{StaticResource Padding.CelulaPermissao}"
+                                                              AutomationProperties.Name="{Binding Nome, StringFormat='{}{0} é gestor'}" />
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <Border Style="{StaticResource Grade.LinhaPermissao}" Visibility="{Binding SemPessoas, Converter={StaticResource Visible}}">
+                                    <TextBlock Text="Nenhuma pessoa ativa. Cadastre as pessoas em Cadastros › Usuários."
+                                               Style="{StaticResource Texto.CelulaPermissao}" Foreground="{StaticResource Pincel.TextoTerciario}" />
+                                </Border>
+                            </StackPanel>
+                            <TextBlock Style="{StaticResource Texto.Dica}" TextWrapping="Wrap" Margin="{StaticResource Margem.SecaoPerfil}"
+                                       Text="Administradores já agem em todos os setores; marcá-los aqui faz com que recebam os avisos do sino deste setor." />
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </DockPanel>
+        </DockPanel>
+    </Border>
+</Window>
