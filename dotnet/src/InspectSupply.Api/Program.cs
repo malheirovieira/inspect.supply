@@ -78,6 +78,7 @@ app.MapProfile();
 app.MapFiltros();
 app.MapEmpresas();
 app.MapUsuarios();
+app.MapSetores();
 
 app.Run();
 

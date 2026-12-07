@@ -38,7 +38,7 @@ public sealed partial class ShellViewModel : ObservableObject
             { Lista: ListMode.Approvals } => me.IsApprover,
             { Lista: ListMode.PurchaseQueue } => me.IsBuyer,
             { Lista: ListMode.ReceiptQueue } => me.IsReceiver,
-            { Propria: TelaPropria.Usuarios } => me.Role == Domain.Requisicoes.Roles.Admin,
+            { Propria: TelaPropria.Usuarios or TelaPropria.Setores } => me.Role == Domain.Requisicoes.Roles.Admin,
             _ => true,
         };
         Modulos = CatalogoTelas.Modulos.Select(m => new ModuloMenuViewModel(m, Permitida, AbrirTela)).ToList();
@@ -273,6 +273,7 @@ public sealed partial class ShellViewModel : ObservableObject
             {
                 { Lista: { } modo } => NovaLista(modo, item.Nome),
                 { Propria: TelaPropria.Usuarios } => NovaTelaUsuarios(),
+                { Propria: TelaPropria.Setores } => NovaTelaSetores(),
                 _ => new TelaPendenteViewModel(item.Nome, item.Modulo.Nome, item.Descricao),
             }));
     }
@@ -315,6 +316,36 @@ public sealed partial class ShellViewModel : ObservableObject
             }));
         ficha.Salvou += () => _ = lista.CarregarAsync();
         PediuJanelaUsuario?.Invoke(ficha);
+    }
+
+    // ---- Cadastros › Setores (só ADMIN; a API confere de novo) ----
+
+    // A ficha do setor é uma janela própria do Windows: a View a abre.
+    public event Action<CadastroSetorViewModel>? PediuJanelaSetor;
+
+    private TelaSetoresViewModel NovaTelaSetores()
+    {
+        var tela = new TelaSetoresViewModel(new TelaSetoresViewModel.Api(async q =>
+        {
+            try { return await _api.GetAsync<List<SetorLinha>>($"/setores?q={Uri.EscapeDataString(q)}"); }
+            catch (ApiException) { return null; }
+        }));
+        tela.PediuCadastro += id => AbrirSetor(id, tela);
+        return tela;
+    }
+
+    private void AbrirSetor(Guid? id, TelaSetoresViewModel lista)
+    {
+        FecharMenus();
+        var ficha = new CadastroSetorViewModel(id, new CadastroSetorViewModel.Api(
+            async () => { try { return await _api.GetAsync<SetorFicha>(id is { } s ? $"/setores/{s}" : "/setores/opcoes"); } catch (ApiException) { return null; } },
+            async dados =>
+            {
+                try { return await (id is { } s ? _api.PutAsync<SetorSalvo>($"/setores/{s}", dados) : _api.PostAsync<SetorSalvo>("/setores", dados)); }
+                catch (ApiException ex) { return new SetorSalvo(false, Message: ex.Message); }
+            }));
+        ficha.Salvou += () => _ = lista.CarregarAsync();
+        PediuJanelaSetor?.Invoke(ficha);
     }
 
     private TelaRequisicoesViewModel NovaLista(ListMode modo, string titulo)

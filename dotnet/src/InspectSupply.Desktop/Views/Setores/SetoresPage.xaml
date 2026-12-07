@@ -1,0 +1,75 @@
+<UserControl x:Class="InspectSupply.Desktop.Views.Setores.SetoresPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:InspectSupply.Desktop.Controles"
+             xmlns:vm="clr-namespace:InspectSupply.Desktop.ViewModels">
+    <!-- Cadastros › Setores (pedido de 07/12/2026): mesma moldura de Cadastros › Usuários. A barra e a
+         grade ocupam a aba inteira, com o Incluir (+) no começo. Duplo clique ou Enter abre a ficha;
+         Insert inclui. -->
+    <Border Style="{StaticResource Superficie.Tela}">
+        <DockPanel>
+            <Border DockPanel.Dock="Top" Padding="{StaticResource Padding.BarraFiltros}" BorderBrush="{StaticResource Pincel.Borda}" BorderThickness="0,0,0,1">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Style="{StaticResource Botao.Incluir}" Command="{Binding IncluirCommand}" ToolTip="Incluir setor (Insert)">
+                        <c:Icone Geometria="{StaticResource Icone.Mais}" Tamanho="{StaticResource Tamanho.IconeBarra}" Traco="{StaticResource Icone.TracoIncluir}" />
+                    </Button>
+                    <Border Style="{StaticResource Divisoria.Vertical}" />
+                    <Grid Width="{StaticResource Largura.CampoBusca}">
+                        <TextBox Style="{StaticResource Campo.Busca}" Text="{Binding Busca, UpdateSourceTrigger=PropertyChanged}"
+                                 c:Ui.Placeholder="Nome do setor">
+                            <TextBox.InputBindings>
+                                <KeyBinding Key="Enter" Command="{Binding CarregarCommand}" />
+                            </TextBox.InputBindings>
+                        </TextBox>
+                        <c:Icone Geometria="{StaticResource Icone.Pesquisa}" Tamanho="{StaticResource Tamanho.IconePesquisa}"
+                                 Foreground="{StaticResource Pincel.TextoTerciario}" HorizontalAlignment="Left" Margin="{StaticResource Margem.IconeBusca}" />
+                    </Grid>
+                    <Button Style="{StaticResource Botao.Ferramenta}" ToolTip="Pesquisar (Enter)" Command="{Binding CarregarCommand}">
+                        <c:Icone Geometria="{StaticResource Icone.Pesquisa}" Tamanho="{StaticResource Tamanho.IconeBarra}" />
+                    </Button>
+                    <Button Style="{StaticResource Botao.Ferramenta}" ToolTip="Limpar a busca" Command="{Binding LimparCommand}">
+                        <c:Icone Geometria="{StaticResource Icone.Fechar}" Tamanho="{StaticResource Tamanho.IconeBarra}" />
+                    </Button>
+                    <Border Style="{StaticResource Divisoria.Vertical}" />
+                    <Button Style="{StaticResource Botao.Ferramenta}" ToolTip="Abrir o setor selecionado (Enter)" Command="{Binding AbrirCommand}">
+                        <c:Icone Geometria="{StaticResource Icone.Editar}" Tamanho="{StaticResource Tamanho.IconeBarra}" />
+                    </Button>
+                </StackPanel>
+            </Border>
+            <TextBlock DockPanel.Dock="Bottom" Text="{Binding Rodape}" Style="{StaticResource Texto.Rodape}" Margin="{StaticResource Padding.Avisos}" />
+
+            <Grid>
+                <DataGrid x:Name="Tabela" ItemsSource="{Binding Linhas}" SelectedItem="{Binding Selecionada}" BorderThickness="0"
+                          MouseDoubleClick="OnDuploClique" PreviewKeyDown="OnTecla">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Setor" Binding="{Binding Nome}" Width="*" MinWidth="180" FontWeight="SemiBold" />
+                        <DataGridTextColumn Header="Empresas" Binding="{Binding Empresas}" Width="160" />
+                        <DataGridTextColumn Header="Gestor" Binding="{Binding Gestores}" Width="*" MinWidth="200" />
+                        <DataGridTextColumn Header="Pessoas" Binding="{Binding Pessoas}" Width="120" />
+                        <DataGridTemplateColumn Header="Situação" Width="130">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate DataType="{x:Type vm:SetorLinhaView}">
+                                    <Border Style="{StaticResource Selo.Situacao}">
+                                        <TextBlock Text="{Binding Situacao}" />
+                                    </Border>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+
+                <!-- Estado vazio -->
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Background="{StaticResource Pincel.Superficie}"
+                            Visibility="{Binding Vazio, Converter={StaticResource Visible}}">
+                    <Border Style="{StaticResource Vazio.Icone}">
+                        <c:Icone Geometria="{StaticResource Icone.Setor}" HorizontalAlignment="Center" />
+                    </Border>
+                    <TextBlock Text="{Binding TituloVazio}" FontSize="{StaticResource Fonte.Tamanho.Padrao}" FontWeight="SemiBold" HorizontalAlignment="Center"
+                               Margin="{StaticResource Margem.TituloVazio}" />
+                    <TextBlock Text="{Binding TextoVazio}" Style="{StaticResource Texto.Apoio}" HorizontalAlignment="Center" TextAlignment="Center"
+                               MaxWidth="{StaticResource Largura.TextoVazio}" />
+                </StackPanel>
+            </Grid>
+        </DockPanel>
+    </Border>
+</UserControl>

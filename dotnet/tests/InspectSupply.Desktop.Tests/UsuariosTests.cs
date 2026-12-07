@@ -180,7 +180,9 @@ public class UsuariosTests
     [Fact]
     public void Todo_item_do_menu_tem_a_sua_tela_na_grade_de_permissoes()
     {
-        var chaves = CatalogoTelas.Modulos.SelectMany(m => m.Telas).Where(t => t.Propria != TelaPropria.Usuarios && t.Nome != "Parâmetros do sistema")
+        // Usuários e Setores são só do Administrador e ficam fora da grade.
+        var chaves = CatalogoTelas.Modulos.SelectMany(m => m.Telas)
+            .Where(t => t.Propria is not (TelaPropria.Usuarios or TelaPropria.Setores) && t.Nome != "Parâmetros do sistema")
             .Select(t => t.Chave).ToList();
         Assert.DoesNotContain(null, chaves);
         Assert.Equal(P.Telas.Select(t => t.Chave).Order(), chaves.Order());
