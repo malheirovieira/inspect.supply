@@ -66,7 +66,7 @@ public class PermissoesTests
     {
         var compras = P.Descrever(Roles.Requester).Single(l => l.Modulo == "Compras");
         Assert.Contains("Requisições (consultar, incluir, alterar, excluir)", compras.Texto);
-        Assert.Contains("Aprovação de compras (consultar, aprovar)", compras.Texto);
+        Assert.Contains("Aprovação de pedidos (consultar, aprovar)", compras.Texto);
         Assert.DoesNotContain(P.Descrever(Roles.Requester), l => l.Modulo == "Logística");
     }
 

@@ -102,8 +102,8 @@ public class AccessTests
 {
     private static readonly Guid U1 = Guid.NewGuid(), U2 = Guid.NewGuid(), D1 = Guid.NewGuid(), D2 = Guid.NewGuid(), Me = Guid.NewGuid(), Other = Guid.NewGuid();
 
-    private static Membership Member(bool canRequest = true, bool canCreate = true, bool viewSector = false, bool manager = false, bool buy = false, bool diretoria = false) =>
-        new([new UnitMembership(U1, canRequest, buy, false, diretoria)], [new DepartmentMembership(D1, canCreate, viewSector, manager)]);
+    private static Membership Member(bool canRequest = true, bool canCreate = true, bool viewSector = false, bool manager = false, bool buy = false, bool diretoria = false, bool receive = false) =>
+        new([new UnitMembership(U1, canRequest, buy, receive, diretoria)], [new DepartmentMembership(D1, canCreate, viewSector, manager)]);
 
     [Fact]
     public void Opcoes_de_abertura()
@@ -135,9 +135,19 @@ public class AccessTests
         Assert.True(Access.CanView(Other, Status.EmAprovacao, D1, U1, sector));
         Assert.False(Access.CanView(Other, Status.Rascunho, D1, U1, sector));
 
+        // Comprador vê a empresa inteira em qualquer etapa (pedido de 08/12/2026), menos o rascunho
+        // alheio e as outras empresas.
         var buyer = Access.ViewScopes(Me, Roles.Buyer, Member(buy: true));
         Assert.True(Access.CanView(Other, Status.AguardandoCompra, D2, U1, buyer));
-        Assert.False(Access.CanView(Other, Status.EmAprovacao, D2, U1, buyer));
+        Assert.True(Access.CanView(Other, Status.EmAprovacao, D2, U1, buyer));
+        Assert.True(Access.CanView(Other, Status.Recusada, D2, U1, buyer));
+        Assert.False(Access.CanView(Other, Status.Rascunho, D2, U1, buyer));
+        Assert.False(Access.CanView(Other, Status.EmAprovacao, D2, U2, buyer));
+        // Quem só recebe vê a partir da compra aprovada.
+        var receiver = Access.ViewScopes(Me, Roles.Requester, Member(receive: true));
+        Assert.True(Access.CanView(Other, Status.Comprada, D2, U1, receiver));
+        Assert.False(Access.CanView(Other, Status.EmAprovacao, D2, U1, receiver));
+        Assert.False(Access.CanView(Other, Status.Recusada, D2, U1, receiver));
 
         // Diretoria vê a empresa inteira (todos os setores), menos o rascunho alheio.
         var diretoria = Access.ViewScopes(Me, Roles.Requester, Member(diretoria: true));
@@ -296,6 +306,10 @@ public class NumberNotifyCnpjTests
         // Gestor aprovou (Em aprovação → Em aprovação): avisa a Diretoria, não é previsão alterada.
         Assert.Equal("ENG-0001/26: aguardando aprovação da Diretoria", Notify.Text("ENG-0001/26", Status.EmAprovacao, Stage.Diretor, true).Title);
         Assert.Equal([Audience.Directors], Notify.Audiences(Status.EmAprovacao, Stage.Diretor, Status.EmAprovacao));
+        // Recusada (08/12/2026): o solicitante; se foi a Diretoria, também o gestor que aprovou.
+        Assert.Equal([Audience.Requester], Notify.Audiences(Status.Recusada, Stage.Gestor, Status.EmAprovacao));
+        Assert.Equal([Audience.Requester, Audience.Managers], Notify.Audiences(Status.Recusada, Stage.Diretor, Status.EmAprovacao));
+        Assert.Equal("ENG-0001/26: recusada", Notify.Text("ENG-0001/26", Status.Recusada, Stage.Diretor, false).Title);
     }
 
     [Fact]

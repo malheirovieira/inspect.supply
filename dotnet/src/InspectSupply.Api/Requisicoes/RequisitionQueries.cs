@@ -29,6 +29,8 @@ public sealed class RequisitionQueries(NpgsqlDataSource db, SupabaseStorage stor
         public Guid RequesterId { get; set; } public long EstimatedTotalCents { get; set; } public DateTime CreatedAt { get; set; } public DateTime? SubmittedAt { get; set; }
         public string? ForecastDate { get; set; } public string UnitName { get; set; } = ""; public string UnitPrefix { get; set; } = ""; public string DepartmentName { get; set; } = "";
         public string RequesterName { get; set; } = ""; public long ItemCount { get; set; }
+        public string? PurchaseDate { get; set; } public string? ArrivalDate { get; set; }
+        public string? DecisionBy { get; set; } public DateTime? DecisionAt { get; set; } public string? DecisionReason { get; set; } public string? DecisionMessage { get; set; }
     }
 
     private sealed class HeaderRow
@@ -49,7 +51,7 @@ public sealed class RequisitionQueries(NpgsqlDataSource db, SupabaseStorage stor
         public string UseLocation { get; set; } = ""; public string UseDescription { get; set; } = ""; public string? PhotoPath { get; set; }
     }
 
-    private sealed class EventRow { public long Id { get; set; } public Guid? ActorId { get; set; } public string? ActorName { get; set; } public string? FromStatus { get; set; } public string ToStatus { get; set; } = ""; public string Message { get; set; } = ""; public DateTime CreatedAt { get; set; } }
+    private sealed class EventRow { public long Id { get; set; } public Guid? ActorId { get; set; } public string? ActorName { get; set; } public string? FromStatus { get; set; } public string ToStatus { get; set; } = ""; public string Message { get; set; } = ""; public DateTime CreatedAt { get; set; } public string? Stage { get; set; } public string? Reason { get; set; } }
     private sealed class ReceiptRow { public Guid Id { get; set; } public string Kind { get; set; } = ""; public Guid? ReversesId { get; set; } public DateTime CreatedAt { get; set; } }
     private sealed class ProductRow { public Guid Id { get; set; } public string Code { get; set; } = ""; public string Description { get; set; } = ""; public string Unit { get; set; } = ""; public long? ReferencePriceCents { get; set; } }
 
@@ -114,15 +116,21 @@ public sealed class RequisitionQueries(NpgsqlDataSource db, SupabaseStorage stor
         p.Add("scopeUnits", scopes.PurchasingUnitIds.ToArray());
         p.Add("purchasingStatuses", Access.PurchasingStatuses.ToArray());
         p.Add("scopeDirectorUnits", scopes.DirectorUnits.ToArray());
+        p.Add("scopeBuyerUnits", scopes.BuyerUnits.ToArray());
         return """
             (r.requester_id = @viewerId or (r.status <> 'RASCUNHO' and (
                 r.department_id = any(@scopeDepartments)
                 or r.business_unit_id = any(@scopeDirectorUnits)
+                or r.business_unit_id = any(@scopeBuyerUnits)
                 or (r.business_unit_id = any(@scopeUnits) and r.status = any(@purchasingStatuses)))))
             """;
     }
 
-    public enum ListKind { Visible, Approvals, PurchaseQueue, ReceiptQueue }
+    // Pending, Rejected e Deliveries (pedido de 08/12/2026): Pedidos pendentes, Pedidos recusados e
+    // Acompanhamento de entregas, sempre dentro do que a pessoa pode ver (VisibleWhere).
+    public enum ListKind { Visible, Approvals, PurchaseQueue, ReceiptQueue, Pending, Rejected, Deliveries }
+
+    public static readonly IReadOnlyList<string> DeliveryStatuses = [Domain.Requisicoes.Status.Comprada, Domain.Requisicoes.Status.RecebidaParcial, Domain.Requisicoes.Status.Concluida];
 
     // Quem aprovou a etapa do gestor na rodada atual (a mesma regra de Lifecycle.ManagerApprover):
     // o último evento Em aprovação → Em aprovação depois da última entrada em Em aprovação.
@@ -152,6 +160,25 @@ public sealed class RequisitionQueries(NpgsqlDataSource db, SupabaseStorage stor
                 where.Add(VisibleWhere(scopes, p));
                 if (Domain.Requisicoes.Status.IsValid(query.Status)) { where.Add("r.status = @status"); p.Add("status", query.Status); }
                 break;
+
+            case ListKind.Pending:
+                where.Add(VisibleWhere(scopes, p));
+                where.Add("r.status = 'EM_APROVACAO'");
+                break;
+
+            case ListKind.Rejected:
+                where.Add(VisibleWhere(scopes, p));
+                where.Add("r.status = 'RECUSADA'");
+                break;
+
+            case ListKind.Deliveries:
+            {
+                where.Add(VisibleWhere(scopes, p));
+                var statuses = query.Status is not null && DeliveryStatuses.Contains(query.Status) ? [query.Status] : DeliveryStatuses.ToArray();
+                where.Add("r.status = any(@deliveryStatuses)");
+                p.Add("deliveryStatuses", statuses);
+                break;
+            }
 
             // Em aprovação na etapa em que a pessoa aprova (gestor no setor, Diretoria na empresa),
             // menos os próprios pedidos e, na Diretoria, as que ela mesma aprovou como gestor.
@@ -200,13 +227,22 @@ public sealed class RequisitionQueries(NpgsqlDataSource db, SupabaseStorage stor
             $"""
             select r.id, r.number, r.status, r.stage, r.requester_id, r.estimated_total_cents, r.created_at, r.submitted_at,
                    to_char(r.forecast_date, 'YYYY-MM-DD') as forecast_date,
+                   to_char(r.purchase_date, 'YYYY-MM-DD') as purchase_date, to_char(r.arrival_date, 'YYYY-MM-DD') as arrival_date,
                    bu.name as unit_name, bu.prefix as unit_prefix, d.name as department_name,
                    coalesce(nullif(trim(req.display_name), ''), req.name) as requester_name,
-                   (select count(*) from public.requisition_items i where i.requisition_id = r.id) as item_count
+                   (select count(*) from public.requisition_items i where i.requisition_id = r.id) as item_count,
+                   dec.decision_by, dec.decision_at, dec.decision_reason, dec.decision_message
             from public.requisitions r
             join public.business_units bu on bu.id = r.business_unit_id
             join public.departments d on d.id = r.department_id
             join public.users req on req.id = r.requester_id
+            -- Quem levou a requisição ao status atual (a recusa, nos Pedidos recusados).
+            left join lateral (
+                select coalesce(nullif(trim(a.display_name), ''), a.name) as decision_by, e.created_at as decision_at,
+                       e.reason as decision_reason, e.message as decision_message
+                from public.requisition_events e left join public.users a on a.id = e.actor_id
+                where e.requisition_id = r.id and e.to_status = r.status
+                order by e.id desc limit 1) dec on r.status in ('RECUSADA', 'DEVOLVIDA', 'CANCELADA')
             where {string.Join(" and ", where)}
             order by r.created_at desc
             limit @take
@@ -214,7 +250,9 @@ public sealed class RequisitionQueries(NpgsqlDataSource db, SupabaseStorage stor
 
         return rows.Select(r => new RequisitionRow(
             r.Id, r.Number, r.Status, r.Stage, r.UnitName, r.UnitPrefix, r.DepartmentName, r.RequesterName, r.RequesterId == scopes.UserId,
-            (int)r.ItemCount, r.EstimatedTotalCents, Utc(r.CreatedAt), r.SubmittedAt is { } s ? Utc(s) : null, r.ForecastDate)).ToList();
+            (int)r.ItemCount, r.EstimatedTotalCents, Utc(r.CreatedAt), r.SubmittedAt is { } s ? Utc(s) : null, r.ForecastDate,
+            r.PurchaseDate, r.ArrivalDate, r.DecisionBy, r.DecisionAt is { } at ? Utc(at) : null,
+            r.DecisionMessage is null ? null : Etapas.Motivo(new EventoEtapa(null, r.Status, null, r.DecisionReason, null, default, r.DecisionMessage)))).ToList();
     }
 
     // Uma condição da janela de filtros -> trecho de SQL com parâmetro (nunca texto do usuário no SQL).
@@ -302,7 +340,8 @@ public sealed class RequisitionQueries(NpgsqlDataSource db, SupabaseStorage stor
 
         var events = (await conn.QueryAsync<EventRow>(
             """
-            select e.id, e.actor_id, coalesce(nullif(trim(a.display_name), ''), a.name) as actor_name, e.from_status, e.to_status, e.message, e.created_at
+            select e.id, e.actor_id, coalesce(nullif(trim(a.display_name), ''), a.name) as actor_name, e.from_status, e.to_status, e.message, e.created_at,
+                   e.stage, e.reason
             from public.requisition_events e left join public.users a on a.id = e.actor_id
             where e.requisition_id = @id and e.company_id = @companyId
             order by e.created_at, e.id
@@ -328,7 +367,7 @@ public sealed class RequisitionQueries(NpgsqlDataSource db, SupabaseStorage stor
                 i.Id, i.ProductId, i.ProductCode, i.ProductDescription, i.Unit, i.QuantityMilli, i.ReceivedMilli, i.UnitPriceCents,
                 i.PurchaseUnitPriceCents, i.NeedDate, i.Equipment, i.BrandModel, i.UseLocation, i.UseDescription,
                 i.PhotoPath is not null && links.TryGetValue(i.PhotoPath, out var url) ? url : null)).ToList(),
-            events.Select(e => new RequisitionEventRow(e.Id, e.ActorName, e.FromStatus, e.ToStatus, e.Message, Utc(e.CreatedAt))).ToList(),
+            events.Select(e => new RequisitionEventRow(e.Id, e.ActorName, e.FromStatus, e.ToStatus, e.Message, Utc(e.CreatedAt), e.Stage, e.Reason)).ToList(),
             // Botões da ficha: status, empresa e setor (regras das requisições) E a permissão da
             // tela e da ação (grupo + ajustes do usuário).
             Editable: Lifecycle.CanEdit(r.Status, r.RequesterId, scopes.UserId, scopes.Admin) && permissoes.PodeEditarRequisicao(),
@@ -338,7 +377,10 @@ public sealed class RequisitionQueries(NpgsqlDataSource db, SupabaseStorage stor
             BuyerActions: Purchase.BuyerActionsFor(r.Status, r.BusinessUnitId, member, anyReceived)
                 .Where(a => permissoes.Pode(P.PedidoCompra, P.AcaoDeCompra(a))).ToList(),
             ReceiverActions: Receipt.ReceiverActionsFor(r.Status, r.BusinessUnitId, canUndo, member)
-                .Where(a => permissoes.Pode(P.ConferenciaFisica, P.AcaoDeRecebimento(a))).ToList());
+                .Where(a => permissoes.Pode(P.ConferenciaFisica, P.AcaoDeRecebimento(a))).ToList(),
+            Etapas.Montar(r.Status, r.Stage,
+                events.Select(e => new EventoEtapa(e.FromStatus, e.ToStatus, e.Stage, e.Reason, e.ActorName, Utc(e.CreatedAt), e.Message)).ToList(),
+                r.ForecastDate, r.ArrivalDate));
     }
 
     // ---- Busca do item: só ativos que a empresa da requisição pode comprar ----

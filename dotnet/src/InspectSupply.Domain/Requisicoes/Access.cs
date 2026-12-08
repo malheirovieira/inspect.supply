@@ -24,11 +24,15 @@ public sealed record DepartmentOption(Guid Id, string Name, bool Active, IReadOn
 public sealed record RequestOption(UnitOption Unit, IReadOnlyList<DepartmentOption> Departments);
 
 // Escopos de visão: as próprias sempre; o setor (ver o setor ou gestor), a empresa
-// inteira para a Diretoria e Compras/Recebimento da empresa, nunca o rascunho alheio.
-// O administrador vê tudo.
-public sealed record Scopes(Guid UserId, bool Admin, IReadOnlyList<Guid> DepartmentIds, IReadOnlyList<Guid> PurchasingUnitIds, IReadOnlyList<Guid>? DirectorUnitIds = null)
+// inteira para a Diretoria e para Compras (comprar), Recebimento a partir da compra
+// aprovada; nunca o rascunho alheio. O administrador vê tudo.
+// Comprador vê a empresa inteira em qualquer etapa (pedido de 08/12/2026): acompanha as
+// aprovações e as recusas, sem aprovar.
+public sealed record Scopes(Guid UserId, bool Admin, IReadOnlyList<Guid> DepartmentIds, IReadOnlyList<Guid> PurchasingUnitIds,
+    IReadOnlyList<Guid>? DirectorUnitIds = null, IReadOnlyList<Guid>? BuyerUnitIds = null)
 {
     public IReadOnlyList<Guid> DirectorUnits => DirectorUnitIds ?? [];
+    public IReadOnlyList<Guid> BuyerUnits => BuyerUnitIds ?? [];
 }
 
 public static class Access
@@ -66,7 +70,8 @@ public static class Access
         role == Roles.Admin,
         member.Departments.Where(d => d.CanViewSector || d.IsManager).Select(d => d.DepartmentId).ToList(),
         member.Units.Where(u => u.CanBuy || u.CanReceive).Select(u => u.BusinessUnitId).ToList(),
-        member.Units.Where(u => u.IsDirector).Select(u => u.BusinessUnitId).ToList());
+        member.Units.Where(u => u.IsDirector).Select(u => u.BusinessUnitId).ToList(),
+        member.Units.Where(u => u.CanBuy).Select(u => u.BusinessUnitId).ToList());
 
     // Fila de Aprovações: setores em que a pessoa é gestor e empresas em que é Diretoria.
     public static (IReadOnlyList<Guid> GestorDepartments, IReadOnlyList<Guid> DiretoriaUnits) ApprovalScopes(Membership member) => (
@@ -96,7 +101,7 @@ public static class Access
         if (requesterId == scopes.UserId || scopes.Admin) return true;
         if (status == Status.Rascunho) return false;
         if (scopes.DepartmentIds.Contains(departmentId)) return true;
-        if (scopes.DirectorUnits.Contains(businessUnitId)) return true;
+        if (scopes.DirectorUnits.Contains(businessUnitId) || scopes.BuyerUnits.Contains(businessUnitId)) return true;
         return scopes.PurchasingUnitIds.Contains(businessUnitId) && PurchasingStatuses.Contains(status);
     }
 }

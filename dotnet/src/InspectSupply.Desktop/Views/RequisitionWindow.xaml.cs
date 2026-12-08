@@ -20,6 +20,24 @@ public sealed class ItemView(RequisitionItemRow item)
     public string UseText => $"{Item.UseLocation} · {Item.UseDescription}";
 }
 
+// Uma etapa na ficha, com o tom do selo pela situação.
+public sealed class EtapaView(EtapaLinha etapa)
+{
+    public string Nome => etapa.Nome;
+    public string Situacao => etapa.Situacao;
+    public string Detalhe => etapa.Detalhe ?? "";
+    public string QuemQuando => etapa.Quem is null && etapa.Quando is null ? "" : $"{etapa.Quem ?? "—"} · {Fmt.When(etapa.Quando)}";
+    private (System.Windows.Media.Brush Fore, System.Windows.Media.Brush Back) Tom => etapa.Situacao switch
+    {
+        Etapas.Concluida => Fmt.Tone(Status.Concluida),
+        Etapas.Atual => Fmt.Tone(Status.EmAprovacao),
+        Etapas.Recusada or Etapas.Devolvida or Etapas.Cancelada => Fmt.Tone(Status.Recusada),
+        _ => Fmt.Tone(Status.Rascunho),
+    };
+    public System.Windows.Media.Brush Fore => Tom.Fore;
+    public System.Windows.Media.Brush Back => Tom.Back;
+}
+
 // Ficha da requisição. Os botões vêm do que a API diz que a pessoa pode fazer
 // agora (Editable, Approvable, BuyerActions, ReceiverActions); cada ação é
 // conferida de novo no servidor.
@@ -69,7 +87,12 @@ public partial class RequisitionWindow : Window
         Subtitle.Text = $"{d.UnitName} ({d.UnitPrefix}) · {d.DepartmentName} · solicitada por {d.RequesterName}";
         // Em aprovação com total da compra preenchido = nova aprovação por compra acima do aprovado.
         var step = Lifecycle.StepText(d.Status, d.Stage, reapproval: d.PurchaseTotalCents is not null);
-        StepText.Text = step is null ? "" : $"Etapa: {step}";
+        // Recusada ou devolvida: o motivo aparece logo abaixo do status.
+        var ultima = d.Events.LastOrDefault(e => e.ToStatus == d.Status);
+        var motivo = d.Status is Status.Recusada or Status.Devolvida && ultima is not null
+            ? Etapas.Motivo(new EventoEtapa(ultima.FromStatus, ultima.ToStatus, ultima.Stage, ultima.Reason, ultima.ActorName, ultima.CreatedAt, ultima.Message))
+            : null;
+        StepText.Text = step is null ? "" : motivo is null ? $"Etapa: {step}" : $"Etapa: {step}. Motivo: {motivo}";
         StepText.Foreground = tone.Fore;
         StepText.Visibility = step is null ? Visibility.Collapsed : Visibility.Visible;
 
@@ -94,6 +117,7 @@ public partial class RequisitionWindow : Window
         SaveNotes.Visibility = d.Editable ? Visibility.Visible : Visibility.Collapsed;
         NotesError.Text = "";
         History.ItemsSource = d.Events.Reverse().ToList();
+        StagesList.ItemsSource = (d.Etapas ?? []).Select(e => new EtapaView(e)).ToList();
 
         BuildActions(d);
     }
@@ -119,8 +143,10 @@ public partial class RequisitionWindow : Window
         if (d.Deletable) Add("Excluir rascunho", DeleteAsync, "DangerButton");
         if (d.Approvable)
         {
+            // Etapa que a pessoa está vendo: se outra pessoa decidir antes, a API avisa.
             Add("Aprovar", ApproveAsync, "Primary");
-            Add("Reprovar", () => ReasonActionAsync("Reprovar requisição", "Conte ao solicitante o que precisa mudar.", $"/requisicoes/{d.Id}/reprovar"), "DangerButton");
+            Add("Devolver para correção", () => ReasonActionAsync("Devolver para correção", "O que o solicitante precisa corrigir? Ele ajusta e envia de novo.", $"/requisicoes/{d.Id}/reprovar", d.Stage));
+            Add("Recusar", () => ReasonActionAsync("Recusar requisição", "Por que a requisição será recusada? O pedido é encerrado e não chega a Compras.", $"/requisicoes/{d.Id}/recusar", d.Stage), "DangerButton");
         }
         foreach (var action in d.BuyerActions)
         {
@@ -218,15 +244,20 @@ public partial class RequisitionWindow : Window
 
     private async Task ApproveAsync()
     {
-        if (MessageBox.Show(this, $"Aprovar {_detail?.Number} e enviar para Compras?", "Aprovar", MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK) return;
-        await ApplyAsync(await ApiClient.Current.PostAsync($"/requisicoes/{_id}/aprovar"));
+        var stage = _detail?.Stage;
+        var destino = stage == Stage.Gestor ? "enviar para a aprovação da diretoria" : "liberar para Compras";
+        if (MessageBox.Show(this, $"Aprovar {_detail?.Number} e {destino}?", "Aprovar", MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK) return;
+        await ApplyAsync(await ApiClient.Current.PostAsync($"/requisicoes/{_id}/aprovar", new DecisionRequest(stage)));
     }
 
-    // Reprovar, devolver, cancelar, reabrir e desfazer: todos pedem um motivo.
-    private async Task ReasonActionAsync(string title, string prompt, string path)
+    // Devolver, recusar, cancelar, reabrir e desfazer: todos pedem um motivo. stage: a etapa
+    // vista na tela, nas decisões da aprovação.
+    private async Task ReasonActionAsync(string title, string prompt, string path, string? stage = null)
     {
-        var dialog = new ReasonDialog(title, prompt, async reason => await ApiClient.Current.PostAsync(path, new ReasonRequest(reason))) { Owner = this };
+        var dialog = new ReasonDialog(title, prompt, async reason => await ApiClient.Current.PostAsync(path, new ReasonRequest(reason, stage))) { Owner = this };
         if (dialog.ShowDialog() == true) await ApplyAsync(dialog.Result!);
+        // Fechou sem concluir (ex.: outra pessoa já decidiu): a ficha mostra a situação atual.
+        else await ReloadAsync();
     }
 
     // ---- Compras ----

@@ -47,6 +47,12 @@ public static class RequisitionEndpoints
         app.MapGet("/compras/fila", (HttpContext http, RequisitionQueries queries, NpgsqlDataSource db, string? q, string? status, string? filtro) => ListAsync(http, queries, db, ListKind.PurchaseQueue, q, status, filtro)).RequireSupplySession().RequirePermissao((P.PedidoCompra, Acao.Consultar));
         app.MapGet("/logistica/recebimento", (HttpContext http, RequisitionQueries queries, NpgsqlDataSource db, string? q, string? status, string? filtro) => ListAsync(http, queries, db, ListKind.ReceiptQueue, q, status, filtro)).RequireSupplySession().RequirePermissao((P.ConferenciaFisica, Acao.Consultar));
 
+        // Pedidos pendentes, Pedidos recusados e Acompanhamento de entregas (pedido de 08/12/2026):
+        // listas de consulta, cada pessoa no escopo dela (próprias, setor, Diretoria, Compras).
+        app.MapGet("/requisicoes/pendentes", (HttpContext http, RequisitionQueries queries, NpgsqlDataSource db, string? q, string? filtro) => ListAsync(http, queries, db, ListKind.Pending, q, null, filtro)).RequireSupplySession().RequirePermissao((P.Requisicoes, Acao.Consultar));
+        app.MapGet("/requisicoes/recusadas", (HttpContext http, RequisitionQueries queries, NpgsqlDataSource db, string? q, string? filtro) => ListAsync(http, queries, db, ListKind.Rejected, q, null, filtro)).RequireSupplySession().RequirePermissao((P.Requisicoes, Acao.Consultar));
+        app.MapGet("/entregas", (HttpContext http, RequisitionQueries queries, NpgsqlDataSource db, string? q, string? status, string? filtro) => ListAsync(http, queries, db, ListKind.Deliveries, q, status, filtro)).RequireSupplySession().RequirePermissao((P.Entregas, Acao.Consultar));
+
         app.MapGet("/requisicoes/opcoes", async (HttpContext http, RequisitionQueries queries) =>
         {
             var (s, member, _) = await ViewerAsync(http, queries);
@@ -58,7 +64,7 @@ public static class RequisitionEndpoints
             var (s, member, scopes) = await ViewerAsync(http, queries);
             var detail = await queries.GetAsync(s.CompanyId, scopes, member, id, ct, await permissoes.DaSessaoAsync(s));
             return detail is null ? Results.NotFound() : Results.Ok(detail);
-        }).RequireSupplySession().RequirePermissao((P.Requisicoes, Acao.Consultar), (P.AprovacaoCompras, Acao.Consultar), (P.PedidoCompra, Acao.Consultar), (P.ConferenciaFisica, Acao.Consultar));
+        }).RequireSupplySession().RequirePermissao((P.Requisicoes, Acao.Consultar), (P.AprovacaoCompras, Acao.Consultar), (P.PedidoCompra, Acao.Consultar), (P.ConferenciaFisica, Acao.Consultar), (P.Entregas, Acao.Consultar));
 
         app.MapGet("/requisicoes/{id:guid}/produtos", async (Guid id, string? q, HttpContext http, RequisitionCommands commands) =>
             Results.Ok(await commands.SearchProductsAsync(http.GetSession(), id, q))).RequireSupplySession().RequirePermissao((P.Requisicoes, Acao.Incluir), (P.Requisicoes, Acao.Alterar));
@@ -101,12 +107,16 @@ public static class RequisitionEndpoints
         app.MapPost("/requisicoes/{id:guid}/enviar", async (Guid id, HttpContext http, RequisitionCommands c) =>
             Results.Ok(await c.SendAsync(http.GetSession(), id))).RequireSupplySession().RequirePermissao((P.Requisicoes, Acao.Incluir), (P.Requisicoes, Acao.Alterar));
 
-        // ---- Aprovações ----
-        app.MapPost("/requisicoes/{id:guid}/aprovar", async (Guid id, HttpContext http, RequisitionCommands c) =>
-            Results.Ok(await c.DecideApprovalAsync(http.GetSession(), id, null))).RequireSupplySession().RequirePermissao((P.AprovacaoCompras, Acao.Aprovar));
+        // ---- Aprovações: aprovar, devolver para correção (reprovar) e recusar (encerra) ----
+        // O corpo traz a etapa que a pessoa viu (stage): se já mudou, alguém decidiu antes.
+        app.MapPost("/requisicoes/{id:guid}/aprovar", async (Guid id, DecisionRequest? input, HttpContext http, RequisitionCommands c) =>
+            Results.Ok(await c.DecideApprovalAsync(http.GetSession(), id, RequisitionCommands.DecisionKind.Aprovar, expectedStage: input?.Stage))).RequireSupplySession().RequirePermissao((P.AprovacaoCompras, Acao.Aprovar));
 
         app.MapPost("/requisicoes/{id:guid}/reprovar", async (Guid id, ReasonRequest input, HttpContext http, RequisitionCommands c) =>
-            Results.Ok(await c.DecideApprovalAsync(http.GetSession(), id, input.Reason ?? ""))).RequireSupplySession().RequirePermissao((P.AprovacaoCompras, Acao.Aprovar));
+            Results.Ok(await c.DecideApprovalAsync(http.GetSession(), id, RequisitionCommands.DecisionKind.Devolver, input.Reason ?? "", input.Stage))).RequireSupplySession().RequirePermissao((P.AprovacaoCompras, Acao.Aprovar));
+
+        app.MapPost("/requisicoes/{id:guid}/recusar", async (Guid id, ReasonRequest input, HttpContext http, RequisitionCommands c) =>
+            Results.Ok(await c.DecideApprovalAsync(http.GetSession(), id, RequisitionCommands.DecisionKind.Recusar, input.Reason ?? "", input.Stage))).RequireSupplySession().RequirePermissao((P.AprovacaoCompras, Acao.Aprovar));
 
         // ---- Fila de compras ----
         app.MapPost("/requisicoes/{id:guid}/comprar", async (Guid id, PurchaseRequest input, HttpContext http, RequisitionCommands c) =>

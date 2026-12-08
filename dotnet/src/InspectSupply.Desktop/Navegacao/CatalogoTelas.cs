@@ -26,6 +26,7 @@ public static class CatalogoTelas
     public const string Requisicoes = "Requisições";
     public const string Usuarios = "Usuários";
     public const string Setores = "Setores";
+    public const string AprovacaoPedidos = "Aprovação de pedidos";
 
     public static readonly IReadOnlyList<ModuloCatalogo> Modulos =
     [
@@ -34,8 +35,11 @@ public static class CatalogoTelas
             new(Requisicoes, "Pedidos de material feitos pelas áreas.", "Movimentos", "Icone.Requisicoes", ListMode.Requisitions, Chave: P.Requisicoes),
             new("Cotação", "Cotações com fornecedores e comparação de preços.", "Movimentos", "Icone.Cotacao", Chave: P.Cotacao),
             new("Pedido de compra", "Emissão e acompanhamento dos pedidos.", "Movimentos", "Icone.Compras", ListMode.PurchaseQueue, Chave: P.PedidoCompra),
-            new("Aprovação de compras", "Aprovação de solicitações e pedidos por alçada.", "Controle", "Icone.Aprovacao", ListMode.Approvals, Chave: P.AprovacaoCompras),
-            new("Acompanhamento de entregas", "Prazos de entrega e pendências por fornecedor.", "Controle", "Icone.Relogio", Chave: P.Entregas),
+            new(AprovacaoPedidos, "Pedidos que aguardam a sua decisão: gestor do setor ou diretoria.", "Controle", "Icone.Aprovacao", ListMode.Approvals, Chave: P.AprovacaoCompras),
+            // Pedido de 08/12/2026: consultas no escopo de cada pessoa (próprios, setor, diretoria, Compras).
+            new("Pedidos pendentes", "Pedidos aguardando a aprovação do gestor ou da diretoria.", "Controle", "Icone.Relogio", ListMode.Pending, Chave: P.Requisicoes),
+            new("Pedidos recusados", "Pedidos recusados, com a etapa, quem recusou, quando e o motivo.", "Controle", "Icone.Fechar", ListMode.Rejected, Chave: P.Requisicoes),
+            new("Acompanhamento de entregas", "Pedidos comprados: previsão de chegada e recebimento.", "Controle", "Icone.Relogio", ListMode.Deliveries, Chave: P.Entregas),
         ]),
         new("estoque", "Estoque", "Saldos, lotes, movimentações e ajustes de estoque.", "Icone.Estoque",
         [

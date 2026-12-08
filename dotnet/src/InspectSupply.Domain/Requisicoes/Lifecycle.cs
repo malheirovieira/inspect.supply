@@ -18,9 +18,12 @@ public static class Status
     public const string RecebidaParcial = "RECEBIDA_PARCIAL";
     public const string Concluida = "CONCLUIDA";
     public const string Cancelada = "CANCELADA";
+    // Recusada pelo gestor ou pela Diretoria (decisão de 08/12/2026): encerra o pedido; a etapa
+    // da recusa fica em `stage`. Não volta para aprovação nem chega a Compras.
+    public const string Recusada = "RECUSADA";
 
     public static readonly IReadOnlyList<string> All =
-        [Rascunho, Devolvida, EmAprovacao, AguardandoCompra, Comprada, RecebidaParcial, Concluida, Cancelada];
+        [Rascunho, Devolvida, EmAprovacao, AguardandoCompra, Comprada, RecebidaParcial, Concluida, Cancelada, Recusada];
 
     public static readonly IReadOnlyDictionary<string, string> Labels = new Dictionary<string, string>
     {
@@ -32,6 +35,7 @@ public static class Status
         [RecebidaParcial] = "Recebida parcialmente",
         [Concluida] = "Concluída",
         [Cancelada] = "Cancelada",
+        [Recusada] = "Recusada",
     };
 
     public static bool IsValid(string? value) => value is not null && All.Contains(value);
@@ -49,6 +53,9 @@ public static class Stage
 
     // Nome da etapa nas telas e no histórico.
     public static string Label(string? stage) => stage == Gestor ? "gestor do setor" : "Diretoria";
+
+    // Nome curto da etapa nas listas ("Etapa da recusa").
+    public static string Name(string? stage) => stage switch { Gestor => "Gestor do setor", Diretor => "Diretoria", _ => "—" };
 }
 
 // Para onde a requisição vai depois de enviada (ou de uma compra acima do aprovado).
@@ -92,8 +99,12 @@ public sealed record RequisitionState(
 public abstract record LifecycleAction
 {
     public sealed record Enviar : LifecycleAction;
-    public sealed record Aprovar : LifecycleAction;
-    public sealed record Reprovar(string Reason) : LifecycleAction;
+    // Decisões da aprovação. Stage: a etapa que a pessoa viu na tela; se mudou, alguém já decidiu.
+    public sealed record Aprovar(string? Stage = null) : LifecycleAction;
+    // Devolver para correção: volta ao solicitante como Devolvida (pode ser reenviada).
+    public sealed record Reprovar(string Reason, string? Stage = null) : LifecycleAction;
+    // Recusar: encerra o pedido como Recusada (decisão de 08/12/2026).
+    public sealed record Recusar(string Reason, string? Stage = null) : LifecycleAction;
     public sealed record Comprar(string PurchaseDate, string ForecastDate, long PurchaseTotal) : LifecycleAction;
     public sealed record Devolver(string Reason) : LifecycleAction;
     public sealed record Cancelar(string Reason) : LifecycleAction;
@@ -165,11 +176,34 @@ public static class Lifecycle
     public static string? StepText(string status, string? stage, bool reapproval = false) => status switch
     {
         Status.EmAprovacao when reapproval => $"Valor da compra acima do aprovado: aguardando {(stage == Stage.Gestor ? "o gestor do setor" : "a Diretoria")}",
-        Status.EmAprovacao when stage == Stage.Gestor => "Aguardando o gestor do setor (1ª aprovação; depois vai para a Diretoria)",
-        Status.EmAprovacao => "Aguardando a Diretoria (última aprovação antes de Compras)",
-        Status.AguardandoCompra => "Liberada para Compras",
+        Status.EmAprovacao when stage == Stage.Gestor => "Aguardando aprovação do gestor (1ª aprovação; depois vai para a Diretoria)",
+        Status.EmAprovacao => "Aguardando aprovação da diretoria (última aprovação antes de Compras)",
+        Status.AguardandoCompra => "Aprovada: liberada para Compras (cotação e compra)",
+        Status.Devolvida => "Devolvida ao solicitante para correção",
+        Status.Recusada => $"Recusada {(stage == Stage.Gestor ? "pelo gestor do setor" : "pela Diretoria")}: pedido encerrado",
+        Status.Comprada => "Comprada: aguardando a entrega",
+        Status.RecebidaParcial => "Entrega parcial: ainda faltam itens",
+        Status.Concluida => "Entregue: todos os itens chegaram",
         _ => null,
     };
+
+    // Situação na lista: em aprovação, diz de quem é a vez (pedido de 08/12/2026).
+    public static string StatusText(string status, string? stage) => status switch
+    {
+        Status.EmAprovacao when stage == Stage.Gestor => "Aguardando aprovação do gestor",
+        Status.EmAprovacao when stage is not null => "Aguardando aprovação da diretoria",
+        _ => Status.Label(status),
+    };
+
+    // Decisão sobre uma requisição que já saiu da etapa que a pessoa viu (outra pessoa decidiu
+    // antes, ou clique duplo). null = a etapa continua a mesma.
+    public static string? AlreadyDecided(string status, string? stage, string? expectedStage)
+    {
+        if (status == Status.Rascunho) return "Esta requisição não está aguardando aprovação.";
+        if (status != Status.EmAprovacao || stage is null) return $"Esta requisição já foi decidida e agora está: {StatusText(status, stage)}.";
+        if (expectedStage is not null && expectedStage != stage) return $"Esta requisição já foi decidida pelo gestor e agora está: {StatusText(status, stage)}.";
+        return null;
+    }
 
     // Limites cadastráveis: não negativos e o do gestor ≥ o do comprador.
     public static bool ValidLimits(Limits limits) => limits.Buyer >= 0 && limits.Manager >= limits.Buyer;
@@ -215,9 +249,10 @@ public static class Lifecycle
                     : Decision.Go(submission.Status, $"Enviada para aprovação {(submission.Stage == Stage.Gestor ? "do gestor do setor" : "da Diretoria")}. Total estimado: {total}.", submission.Stage);
             }
 
-            case LifecycleAction.Aprovar or LifecycleAction.Reprovar:
+            case LifecycleAction.Aprovar or LifecycleAction.Reprovar or LifecycleAction.Recusar:
             {
-                if (req.Status != Status.EmAprovacao || req.Stage is null) return Decision.Fail("Esta requisição não está aguardando aprovação.");
+                var expected = action switch { LifecycleAction.Aprovar a => a.Stage, LifecycleAction.Reprovar r => r.Stage, LifecycleAction.Recusar r => r.Stage, _ => null };
+                if (AlreadyDecided(req.Status, req.Stage, expected) is { } decided) return Decision.Fail(decided);
                 // Administrador aprova também o próprio pedido (decisão de 03/12/2026).
                 if (own && !actor.IsAdmin) return Decision.Fail("Quem pede não aprova o próprio pedido.");
                 var gestor = req.Stage == Stage.Gestor;
@@ -231,7 +266,13 @@ public static class Lifecycle
                 if (action is LifecycleAction.Reprovar reject)
                 {
                     if (!ReasonOk(reject.Reason)) return Decision.Fail(ReasonError);
-                    return Decision.Go(Status.Devolvida, $"Reprovada {by}. Motivo: {reject.Reason.Trim()}");
+                    return Decision.Go(Status.Devolvida, $"Devolvida para correção {by}. Motivo: {reject.Reason.Trim()}");
+                }
+                // Recusa: o pedido termina aqui; a etapa da recusa fica guardada.
+                if (action is LifecycleAction.Recusar refuse)
+                {
+                    if (!ReasonOk(refuse.Reason)) return Decision.Fail(ReasonError);
+                    return Decision.Go(Status.Recusada, $"Recusada {by}. Motivo: {refuse.Reason.Trim()}", req.Stage);
                 }
                 // Nova aprovação por compra acima do aprovado: uma etapa só (regra de compra preservada).
                 if (req.Reapproval) return Decision.Go(Status.AguardandoCompra, $"Valor da compra aprovado {by}. Liberada para Compras.");

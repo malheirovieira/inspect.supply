@@ -347,6 +347,9 @@ model RequisitionEvent {
   fromStatus    String?  @map("from_status")
   toStatus      String   @map("to_status")
   message       String
+  // Etapa (GESTOR/DIRETOR) e motivo da decisão (0010); vazios nos eventos antigos.
+  stage         String?
+  reason        String?
   createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
   requisition Requisition @relation(fields: [requisitionId, companyId], references: [id, companyId], onDelete: Cascade)

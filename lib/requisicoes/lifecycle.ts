@@ -6,6 +6,8 @@
 
 export const STATUSES = [
   "RASCUNHO", "DEVOLVIDA", "EM_APROVACAO", "AGUARDANDO_COMPRA", "COMPRADA", "RECEBIDA_PARCIAL", "CONCLUIDA", "CANCELADA",
+  // Recusada pelo gestor ou pela Diretoria no app desktop (migration 0010, 08/12/2026): encerra o pedido.
+  "RECUSADA",
 ] as const;
 export type Status = (typeof STATUSES)[number];
 
@@ -18,6 +20,7 @@ export const STATUS_LABELS: Record<Status, string> = {
   RECEBIDA_PARCIAL: "Recebida parcialmente",
   CONCLUIDA: "Concluída",
   CANCELADA: "Cancelada",
+  RECUSADA: "Recusada",
 };
 
 // Quem aprova uma requisição em Em aprovação. No envio, a aprovação tem duas etapas

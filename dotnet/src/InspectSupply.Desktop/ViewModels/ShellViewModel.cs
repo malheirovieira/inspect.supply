@@ -154,7 +154,7 @@ public sealed partial class ShellViewModel : ObservableObject
             telas.Add(tela);
             porNome[item.Nome] = tela;
         }
-        var sugestoes = new[] { agenda, porNome[CatalogoTelas.Requisicoes], porNome["Pedido de compra"], porNome["Aprovação de compras"] };
+        var sugestoes = new[] { agenda, porNome[CatalogoTelas.Requisicoes], porNome["Pedido de compra"], porNome[CatalogoTelas.AprovacaoPedidos] };
 
         async Task<IReadOnlyList<ResultadoPesquisa>> BuscarRequisicoes(string termo, CancellationToken cancelar)
         {

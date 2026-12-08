@@ -9,7 +9,9 @@ using InspectSupply.Domain.Requisicoes;
 
 namespace InspectSupply.Desktop.Views;
 
-public enum ListMode { Requisitions, Approvals, PurchaseQueue, ReceiptQueue }
+// Pending, Rejected e Deliveries: Pedidos pendentes, Pedidos recusados e Acompanhamento de
+// entregas (pedido de 08/12/2026), listas de consulta no escopo de cada pessoa.
+public enum ListMode { Requisitions, Approvals, PurchaseQueue, ReceiptQueue, Pending, Rejected, Deliveries }
 
 public sealed record StatusOption(string? Value, string Label);
 
@@ -19,6 +21,14 @@ public sealed class RequisitionRowView(RequisitionRow row)
     public RequisitionRow Row { get; } = row;
     public string NumberText => Row.Number ?? "Rascunho";
     public string StatusText => Fmt.StatusLabel(Row.Status, Row.Stage);
+    // Pedidos recusados: etapa, quem recusou, quando e o motivo.
+    public string DecisionStageText => Stage.Name(Row.Stage);
+    public string DecisionByText => Row.DecisionBy ?? "—";
+    public string DecisionAtText => Row.DecisionAt is null ? "—" : Fmt.When(Row.DecisionAt);
+    public string DecisionReasonText => Row.DecisionReason ?? "—";
+    // Entregas: compra e chegada.
+    public string PurchaseText => Fmt.Day(Row.PurchaseDate);
+    public string ArrivalText => Fmt.Day(Row.ArrivalDate);
     public Brush StatusFore => Fmt.Tone(Row.Status).Fore;
     public Brush StatusBack => Fmt.Tone(Row.Status).Back;
     public string TotalText => Fmt.Money(Row.EstimatedTotalCents);
@@ -68,6 +78,16 @@ public partial class ListPage : UserControl
     {
         _mode = mode;
         SearchBox.Visibility = mode == ListMode.Approvals ? Visibility.Collapsed : Visibility.Visible;
+        // Colunas próprias de cada lista.
+        var recusados = mode == ListMode.Rejected;
+        var entregas = mode == ListMode.Deliveries;
+        foreach (var coluna in new DataGridColumn[] { ColEtapaRecusa, ColRecusadoPor, ColRecusadoEm, ColMotivo })
+            coluna.Visibility = recusados ? Visibility.Visible : Visibility.Collapsed;
+        foreach (var coluna in new DataGridColumn[] { ColCompradaEm, ColChegada })
+            coluna.Visibility = entregas ? Visibility.Visible : Visibility.Collapsed;
+        foreach (var coluna in new DataGridColumn[] { ColItens, ColTotal })
+            coluna.Visibility = recusados || entregas ? Visibility.Collapsed : Visibility.Visible;
+        ColPrevisao.Visibility = recusados ? Visibility.Collapsed : Visibility.Visible;
         // Incluir: sempre à vista na tela de Requisições; sem permissão de pedir, fica apagado
         // e a dica explica (antes o botão sumia e a pessoa não sabia por quê).
         var me = ApiClient.Current.Me;
@@ -89,6 +109,9 @@ public partial class ListPage : UserControl
             ListMode.Approvals => "/aprovacoes",
             ListMode.PurchaseQueue => "/compras/fila",
             ListMode.ReceiptQueue => "/logistica/recebimento",
+            ListMode.Pending => "/requisicoes/pendentes",
+            ListMode.Rejected => "/requisicoes/recusadas",
+            ListMode.Deliveries => "/entregas",
             _ => "/requisicoes",
         };
         var query = new List<string>();
@@ -116,6 +139,9 @@ public partial class ListPage : UserControl
                 (ListMode.Approvals, _) => ("Nada para aprovar", "Quando uma requisição do seu setor precisar da sua aprovação, ela aparece aqui."),
                 (ListMode.PurchaseQueue, _) => ("Fila vazia", "As requisições aprovadas das empresas em que você compra aparecem aqui."),
                 (ListMode.ReceiptQueue, _) => ("Nada para receber", "As requisições compradas das empresas em que você recebe aparecem aqui."),
+                (ListMode.Pending, _) => ("Nenhum pedido pendente", "Os pedidos que aguardam a aprovação do gestor ou da diretoria aparecem aqui."),
+                (ListMode.Rejected, _) => ("Nenhum pedido recusado", "Os pedidos recusados pelo gestor ou pela diretoria aparecem aqui, com o motivo."),
+                (ListMode.Deliveries, _) => ("Nenhuma entrega em andamento", "Os pedidos comprados aparecem aqui, com a previsão de chegada e o recebimento."),
                 _ => ("Nenhuma requisição", "Clique em “Nova requisição” para pedir o que sua área precisa."),
             };
             Info.Text = rows.Count == 0 ? "" : rows.Count >= 200 ? "Mostrando as 200 mais recentes. Use a busca para encontrar as antigas." : $"{rows.Count} requisição(ões).";

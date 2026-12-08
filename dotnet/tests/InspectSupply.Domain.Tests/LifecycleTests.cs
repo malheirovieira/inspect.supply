@@ -166,9 +166,10 @@ public class LifecycleTests
         // Sem papel no setor (o comprador, o solicitante comum).
         Assert.Contains("gestor do setor", Error(WaitingManager, Buyer, new A.Aprovar()));
         Assert.Contains("Diretoria", Error(WaitingDirector, Buyer, new A.Reprovar(Reason)));
-        // Fora de Em aprovação não há o que aprovar.
-        Assert.Contains("aguardando aprovação", Error(Req(Status.AguardandoCompra), Director, new A.Aprovar()));
-        Assert.Contains("aguardando aprovação", Error(Req(Status.Devolvida), Manager, new A.Aprovar()));
+        // Fora de Em aprovação não há o que aprovar: alguém já decidiu.
+        Assert.Contains("já foi decidida", Error(Req(Status.AguardandoCompra), Director, new A.Aprovar()));
+        Assert.Contains("já foi decidida", Error(Req(Status.Devolvida), Manager, new A.Aprovar()));
+        Assert.Contains("aguardando aprovação", Error(Req(Status.Rascunho), Manager, new A.Aprovar()));
     }
 
     [Fact]
@@ -179,15 +180,62 @@ public class LifecycleTests
     }
 
     [Fact]
-    public void Reprovar_em_qualquer_etapa_devolve_com_o_motivo()
+    public void Devolver_para_correcao_em_qualquer_etapa_com_o_motivo()
     {
         var byManager = Next(WaitingManager, Manager, new A.Reprovar(Reason));
         Assert.Equal((Status.Devolvida, (string?)null), (byManager.NextStatus, byManager.NextStage));
-        Assert.Equal($"Reprovada pelo gestor do setor. Motivo: {Reason}", byManager.Event);
+        Assert.Equal($"Devolvida para correção pelo gestor do setor. Motivo: {Reason}", byManager.Event);
         var byDirector = Next(WaitingDirector, Director, new A.Reprovar(Reason));
         Assert.Equal(Status.Devolvida, byDirector.NextStatus);
-        Assert.Equal($"Reprovada pela Diretoria. Motivo: {Reason}", byDirector.Event);
+        Assert.Equal($"Devolvida para correção pela Diretoria. Motivo: {Reason}", byDirector.Event);
         Assert.Contains("motivo", Error(WaitingManager, Manager, new A.Reprovar("  não ")));
+    }
+
+    // Recusa (decisão de 08/12/2026): encerra o pedido e guarda a etapa.
+    [Fact]
+    public void Recusar_encerra_o_pedido_e_guarda_a_etapa()
+    {
+        var byManager = Next(WaitingManager, Manager, new A.Recusar(Reason));
+        Assert.Equal((Status.Recusada, Stage.Gestor), (byManager.NextStatus, byManager.NextStage));
+        Assert.Equal($"Recusada pelo gestor do setor. Motivo: {Reason}", byManager.Event);
+        var byDirector = Next(WaitingDirector, Director, new A.Recusar(Reason));
+        Assert.Equal((Status.Recusada, Stage.Diretor), (byDirector.NextStatus, byDirector.NextStage));
+        Assert.Equal($"Recusada pela Diretoria. Motivo: {Reason}", byDirector.Event);
+        // Motivo obrigatório; só quem decide a etapa recusa; ninguém recusa o próprio pedido.
+        Assert.Contains("motivo", Error(WaitingDirector, Director, new A.Recusar("ok")));
+        Assert.Contains("Diretoria", Error(WaitingDirector, Manager, new A.Recusar(Reason)));
+        Assert.Contains("gestor do setor", Error(WaitingManager, Buyer, new A.Recusar(Reason)));
+        Assert.Contains("próprio pedido", Error(Req(Status.EmAprovacao, Stage.Diretor, requester: Dora), Director, new A.Recusar(Reason)));
+    }
+
+    [Fact]
+    public void Recusada_nao_volta_para_aprovacao_nem_chega_a_Compras()
+    {
+        var refused = Req(Status.Recusada, Stage.Diretor);
+        Assert.Contains("já foi decidida", Error(refused, Director, new A.Aprovar()));
+        Assert.Contains("já foi decidida", Error(refused, Director, new A.Recusar(Reason)));
+        Assert.Contains("rascunho ou uma requisição devolvida", Error(refused, Requester, new A.Enviar()));
+        Assert.Contains("aguardando compra", Error(refused, Buyer, Buy(200_000)));
+        Assert.Contains("comprada ou cancelada", Error(refused, Buyer, new A.Reabrir(Reason)));
+        Assert.Contains("em aprovação ou aguardando compra", Error(refused, Buyer, new A.Cancelar(Reason)));
+        Assert.False(Lifecycle.CanEdit(Status.Recusada, Ana, Ana));
+    }
+
+    // Duas pessoas com a mesma requisição aberta: a segunda decisão avisa que já foi decidida.
+    [Fact]
+    public void Segunda_decisao_sobre_a_mesma_etapa_avisa_que_ja_foi_decidida()
+    {
+        // Emilson aprovou pela Diretoria; Amilton tenta aprovar ou recusar a mesma requisição.
+        var approved = Next(WaitingDirector, Director, new A.Aprovar(Stage.Diretor));
+        var after = Req(approved.NextStatus, approved.NextStage);
+        Assert.Equal("Esta requisição já foi decidida e agora está: Aguardando compra.", Error(after, Director, new A.Aprovar(Stage.Diretor)));
+        Assert.Contains("já foi decidida", Error(after, Director, new A.Recusar(Reason, Stage.Diretor)));
+        // O gestor aprovou; outro gestor do setor, com a tela antiga (etapa do gestor), tenta decidir.
+        var nowDirector = Req(Status.EmAprovacao, Stage.Diretor);
+        Assert.Equal("Esta requisição já foi decidida pelo gestor e agora está: Aguardando aprovação da diretoria.",
+            Error(nowDirector, Manager with { IsDirector = true }, new A.Aprovar(Stage.Gestor)));
+        // Sem a etapa vista (chamada antiga), vale a regra de quem decide a etapa atual.
+        Assert.Equal(Status.AguardandoCompra, Next(nowDirector, Director, new A.Aprovar()).NextStatus);
     }
 
     [Fact]
@@ -233,12 +281,23 @@ public class LifecycleTests
     [Fact]
     public void Etapa_na_ficha()
     {
-        Assert.Equal("Aguardando o gestor do setor (1ª aprovação; depois vai para a Diretoria)", Lifecycle.StepText(Status.EmAprovacao, Stage.Gestor));
-        Assert.Equal("Aguardando a Diretoria (última aprovação antes de Compras)", Lifecycle.StepText(Status.EmAprovacao, Stage.Diretor));
-        Assert.Equal("Liberada para Compras", Lifecycle.StepText(Status.AguardandoCompra, null));
+        Assert.Equal("Aguardando aprovação do gestor (1ª aprovação; depois vai para a Diretoria)", Lifecycle.StepText(Status.EmAprovacao, Stage.Gestor));
+        Assert.Equal("Aguardando aprovação da diretoria (última aprovação antes de Compras)", Lifecycle.StepText(Status.EmAprovacao, Stage.Diretor));
+        Assert.Equal("Aprovada: liberada para Compras (cotação e compra)", Lifecycle.StepText(Status.AguardandoCompra, null));
         Assert.StartsWith("Valor da compra acima do aprovado", Lifecycle.StepText(Status.EmAprovacao, Stage.Gestor, reapproval: true));
+        Assert.Equal("Recusada pelo gestor do setor: pedido encerrado", Lifecycle.StepText(Status.Recusada, Stage.Gestor));
+        Assert.Equal("Recusada pela Diretoria: pedido encerrado", Lifecycle.StepText(Status.Recusada, Stage.Diretor));
+        Assert.Equal("Comprada: aguardando a entrega", Lifecycle.StepText(Status.Comprada, null));
         Assert.Null(Lifecycle.StepText(Status.Rascunho, null));
-        Assert.Null(Lifecycle.StepText(Status.Comprada, null));
+    }
+
+    [Fact]
+    public void Situacao_na_lista_diz_de_quem_e_a_vez()
+    {
+        Assert.Equal("Aguardando aprovação do gestor", Lifecycle.StatusText(Status.EmAprovacao, Stage.Gestor));
+        Assert.Equal("Aguardando aprovação da diretoria", Lifecycle.StatusText(Status.EmAprovacao, Stage.Diretor));
+        Assert.Equal("Recusada", Lifecycle.StatusText(Status.Recusada, Stage.Gestor));
+        Assert.Equal("Aguardando compra", Lifecycle.StatusText(Status.AguardandoCompra, null));
     }
 
     // ---- Compra ----

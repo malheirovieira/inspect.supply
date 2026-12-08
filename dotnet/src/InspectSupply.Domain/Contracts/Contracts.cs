@@ -37,14 +37,20 @@ public sealed record MeResponse(
 public sealed record RequisitionRow(
     Guid Id, string? Number, string Status, string? Stage, string UnitName, string UnitPrefix, string DepartmentName,
     string RequesterName, bool Mine, int ItemCount, long EstimatedTotalCents, DateTimeOffset CreatedAt,
-    DateTimeOffset? SubmittedAt, string? ForecastDate);
+    DateTimeOffset? SubmittedAt, string? ForecastDate,
+    // Entregas: data da compra e da última chegada. Recusados: quem decidiu, quando e o motivo
+    // (a etapa da recusa vem em Stage). Pedido de 08/12/2026.
+    string? PurchaseDate = null, string? ArrivalDate = null,
+    string? DecisionBy = null, DateTimeOffset? DecisionAt = null, string? DecisionReason = null);
 
 public sealed record RequisitionItemRow(
     Guid Id, Guid ProductId, string ProductCode, string ProductDescription, string Unit, long QuantityMilli, long ReceivedMilli,
     long UnitPriceCents, long? PurchaseUnitPriceCents, string NeedDate, string? Equipment, string BrandModel,
     string UseLocation, string UseDescription, string? PhotoUrl);
 
-public sealed record RequisitionEventRow(long Id, string? ActorName, string? FromStatus, string ToStatus, string Message, DateTimeOffset CreatedAt);
+// Stage e Reason: etapa e motivo da decisão (migration 0010); vazios nos eventos antigos.
+public sealed record RequisitionEventRow(long Id, string? ActorName, string? FromStatus, string ToStatus, string Message, DateTimeOffset CreatedAt,
+    string? Stage = null, string? Reason = null);
 
 // Ficha + o que QUEM ESTÁ VENDO pode fazer nela agora.
 public sealed record RequisitionDetail(
@@ -53,7 +59,9 @@ public sealed record RequisitionDetail(
     long EstimatedTotalCents, long? ApprovedTotalCents, long? PurchaseTotalCents, DateTimeOffset CreatedAt,
     DateTimeOffset? SubmittedAt, string? PurchaseDate, string? ForecastDate, string? ArrivalDate,
     IReadOnlyList<RequisitionItemRow> Items, IReadOnlyList<RequisitionEventRow> Events,
-    bool Editable, bool Deletable, bool Approvable, IReadOnlyList<string> BuyerActions, IReadOnlyList<string> ReceiverActions);
+    bool Editable, bool Deletable, bool Approvable, IReadOnlyList<string> BuyerActions, IReadOnlyList<string> ReceiverActions,
+    // Etapas concluídas, a atual e as próximas (Requisicoes/Etapas.cs).
+    IReadOnlyList<Requisicoes.EtapaLinha>? Etapas = null);
 
 public sealed record DepartmentChoice(Guid Id, string Name);
 public sealed record RequestOptionDto(Guid UnitId, string UnitName, string UnitPrefix, IReadOnlyList<DepartmentChoice> Departments);
@@ -62,7 +70,9 @@ public sealed record ProductOption(Guid Id, string Code, string Description, str
 
 public sealed record CreateDraftRequest(Guid BusinessUnitId, Guid DepartmentId);
 public sealed record NotesRequest(string Notes);
-public sealed record ReasonRequest(string Reason);
+// Stage: a etapa que a pessoa viu na tela, nas decisões da aprovação (se mudou, já decidiram).
+public sealed record ReasonRequest(string Reason, string? Stage = null);
+public sealed record DecisionRequest(string? Stage = null);
 public sealed record PurchaseRequest(string PurchaseDate, string ForecastDate, Dictionary<Guid, string> Prices);
 public sealed record ForecastRequest(string ForecastDate, string Reason);
 public sealed record ReceiptRequest(string ReceivedOn, Dictionary<Guid, string> Quantities);

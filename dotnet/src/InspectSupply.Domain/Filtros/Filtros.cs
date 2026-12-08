@@ -61,6 +61,10 @@ public static class Filtros
     public const string TelaPedido = "compras/pedido-de-compra";
     public const string TelaAprovacao = "compras/aprovacao-de-compras";
     public const string TelaConferencia = "recebimento/conferencia-fisica";
+    // Pedido de 08/12/2026.
+    public const string TelaPendentes = "compras/pedidos-pendentes";
+    public const string TelaRecusados = "compras/pedidos-recusados";
+    public const string TelaEntregas = "compras/acompanhamento-de-entregas";
 
     public static readonly IReadOnlyList<CampoFiltro> CamposRequisicoes =
     [
@@ -79,6 +83,9 @@ public static class Filtros
         [TelaPedido] = CamposRequisicoes,
         [TelaAprovacao] = CamposRequisicoes,
         [TelaConferencia] = CamposRequisicoes,
+        [TelaPendentes] = CamposRequisicoes,
+        [TelaRecusados] = CamposRequisicoes,
+        [TelaEntregas] = CamposRequisicoes,
     };
 
     public static bool TelaValida(string? tela) => tela is not null && Telas.ContainsKey(tela);

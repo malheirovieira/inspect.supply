@@ -18,6 +18,9 @@ public sealed partial class TelaRequisicoesViewModel(ListMode modo) : Observable
         ListMode.Approvals => Domain.Filtros.Filtros.TelaAprovacao,
         ListMode.PurchaseQueue => Domain.Filtros.Filtros.TelaPedido,
         ListMode.ReceiptQueue => Domain.Filtros.Filtros.TelaConferencia,
+        ListMode.Pending => Domain.Filtros.Filtros.TelaPendentes,
+        ListMode.Rejected => Domain.Filtros.Filtros.TelaRecusados,
+        ListMode.Deliveries => Domain.Filtros.Filtros.TelaEntregas,
         _ => Domain.Filtros.Filtros.TelaSolicitacao,
     };
 

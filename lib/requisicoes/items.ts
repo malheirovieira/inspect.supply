@@ -118,6 +118,7 @@ export const STATUS_TONES: Record<Status, StatusTone> = {
   RECEBIDA_PARCIAL: "info",
   CONCLUIDA: "success",
   CANCELADA: "neutral",
+  RECUSADA: "danger",
 };
 
 // Dia AAAA-MM-DD → DD/MM/AAAA.

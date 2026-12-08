@@ -16,13 +16,13 @@ public static class Fmt
     public static string Day(string? iso) => string.IsNullOrEmpty(iso) ? "—" : Dates.Br(iso);
     public static string When(DateTimeOffset? value) => value is { } v ? v.ToLocalTime().ToString("dd/MM/yyyy HH:mm", Domain.Common.Money.PtBr) : "—";
 
-    public static string StatusLabel(string status, string? stage) =>
-        status == Status.EmAprovacao && stage is not null ? $"Em aprovação ({(stage == Stage.Gestor ? "gestor" : "Diretoria")})" : Status.Label(status);
+    // Em aprovação: diz de quem é a vez ("Aguardando aprovação do gestor" / "da diretoria").
+    public static string StatusLabel(string status, string? stage) => Lifecycle.StatusText(status, stage);
 
     // Mesmos tons de lib/requisicoes/items.ts (STATUS_TONES).
     public static (Brush Fore, Brush Back) Tone(string status) => status switch
     {
-        Status.Devolvida => (Brush("#B91C1C"), Brush("#FEF2F2")),
+        Status.Devolvida or Status.Recusada => (Brush("#B91C1C"), Brush("#FEF2F2")),
         Status.EmAprovacao or Status.AguardandoCompra or Status.Comprada or Status.RecebidaParcial => (Brush("#0F5BA8"), Brush("#E8F1FB")),
         Status.Concluida => (Brush("#107C10"), Brush("#EAF6EA")),
         _ => (Brush("#4B5563"), Brush("#ECEEF0")),

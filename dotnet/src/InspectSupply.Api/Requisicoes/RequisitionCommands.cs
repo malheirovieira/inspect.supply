@@ -74,16 +74,35 @@ public sealed class RequisitionCommands(NpgsqlDataSource db, RequisitionQueries 
         ActionResult.Fail(decision.Error!, hasReason && decision.Error!.StartsWith("Informe o motivo", StringComparison.Ordinal)
             ? new Dictionary<string, string> { ["reason"] = decision.Error! } : null);
 
-    private static Task AddEventAsync(IDbConnection conn, IDbTransaction tx, Guid companyId, Guid requisitionId, Guid actorId, string? from, string to, string message) =>
+    // stage e reason (migration 0010): a etapa da decisão ou do envio e o motivo informado.
+    private static Task AddEventAsync(IDbConnection conn, IDbTransaction tx, Guid companyId, Guid requisitionId, Guid actorId, string? from, string to, string message,
+        string? stage = null, string? reason = null) =>
         conn.ExecuteAsync(
-            "insert into public.requisition_events (requisition_id, company_id, actor_id, from_status, to_status, message) values (@requisitionId, @companyId, @actorId, @from, @to, @message)",
-            new { requisitionId, companyId, actorId, from, to, message }, tx);
+            """
+            insert into public.requisition_events (requisition_id, company_id, actor_id, from_status, to_status, message, stage, reason)
+            values (@requisitionId, @companyId, @actorId, @from, @to, @message, @stage, @reason)
+            """,
+            new { requisitionId, companyId, actorId, from, to, message, stage, reason = string.IsNullOrWhiteSpace(reason) ? null : reason.Trim() }, tx);
+
+    // Motivo informado na ação, para a coluna própria do histórico.
+    private static string? ReasonOf(LifecycleAction action) => action switch
+    {
+        LifecycleAction.Reprovar a => a.Reason,
+        LifecycleAction.Recusar a => a.Reason,
+        LifecycleAction.Devolver a => a.Reason,
+        LifecycleAction.Cancelar a => a.Reason,
+        LifecycleAction.AlterarPrevisao a => a.Reason,
+        LifecycleAction.Reabrir a => a.Reason,
+        LifecycleAction.DesfazerRecebimento a => a.Reason,
+        _ => null,
+    };
 
     private static RequisitionChange Change(Session s, Loaded r, string to, string? stage) =>
         new(s.CompanyId, r.Id, r.Number, r.BusinessUnitId, r.DepartmentId, r.RequesterId, s.UserId, r.Status, to, stage);
 
     // Executa a gravação numa transação; 0 linhas no UPDATE = alguém mudou antes.
-    private async Task<ActionResult> InTransactionAsync(NpgsqlConnection conn, Func<NpgsqlTransaction, Task> work, Func<ActionResult> done, string failure = "Não foi possível registrar. Tente novamente.")
+    private async Task<ActionResult> InTransactionAsync(NpgsqlConnection conn, Func<NpgsqlTransaction, Task> work, Func<ActionResult> done, string failure = "Não foi possível registrar. Tente novamente.",
+        string changed = Changed)
     {
         await using var tx = await conn.BeginTransactionAsync();
         try
@@ -95,7 +114,7 @@ public sealed class RequisitionCommands(NpgsqlDataSource db, RequisitionQueries 
         catch (ChangedException)
         {
             await tx.RollbackAsync();
-            return ActionResult.Fail(Changed);
+            return ActionResult.Fail(changed);
         }
         catch (NpgsqlException ex)
         {
@@ -396,7 +415,7 @@ public sealed class RequisitionCommands(NpgsqlDataSource db, RequisitionQueries 
                     id, companyId = s.CompanyId, userId = s.UserId, admin, expected = req.Status,
                 }, tx);
             if (updated == 0) throw new ChangedException();
-            await AddEventAsync(conn, tx, s.CompanyId, req.Id, s.UserId, req.Status, decision.NextStatus, decision.Event);
+            await AddEventAsync(conn, tx, s.CompanyId, req.Id, s.UserId, req.Status, decision.NextStatus, decision.Event, decision.NextStage);
             await RequisitionNotifier.NotifyAsync(conn, tx, Change(s, req, decision.NextStatus, decision.NextStage) with { Number = number });
         }, () => ActionResult.Success(req.Id, decision.NextStage is null
                 ? $"Requisição {number} enviada para Compras."
@@ -411,13 +430,26 @@ public sealed class RequisitionCommands(NpgsqlDataSource db, RequisitionQueries 
     // A etapa é conferida em Lifecycle.Decide (quem aprova a etapa atual) e de novo
     // no UPDATE (status e etapa esperados no WHERE); o histórico grava a etapa no texto.
 
-    public async Task<ActionResult> DecideApprovalAsync(Session s, Guid id, string? rejectReason)
+    // Decisão da etapa: aprovar, devolver para correção ou recusar (decisão de 08/12/2026).
+    public enum DecisionKind { Aprovar, Devolver, Recusar }
+
+    // Outra pessoa decidiu a mesma etapa antes (ou clique duplo): o UPDATE não acha a etapa esperada.
+    private const string AlreadyDecided = "Outra pessoa já decidiu esta requisição. A tela foi atualizada com a situação atual.";
+
+    // expectedStage: a etapa que a pessoa viu na tela; se mudou, a decisão é recusada com o aviso.
+    public async Task<ActionResult> DecideApprovalAsync(Session s, Guid id, DecisionKind kind, string? reason = null, string? expectedStage = null)
     {
         await using var conn = await db.OpenConnectionAsync();
         var req = await LoadAsync(conn, s.CompanyId, id);
         if (req is null) return ActionResult.Fail("Requisição não encontrada.");
         var member = await queries.LoadMembershipAsync(conn, s.CompanyId, s.UserId, s.Role);
-        LifecycleAction action = rejectReason is null ? new LifecycleAction.Aprovar() : new LifecycleAction.Reprovar(Clip(rejectReason));
+        var stage = expectedStage is Stage.Gestor or Stage.Diretor ? expectedStage : null;
+        LifecycleAction action = kind switch
+        {
+            DecisionKind.Devolver => new LifecycleAction.Reprovar(Clip(reason), stage),
+            DecisionKind.Recusar => new LifecycleAction.Recusar(Clip(reason), stage),
+            _ => new LifecycleAction.Aprovar(stage),
+        };
         // Quem aprovou como gestor nesta rodada não decide pela Diretoria (sempre duas pessoas).
         var events = await conn.QueryAsync<(string? From, string To, Guid? ActorId)>(
             "select from_status, to_status, actor_id from public.requisition_events where requisition_id = @id and company_id = @companyId order by created_at, id",
@@ -427,11 +459,12 @@ public sealed class RequisitionCommands(NpgsqlDataSource db, RequisitionQueries 
             State(req, sectorHasManager: true, anyReceived: false) with { ManagerApproverId = Lifecycle.ManagerApprover(events) },
             new Actor(s.UserId, IsManager: member.In(req.DepartmentId)?.IsManager ?? false, IsDirector: member.IsDirectorIn(req.BusinessUnitId), IsAdmin: s.Role == Roles.Admin),
             action, new LifecycleContext(Dates.TodayIso(), req.Limits));
-        if (!decision.Ok) return FailDecision(decision, rejectReason is not null);
+        if (!decision.Ok) return FailDecision(decision, kind != DecisionKind.Aprovar);
 
         return await InTransactionAsync(conn, async tx =>
         {
             var p = new { id, companyId = s.CompanyId, stage = req.Stage, status = decision.NextStatus, nextStage = decision.NextStage, approved = req.PurchaseTotalCents ?? req.EstimatedTotalCents };
+            // Todos repetem status e etapa esperados no WHERE: a primeira decisão vale, a segunda não acha a linha.
             var updated = decision.NextStatus switch
             {
                 // Gestor aprovou: segue para a Diretoria, ainda sem total aprovado.
@@ -439,20 +472,23 @@ public sealed class RequisitionCommands(NpgsqlDataSource db, RequisitionQueries 
                 // Liberada para Compras: o estimado vira o aprovado (teto da compra). Na nova
                 // aprovação por compra acima do aprovado, vale o total da compra.
                 Status.AguardandoCompra => await conn.ExecuteAsync("update public.requisitions set status = @status, stage = null, approved_total_cents = @approved, updated_at = now() where id = @id and company_id = @companyId and status = 'EM_APROVACAO' and stage = @stage", p, tx),
-                // Reprovada: volta ao solicitante sem aprovação nem dados de compra.
+                // Recusada: o pedido termina; a etapa da recusa fica em stage; sem aprovação nem dados de compra.
+                Status.Recusada => await conn.ExecuteAsync("update public.requisitions set status = @status, stage = @nextStage, approved_total_cents = null, purchase_total_cents = null, purchase_date = null, forecast_date = null, updated_at = now() where id = @id and company_id = @companyId and status = 'EM_APROVACAO' and stage = @stage", p, tx),
+                // Devolvida para correção: volta ao solicitante sem aprovação nem dados de compra.
                 _ => await conn.ExecuteAsync("update public.requisitions set status = @status, stage = null, approved_total_cents = null, purchase_total_cents = null, purchase_date = null, forecast_date = null, updated_at = now() where id = @id and company_id = @companyId and status = 'EM_APROVACAO' and stage = @stage", p, tx),
             };
             if (updated == 0) throw new ChangedException();
-            if (decision.NextStatus == Status.Devolvida) await ClearPurchaseAsync(conn, tx, id, s.CompanyId);
-            await AddEventAsync(conn, tx, s.CompanyId, id, s.UserId, req.Status, decision.NextStatus, decision.Event);
+            if (decision.NextStatus is Status.Devolvida or Status.Recusada) await ClearPurchaseAsync(conn, tx, id, s.CompanyId);
+            await AddEventAsync(conn, tx, s.CompanyId, id, s.UserId, req.Status, decision.NextStatus, decision.Event, req.Stage, ReasonOf(action));
             await RequisitionNotifier.NotifyAsync(conn, tx, Change(s, req, decision.NextStatus, decision.NextStage));
         }, () => ActionResult.Success(id, decision.NextStatus switch
             {
                 Status.EmAprovacao => $"{req.Label} aprovada e enviada para a Diretoria.",
                 Status.AguardandoCompra => $"{req.Label} aprovada e liberada para Compras.",
-                _ => $"{req.Label} reprovada e devolvida ao solicitante.",
+                Status.Recusada => $"{req.Label} recusada. O pedido foi encerrado.",
+                _ => $"{req.Label} devolvida ao solicitante para correção.",
             }),
-           "Não foi possível registrar a decisão. Tente novamente.");
+           "Não foi possível registrar a decisão. Tente novamente.", AlreadyDecided);
     }
 
     // =====================================================================
@@ -488,7 +524,8 @@ public sealed class RequisitionCommands(NpgsqlDataSource db, RequisitionQueries 
         return await InTransactionAsync(conn, async tx =>
         {
             if (await write(conn, tx, req, decision) == 0) throw new ChangedException();
-            await AddEventAsync(conn, tx, s.CompanyId, req.Id, s.UserId, req.Status, decision.NextStatus, eventText?.Invoke(req, decision.Event) ?? decision.Event);
+            await AddEventAsync(conn, tx, s.CompanyId, req.Id, s.UserId, req.Status, decision.NextStatus, eventText?.Invoke(req, decision.Event) ?? decision.Event,
+                decision.NextStage, ReasonOf(lifecycleAction));
             await RequisitionNotifier.NotifyAsync(conn, tx, Change(s, req, decision.NextStatus, decision.NextStage));
         }, () => ActionResult.Success(req.Id, done(req, decision)));
     }
@@ -663,7 +700,7 @@ public sealed class RequisitionCommands(NpgsqlDataSource db, RequisitionQueries 
             if (updated == 0) throw new ChangedException();
             var receiptId = await InsertReceiptAsync(conn, tx, id, s.CompanyId, Receipt.KindEstorno, Dates.ToDate(Dates.TodayIso()), s.UserId, reason, target.Id);
             foreach (var l in targetLines) await InsertLineAsync(conn, tx, receiptId, l.RequisitionItemId, s.CompanyId, -l.QuantityMilli);
-            await AddEventAsync(conn, tx, s.CompanyId, id, s.UserId, req.Status, next, $"{decision.Event} Estornado: {lines}.");
+            await AddEventAsync(conn, tx, s.CompanyId, id, s.UserId, req.Status, next, $"{decision.Event} Estornado: {lines}.", reason: reason);
             await RequisitionNotifier.NotifyAsync(conn, tx, Change(s, req, next, null));
         }, () => ActionResult.Success(id, "Último recebimento desfeito."));
     }

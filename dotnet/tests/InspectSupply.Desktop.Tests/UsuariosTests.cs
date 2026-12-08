@@ -185,7 +185,9 @@ public class UsuariosTests
             .Where(t => t.Propria is not (TelaPropria.Usuarios or TelaPropria.Setores) && t.Nome != "Parâmetros do sistema")
             .Select(t => t.Chave).ToList();
         Assert.DoesNotContain(null, chaves);
-        Assert.Equal(P.Telas.Select(t => t.Chave).Order(), chaves.Order());
+        // Pedidos pendentes e Pedidos recusados são consultas das Requisições: usam a mesma chave.
+        Assert.Equal(P.Telas.Select(t => t.Chave).Order(), chaves.Distinct().Order());
+        Assert.Equal(3, chaves.Count(c => c == P.Requisicoes));
     }
 
     private static CelulaPermissao Celula(CadastroUsuarioViewModel vm, string tela, string acao) =>

@@ -319,6 +319,8 @@ describe("cobertura da máquina", () => {
       RECEBIDA_PARCIAL: ["ALTERAR_PREVISAO", "RECEBER", "DESFAZER_RECEBIMENTO"],
       CONCLUIDA: ["DESFAZER_RECEBIMENTO"],
       CANCELADA: ["REABRIR"],
+      // Recusada (08/12/2026): fim do pedido, nenhuma ação.
+      RECUSADA: [],
     };
     const actions: Action[] = [
       { type: "ENVIAR" }, { type: "APROVAR" }, { type: "REPROVAR", reason },

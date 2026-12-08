@@ -57,6 +57,8 @@ public static class Notify
         Status.RecebidaParcial => [Audience.Requester],
         Status.Concluida => [Audience.Requester, Audience.Buyers],
         Status.Cancelada => [Audience.Requester],
+        // Recusada: o solicitante e, se foi a Diretoria, o gestor do setor (que já tinha aprovado).
+        Status.Recusada => stage == Stage.Diretor ? [Audience.Requester, Audience.Managers] : [Audience.Requester],
         _ => [],
     };
 

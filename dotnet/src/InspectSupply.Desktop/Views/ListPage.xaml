@@ -44,7 +44,7 @@
                     <DataGrid x:Name="Table" MouseDoubleClick="OnOpen" KeyDown="OnGridKey" BorderThickness="0">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="Número" Binding="{Binding NumberText}" Width="130" FontWeight="SemiBold" />
-                            <DataGridTemplateColumn Header="Status" Width="210">
+                            <DataGridTemplateColumn Header="Situação" Width="260">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <Border Style="{StaticResource Badge}" Background="{Binding StatusBack}">
@@ -56,10 +56,18 @@
                             <DataGridTextColumn Header="Empresa" Binding="{Binding Row.UnitName}" Width="*" MinWidth="110" />
                             <DataGridTextColumn Header="Setor" Binding="{Binding Row.DepartmentName}" Width="*" MinWidth="110" />
                             <DataGridTextColumn Header="Solicitante" Binding="{Binding Row.RequesterName}" Width="*" MinWidth="130" />
-                            <DataGridTextColumn Header="Itens" Binding="{Binding Row.ItemCount}" Width="60" />
-                            <DataGridTextColumn Header="Total estimado" Binding="{Binding TotalText}" Width="140" />
+                            <DataGridTextColumn x:Name="ColItens" Header="Itens" Binding="{Binding Row.ItemCount}" Width="60" />
+                            <DataGridTextColumn x:Name="ColTotal" Header="Total estimado" Binding="{Binding TotalText}" Width="140" />
                             <DataGridTextColumn Header="Enviada em" Binding="{Binding SubmittedText}" Width="140" />
-                            <DataGridTextColumn Header="Previsão" Binding="{Binding ForecastText}" Width="110" />
+                            <!-- Pedidos recusados -->
+                            <DataGridTextColumn x:Name="ColEtapaRecusa" Header="Etapa da recusa" Binding="{Binding DecisionStageText}" Width="130" Visibility="Collapsed" />
+                            <DataGridTextColumn x:Name="ColRecusadoPor" Header="Recusado por" Binding="{Binding DecisionByText}" Width="*" MinWidth="120" Visibility="Collapsed" />
+                            <DataGridTextColumn x:Name="ColRecusadoEm" Header="Em" Binding="{Binding DecisionAtText}" Width="130" Visibility="Collapsed" />
+                            <DataGridTextColumn x:Name="ColMotivo" Header="Motivo" Binding="{Binding DecisionReasonText}" Width="2*" MinWidth="160" Visibility="Collapsed" />
+                            <!-- Acompanhamento de entregas -->
+                            <DataGridTextColumn x:Name="ColCompradaEm" Header="Comprada em" Binding="{Binding PurchaseText}" Width="110" Visibility="Collapsed" />
+                            <DataGridTextColumn x:Name="ColPrevisao" Header="Previsão" Binding="{Binding ForecastText}" Width="110" />
+                            <DataGridTextColumn x:Name="ColChegada" Header="Chegada" Binding="{Binding ArrivalText}" Width="110" Visibility="Collapsed" />
                         </DataGrid.Columns>
                     </DataGrid>
 
