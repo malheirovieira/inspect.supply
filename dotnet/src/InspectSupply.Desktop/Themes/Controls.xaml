@@ -635,12 +635,6 @@
                         <Trigger Property="Text" Value="">
                             <Setter TargetName="Placeholder" Property="Visibility" Value="Visible" />
                         </Trigger>
-                        <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bd" Property="BorderBrush" Value="{Binding (c:Ui.BordaHover), RelativeSource={RelativeSource TemplatedParent}}" />
-                        </Trigger>
-                        <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="Bd" Property="BorderBrush" Value="{Binding (c:Ui.BordaFoco), RelativeSource={RelativeSource TemplatedParent}}" />
-                        </Trigger>
                         <Trigger Property="IsReadOnly" Value="True">
                             <Setter TargetName="Bd" Property="Background" Value="{StaticResource Pincel.CabecalhoTabela}" />
                         </Trigger>
@@ -653,6 +647,17 @@
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
+        <!-- Borda ao passar o mouse e no foco, com as cores direto no gatilho do estilo. Ligar o
+             gatilho a Ui.BordaHover/BordaFoco não funciona (o WPF não acha a propriedade e a
+             borda some); estilos com outras cores repetem estes gatilhos, como o Campo.Preenchido. -->
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="BorderBrush" Value="{StaticResource Pincel.Inativo}" />
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter Property="BorderBrush" Value="{StaticResource Pincel.Primaria}" />
+            </Trigger>
+        </Style.Triggers>
     </Style>
     <Style x:Key="Campo.Login" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
         <Setter Property="MinHeight" Value="{StaticResource Altura.CampoLogin}" />
@@ -693,12 +698,6 @@
                         <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
                     </Border>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bd" Property="BorderBrush" Value="{Binding (c:Ui.BordaHover), RelativeSource={RelativeSource TemplatedParent}}" />
-                        </Trigger>
-                        <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="Bd" Property="BorderBrush" Value="{Binding (c:Ui.BordaFoco), RelativeSource={RelativeSource TemplatedParent}}" />
-                        </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="Bd" Property="Background" Value="{StaticResource Pincel.CabecalhoTabela}" />
                         </Trigger>
@@ -706,6 +705,17 @@
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
+        <!-- Borda ao passar o mouse e no foco, com as cores direto no gatilho do estilo. Ligar o
+             gatilho a Ui.BordaHover/BordaFoco não funciona (o WPF não acha a propriedade e a
+             borda some); estilos com outras cores repetem estes gatilhos, como o Campo.Preenchido. -->
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="BorderBrush" Value="{StaticResource Pincel.Inativo}" />
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter Property="BorderBrush" Value="{StaticResource Pincel.Primaria}" />
+            </Trigger>
+        </Style.Triggers>
     </Style>
     <Style x:Key="Senha.Login" TargetType="PasswordBox" BasedOn="{StaticResource {x:Type PasswordBox}}">
         <Setter Property="MinHeight" Value="{StaticResource Altura.CampoLogin}" />
@@ -770,12 +780,6 @@
                         </Popup>
                     </Grid>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bd" Property="BorderBrush" Value="{Binding (c:Ui.BordaHover), RelativeSource={RelativeSource TemplatedParent}}" />
-                        </Trigger>
-                        <Trigger Property="IsKeyboardFocusWithin" Value="True">
-                            <Setter TargetName="Bd" Property="BorderBrush" Value="{Binding (c:Ui.BordaFoco), RelativeSource={RelativeSource TemplatedParent}}" />
-                        </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="Bd" Property="Background" Value="{StaticResource Pincel.CabecalhoTabela}" />
                             <Setter Property="Foreground" Value="{StaticResource Pincel.TextoApoio}" />
@@ -784,6 +788,17 @@
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
+        <!-- Borda ao passar o mouse e no foco, com as cores direto no gatilho do estilo. Ligar o
+             gatilho a Ui.BordaHover/BordaFoco não funciona (o WPF não acha a propriedade e a
+             borda some); estilos com outras cores repetem estes gatilhos, como o Campo.Preenchido. -->
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="BorderBrush" Value="{StaticResource Pincel.Inativo}" />
+            </Trigger>
+            <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                <Setter Property="BorderBrush" Value="{StaticResource Pincel.Primaria}" />
+            </Trigger>
+        </Style.Triggers>
     </Style>
     <Style TargetType="ComboBoxItem">
         <Setter Property="Padding" Value="{StaticResource Padding.ItemLista}" />
@@ -1012,6 +1027,14 @@
         <Setter Property="c:Ui.Raio" Value="{StaticResource Raio.Lista}" />
         <Setter Property="c:Ui.BordaHover" Value="{StaticResource Pincel.BordaPesquisaHover}" />
         <Setter Property="c:Ui.BordaFoco" Value="{StaticResource Pincel.BordaForte}" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="BorderBrush" Value="{StaticResource Pincel.BordaPesquisaHover}" />
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter Property="BorderBrush" Value="{StaticResource Pincel.BordaForte}" />
+            </Trigger>
+        </Style.Triggers>
     </Style>
     <Style x:Key="Campo.Busca" TargetType="TextBox" BasedOn="{StaticResource Campo.Preenchido}">
         <Setter Property="Padding" Value="{StaticResource Padding.CampoBusca}" />
