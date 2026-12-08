@@ -11,6 +11,7 @@
     "check:design": "node scripts/check-design-screens.cjs",
     "first-admin": "node scripts/create-first-admin.js",
     "reset-admin": "node scripts/reset-admin.js",
+    "seed:test-users": "node scripts/seed-test-users.js",
     "postinstall": "prisma generate"
   },
   "dependencies": {
