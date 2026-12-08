@@ -64,9 +64,10 @@ O endereço da API que o app usa fica em `src/InspectSupply.Desktop/appsettings.
 | `POST /auth/login`, `/auth/refresh`, `/auth/recover`, `/auth/logout`, `/auth/password` | Login, renovação, link de senha, saída e troca de senha |
 | `GET /me` | Sessão + o que aparece no menu |
 | `GET /requisicoes`, `/aprovacoes`, `/compras/fila`, `/logistica/recebimento` | Listas (`?q=` e `?status=`) |
+| `GET /requisicoes/pendentes`, `/requisicoes/recusadas`, `/entregas` | Pedidos pendentes, Pedidos recusados e Acompanhamento de entregas, no escopo de cada pessoa |
 | `GET /requisicoes/opcoes`, `GET /requisicoes/{id}`, `GET /requisicoes/{id}/produtos?q=` | Nova requisição, ficha e busca de produto |
 | `POST /requisicoes`, `PUT …/observacao`, `POST …/itens` (multipart), `DELETE …/itens/{itemId}`, `DELETE /requisicoes/{id}`, `POST …/enviar` | Solicitante |
-| `POST …/aprovar`, `…/reprovar` | Gestor e diretor |
+| `POST …/aprovar`, `…/reprovar` (devolver para correção), `…/recusar` (encerra) | Gestor e Diretoria; o corpo traz a etapa vista (`stage`): se mudou, a resposta avisa que já foi decidida |
 | `POST …/comprar`, `…/devolver`, `…/cancelar`, `…/previsao`, `…/reabrir` | Compras |
 | `POST …/receber`, `…/desfazer-recebimento` | Recebimento |
 | `GET /notificacoes`, `POST /notificacoes/{id}/lida` | Sino |

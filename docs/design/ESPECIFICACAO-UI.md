@@ -143,7 +143,7 @@ Decisão de 02/12/2026: o "SUPPLY" grande do Início é **estático**: fica cent
 | Módulo | Grupo | Telas |
 |---|---|---|
 | Compras | Movimentos | Requisições ✓, Cotação, Pedido de compra ✓ |
-| Compras | Controle | Aprovação de compras ✓, Acompanhamento de entregas |
+| Compras | Controle | Aprovação de pedidos ✓, Pedidos pendentes ✓, Pedidos recusados ✓, Acompanhamento de entregas ✓ |
 | Estoque | Movimentos | Movimentações, Correção de lote |
 | Estoque | Controle | Situação de estoque, Inventário |
 | Logística | Planejamento | Planejamento de carga, Agendamento |
@@ -251,7 +251,7 @@ Some depois de 5 segundos, ao trocar de aba ou pelo "×".
   - tecla "Esc" (11 px, borda `#D5DAE1`, `Raio.Lista`).
 - **Resultados** (altura máxima de 420, com rolagem, padding 4 8 8):
   - **título de grupo**: 11 px em maiúsculas, `CharacterSpacing` 100, `#4B5260`, padding 12 10 6;
-  - **sem texto digitado**, o grupo **SUGESTÕES** mostra Agenda, Solicitação de compra, Pedido de compra e Aprovação de compras;
+  - **sem texto digitado**, o grupo **SUGESTÕES** mostra Agenda, Solicitação de compra, Pedido de compra e Aprovação de pedidos;
   - **com texto**, os grupos são **TELAS** (até 5, do catálogo) e **REQUISIÇÕES** (até 4, buscadas na API pelo número, produto ou solicitante a partir de 2 letras, com "Buscando requisições…" enquanto espera); grupos vazios não aparecem. **Decisão de 01/12/2026:** os grupos Clientes e Lotes do protótipo, que eram dados inventados, ficam de fora até existirem cadastros reais;
   - **item** (36 px, padding 0 12, espaço 12, `Raio.Lista`, 14 px):
     - ícone de 16 px, nome em `Cor.Texto` e " · complemento" em `#5B6270`, cortado com "…";

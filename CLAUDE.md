@@ -8,7 +8,8 @@ Atende Compras, Estoque, Logística, Recebimento, Cadastros e Relatórios; **nã
 produção nem entrada de notas fiscais**. A interface segue o pacote `docs/design/`
 (vale nesta ordem: `LEIA-ME.md` > `prototipo/*.dc.html` > `ESPECIFICACAO-UI.md`).
 As Requisições (reconstrução do sistema PHP) já funcionam e ficam ligadas aos menus
-Solicitação de compra, Aprovação de compras, Pedido de compra e Conferência física.
+Solicitação de compra, Aprovação de pedidos, Pedido de compra e Conferência física, além das consultas
+Pedidos pendentes, Pedidos recusados e Acompanhamento de entregas.
 
 ## Documentos de referência
 
@@ -136,7 +137,9 @@ tela, `check:browser` e `check:design`. Com banco, testar a tela de verdade em `
     os criados depois (`Access.ForAdmin`). Desde 03/12/2026 faz **de tudo**: aprova também o
     próprio pedido e vê, edita, envia e exclui as requisições dos outros, inclusive rascunhos
     (`Actor.IsAdmin`, `Scopes.Admin`). Cada ação fica no histórico com o nome de quem fez. Os
-    avisos do sino seguem só as tabelas.
+    avisos do sino seguem só as tabelas. **Exceção (08/12/2026): a Diretoria não vem do papel** —
+    o administrador só aprova pela Diretoria nas empresas em que estiver marcado, como qualquer
+    pessoa; na EngeBag só Emilson e Amilton são Diretoria.
 - Alçadas por empresa em `business_units` (centavos). A regra de quem aprova e de
   cada transição de status é `lib/requisicoes/lifecycle.ts`; recebimento por item
   em `lib/requisicoes/receipt.ts`.
@@ -177,6 +180,14 @@ tela, `check:browser` e `check:design`. Com banco, testar a tela de verdade em `
   com as seções Dados e Permissões (por empresa: pedir, comprar, receber, Diretoria; por setor: criar,
   ver o setor, gestor). API em `Api/Endpoints/UsuariosEndpoints.cs`; regras em
   `Domain/Usuarios/Usuarios.cs`; tela em `Views/Usuarios/` e `Views/Dialogos/CadastroUsuarioWindow`.
+- Recusa e consultas (decisões de 08/12/2026, migration 0010): gestor e Diretoria têm três saídas —
+  Aprovar, **Devolver para correção** (volta como Devolvida) e **Recusar** (status `RECUSADA`, fim do
+  pedido; `stage` guarda a etapa da recusa). O histórico grava a etapa e o motivo em colunas próprias
+  (`requisition_events.stage`/`reason`; vazias nos eventos antigos). A decisão leva a etapa vista na tela:
+  se outra pessoa decidiu antes, a API avisa "já foi decidida". O comprador vê todas as requisições da
+  empresa em qualquer etapa (sem aprovar). Telas: Compras › Pedidos pendentes, Pedidos recusados e
+  Acompanhamento de entregas; a ficha mostra as etapas (`Domain/Requisicoes/Etapas.cs`). Contas de teste:
+  `npm run seed:test-users` (senha em `SUPPLY_TEST_PASSWORD` no `.env.local`).
 - Setores no app desktop: **Cadastros › Setores** (decisão de 07/12/2026, só ADMIN; antes só na web), lista e
   ficha com as seções Dados (nome, ativo, empresas do grupo) e Pessoas (criar, ver o setor, gestor). API em
   `Api/Endpoints/SetoresEndpoints.cs`; regras em `Domain/Setores/Setores.cs`; tela em `Views/Setores/` e
