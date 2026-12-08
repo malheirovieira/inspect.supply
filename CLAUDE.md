@@ -186,6 +186,9 @@ tela, `check:browser` e `check:design`. Com banco, testar a tela de verdade em `
   Aprovar); só as diferenças ficam em `user_permissions` (migration 0008). Regras e catálogo em
   `Domain/Permissoes/Permissoes.cs`; a API confere com `RequirePermissao` em cada rota das
   requisições. Administrador tem sempre tudo. Empresa e setor continuam dizendo onde a pessoa age.
+  Desde 08/12/2026 o app busca o `/me` de novo sozinho (a cada 30 s, quando a janela volta ao foco
+  e logo depois de salvar usuário, setor ou empresa) e o menu e o + das Requisições se atualizam
+  na hora, sem sair e entrar (`ApiClient.MeMudou`).
 - Usuários na versão web: Parametrização › Usuários e acesso convida (login no Supabase Auth com
   senha temporária mostrada uma vez e troca obrigatória), muda o papel, desativa
   (bloqueia o login no Auth e `users.active = false`) e gera nova senha. Regras e

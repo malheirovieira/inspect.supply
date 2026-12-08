@@ -46,7 +46,17 @@ public partial class ListPage : UserControl
             tela.PediuAtualizacao += OnPediuAtualizacao;
         };
         Loaded += (_, _) => _ = ReloadAsync();
+        // O + acompanha as permissões na hora (o administrador liberou "pedir" e "criar").
+        Loaded += (_, _) =>
+        {
+            ApiClient.Current.MeMudou -= OnMeMudou;
+            ApiClient.Current.MeMudou += OnMeMudou;
+            Configure(_mode);
+        };
+        Unloaded += (_, _) => ApiClient.Current.MeMudou -= OnMeMudou;
     }
+
+    private void OnMeMudou() => Configure(_mode);
 
     public ListPage(ListMode mode)
     {

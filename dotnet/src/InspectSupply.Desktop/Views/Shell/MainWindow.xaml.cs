@@ -36,8 +36,11 @@ public partial class MainWindow : Window, IAbreRequisicao
         Loaded += (_, _) =>
         {
             _ = vm.VigiarAvisosAsync(_parar.Token);
+            _ = vm.VigiarPermissoesAsync(_parar.Token);
             _ = vm.EmpresaMenu.CarregarAsync();
         };
+        // Voltou para o SUPPLY (inclusive ao fechar uma ficha): confere se as permissões mudaram.
+        Activated += (_, _) => _ = vm.AtualizarPermissoesAsync();
         // Visual: a aba ativa sempre fica à vista na linha de abas.
         vm.Abas.PropertyChanged += (_, e) =>
         {
@@ -48,6 +51,7 @@ public partial class MainWindow : Window, IAbreRequisicao
         Closed += (_, _) =>
         {
             _parar.Cancel();
+            vm.Encerrar();
             // Janela fechada não atende mais os pedidos do ViewModel.
             vm.PediuRequisicao -= AbrirRequisicao;
             vm.PediuJanelaFiltro -= AbrirJanelaFiltro;

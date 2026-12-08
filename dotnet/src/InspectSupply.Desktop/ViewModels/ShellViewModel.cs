@@ -31,17 +31,9 @@ public sealed partial class ShellViewModel : ObservableObject
         EmpresaMenu = CriarMenuEmpresa(me.CompanyName);
         Versao = $"Versão {VersaoDoApp()}";
 
-        // O menu mostra o que a pessoa pode abrir; a API confere tudo de novo em cada ação.
-        // Grupo + ajustes do usuário (Cadastros › Usuários): sem "Consultar", a tela fica sem acesso.
-        bool Permitida(TelaCatalogo tela) => (tela.Chave is not { } chave || me.Pode(chave, Domain.Permissoes.Acao.Consultar)) && tela switch
-        {
-            { Lista: ListMode.Approvals } => me.IsApprover,
-            { Lista: ListMode.PurchaseQueue } => me.IsBuyer,
-            { Lista: ListMode.ReceiptQueue } => me.IsReceiver,
-            { Propria: TelaPropria.Usuarios or TelaPropria.Setores } => me.Role == Domain.Requisicoes.Roles.Admin,
-            _ => true,
-        };
         Modulos = CatalogoTelas.Modulos.Select(m => new ModuloMenuViewModel(m, Permitida, AbrirTela)).ToList();
+        // Permissões mudaram (o administrador salvou um usuário ou setor): o menu acompanha na hora.
+        api.MeMudou += AplicarSessao;
         Faixa = new FaixaViewModel(Modulos);
         Pesquisa = CriarPesquisa();
 
@@ -65,6 +57,46 @@ public sealed partial class ShellViewModel : ObservableObject
             if (Abas.Ativa is { } aba) LembrarRecente(aba);
         };
     }
+
+    // ---- Permissões ao vivo (pedido de 08/12/2026) ----
+
+    // O menu mostra o que a pessoa pode abrir; a API confere tudo de novo em cada ação.
+    // Grupo + ajustes do usuário (Cadastros › Usuários): sem "Consultar", a tela fica sem acesso.
+    // Lê sempre o /me mais recente.
+    private bool Permitida(TelaCatalogo tela) => _api.Me is { } me
+        && (tela.Chave is not { } chave || me.Pode(chave, Domain.Permissoes.Acao.Consultar)) && tela switch
+        {
+            { Lista: ListMode.Approvals } => me.IsApprover,
+            { Lista: ListMode.PurchaseQueue } => me.IsBuyer,
+            { Lista: ListMode.ReceiptQueue } => me.IsReceiver,
+            { Propria: TelaPropria.Usuarios or TelaPropria.Setores } => me.Role == Domain.Requisicoes.Roles.Admin,
+            _ => true,
+        };
+
+    private void AplicarSessao()
+    {
+        if (_api.Me is not { } me) return;
+        NomeUsuario = me.DisplayName;
+        Foto = me.AvatarUrl;
+        foreach (var modulo in Modulos) modulo.AplicarPermissoes(Permitida);
+    }
+
+    // Busca as permissões de novo: a cada 30 segundos, quando a janela volta ao foco
+    // e logo depois de salvar um usuário, setor ou empresa.
+    public Task AtualizarPermissoesAsync(bool ja = false) => _api.AtualizarMeAsync(ja);
+
+    public async Task VigiarPermissoesAsync(CancellationToken cancelar)
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(30));
+        try
+        {
+            while (await timer.WaitForNextTickAsync(cancelar)) await AtualizarPermissoesAsync();
+        }
+        catch (OperationCanceledException) { }
+    }
+
+    // Janela principal fechada (saiu da conta): para de ouvir a sessão.
+    public void Encerrar() => _api.MeMudou -= AplicarSessao;
 
     // ---- Ações rápidas e telas recentes ----
 
@@ -176,7 +208,7 @@ public sealed partial class ShellViewModel : ObservableObject
     {
         FecharMenus();
         // Salvou: o nome do topo e as listas (nome/sigla da empresa) se atualizam.
-        cadastro.Salvou += () => { _ = EmpresaMenu.CarregarAsync(); AtualizarTelasAbertas(); };
+        cadastro.Salvou += () => { _ = EmpresaMenu.CarregarAsync(); AtualizarTelasAbertas(); _ = AtualizarPermissoesAsync(ja: true); };
         PediuJanelaCadastro?.Invoke(cadastro);
     }
 
@@ -314,7 +346,7 @@ public sealed partial class ShellViewModel : ObservableObject
                 try { return id is { } u ? await _api.PutAsync<UsuarioSalvo>($"/usuarios/{u}/senha", senha) : new UsuarioSalvo(false); }
                 catch (ApiException ex) { return new UsuarioSalvo(false, Message: ex.Message); }
             }));
-        ficha.Salvou += () => _ = lista.CarregarAsync();
+        ficha.Salvou += () => { _ = lista.CarregarAsync(); _ = AtualizarPermissoesAsync(ja: true); };
         PediuJanelaUsuario?.Invoke(ficha);
     }
 
@@ -344,7 +376,7 @@ public sealed partial class ShellViewModel : ObservableObject
                 try { return await (id is { } s ? _api.PutAsync<SetorSalvo>($"/setores/{s}", dados) : _api.PostAsync<SetorSalvo>("/setores", dados)); }
                 catch (ApiException ex) { return new SetorSalvo(false, Message: ex.Message); }
             }));
-        ficha.Salvou += () => _ = lista.CarregarAsync();
+        ficha.Salvou += () => { _ = lista.CarregarAsync(); _ = AtualizarPermissoesAsync(ja: true); };
         PediuJanelaSetor?.Invoke(ficha);
     }
 

@@ -7,10 +7,18 @@ namespace InspectSupply.Desktop.ViewModels;
 
 // Botão da faixa de ícones de um módulo. "Selo" é "Em breve" ou "Sem acesso", ou null
 // quando a tela está pronta e liberada para a pessoa.
+// "Permitida" muda quando o administrador dá ou tira o acesso (ApiClient.MeMudou).
 public sealed partial class TelaItemViewModel(ModuloMenuViewModel modulo, TelaCatalogo tela, bool permitida, Action<TelaItemViewModel> abrir)
     : ObservableObject
 {
     public ModuloMenuViewModel Modulo { get; } = modulo;
+    public TelaCatalogo Tela => tela;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Habilitada), nameof(Selo), nameof(TemSelo), nameof(Dica))]
+    [NotifyCanExecuteChangedFor(nameof(AbrirCommand))]
+    private bool _permitida = permitida;
+
     public string Nome => tela.Nome;
     public string Descricao => tela.Descricao;
     public string Grupo => tela.Grupo;
@@ -18,8 +26,8 @@ public sealed partial class TelaItemViewModel(ModuloMenuViewModel modulo, TelaCa
     public ListMode? Lista => tela.Lista;
     public TelaPropria? Propria => tela.Propria;
     public bool Pronta => tela.Pronta;
-    public bool Habilitada => !Pronta || permitida;
-    public string? Selo => !Pronta ? "Em breve" : permitida ? null : "Sem acesso";
+    public bool Habilitada => !Pronta || Permitida;
+    public string? Selo => !Pronta ? "Em breve" : Permitida ? null : "Sem acesso";
     public bool TemSelo => Selo is not null;
     public string Dica => Selo is { } selo ? $"{Descricao} ({selo})" : Descricao;
 
@@ -51,6 +59,12 @@ public sealed partial class ModuloMenuViewModel : ObservableObject
     public bool SepararAntes { get; }
     public IReadOnlyList<TelaItemViewModel> Itens { get; }
     public IReadOnlyList<GrupoFaixa> Grupos { get; }
+
+    // Permissões novas da pessoa: cada botão da faixa libera ou trava na hora.
+    public void AplicarPermissoes(Func<TelaCatalogo, bool> permitida)
+    {
+        foreach (var item in Itens) item.Permitida = item.Pronta && permitida(item.Tela);
+    }
 
     // Módulo cuja faixa está à vista.
     [ObservableProperty]

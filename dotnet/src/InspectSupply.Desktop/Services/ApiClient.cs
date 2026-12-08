@@ -85,17 +85,62 @@ public sealed class ApiClient
         }
     }
 
+    // O que a pessoa pode fazer mudou (permissões, setores, nome ou foto): o menu e os
+    // botões se atualizam sem precisar sair e entrar de novo (pedido de 08/12/2026).
+    public event Action? MeMudou;
+
     public async Task<bool> LoadMeAsync()
     {
         try
         {
-            Me = await GetAsync<MeResponse>("/me");
-            return Me is not null;
+            var novo = await GetAsync<MeResponse>("/me");
+            Trocar(novo);
+            return novo is not null;
         }
         catch (ApiException)
         {
             return false;
         }
+    }
+
+    private bool _atualizandoMe;
+    private DateTimeOffset _ultimaAtualizacaoMe;
+
+    // Busca o /me de novo em segundo plano (relógio, janela de volta ao foco, cadastro salvo).
+    // Falha de conexão não derruba nada: fica o que já estava e tenta de novo na próxima.
+    // `ja`: ignora o intervalo mínimo (logo depois de salvar um usuário ou setor).
+    public async Task AtualizarMeAsync(bool ja = false)
+    {
+        if (_tokens is null || Me is null || _atualizandoMe) return;
+        if (!ja && DateTimeOffset.UtcNow - _ultimaAtualizacaoMe < TimeSpan.FromSeconds(5)) return;
+        _atualizandoMe = true;
+        try
+        {
+            if (await GetAsync<MeResponse>("/me") is { } novo && _tokens is not null) Trocar(novo);
+        }
+        catch (ApiException) { }
+        finally
+        {
+            _ultimaAtualizacaoMe = DateTimeOffset.UtcNow;
+            _atualizandoMe = false;
+        }
+    }
+
+    private void Trocar(MeResponse? novo)
+    {
+        var mudou = Me is not null && novo is not null && !MesmoMe(Me, novo);
+        Me = novo;
+        if (mudou) MeMudou?.Invoke();
+    }
+
+    // Igualdade de verdade (o record compara as listas pela referência).
+    public static bool MesmoMe(MeResponse? a, MeResponse? b)
+    {
+        if (a is null || b is null) return a is null && b is null;
+        static bool Iguais(IReadOnlyList<string>? x, IReadOnlyList<string>? y) =>
+            x is null || y is null ? x is null && y is null : x.SequenceEqual(y);
+        return a with { Departments = null, Permissoes = null } == b with { Departments = null, Permissoes = null }
+               && Iguais(a.Departments, b.Departments) && Iguais(a.Permissoes, b.Permissoes);
     }
 
     public async Task LogoutAsync()
