@@ -17,7 +17,7 @@ public sealed class SetorLinhaView(SetorLinha linha)
     public Guid Id => Linha.Id;
     public string Nome => Linha.Nome;
     public string Empresas => Linha.Empresas.Length > 0 ? Linha.Empresas : "Nenhuma empresa";
-    public string Gestores => Linha.Gestores.Length > 0 ? Linha.Gestores : "Sem gestor";
+    public string Gestores => Linha.Gestores.Length > 0 ? Linha.Gestores : "Sem gestor (vai direto à Diretoria)";
     public string Pessoas => Linha.Pessoas == 0 ? "Ninguém" : Linha.Pessoas == 1 ? "1 pessoa" : $"{Linha.Pessoas} pessoas";
     public string Tom => Linha.Ativo ? "ativo" : "inativo";
     public string Situacao => Linha.Ativo ? "Ativo" : "Inativo";

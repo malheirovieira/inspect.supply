@@ -140,7 +140,7 @@ public class SetoresTests
         ])));
         await tela.CarregarAsync();
         Assert.Equal(["BAG, ENG", "Nenhuma empresa"], tela.Linhas.Select(l => l.Empresas));
-        Assert.Equal(["Ana Souza", "Sem gestor"], tela.Linhas.Select(l => l.Gestores));
+        Assert.Equal(["Ana Souza", "Sem gestor (vai direto à Diretoria)"], tela.Linhas.Select(l => l.Gestores));
         Assert.Equal(["3 pessoas", "Ninguém"], tela.Linhas.Select(l => l.Pessoas));
         Assert.Equal(["Ativo", "Inativo"], tela.Linhas.Select(l => l.Situacao));
         Assert.Equal("2 setores, 1 ativo(s).", tela.Rodape);
