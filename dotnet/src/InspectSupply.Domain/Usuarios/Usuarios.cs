@@ -14,7 +14,7 @@ public static partial class Usuarios
 
     public static readonly IReadOnlyDictionary<string, string> Dicas = new Dictionary<string, string>
     {
-        [Roles.Admin] = "Tem tudo, sempre: todas as telas e ações, Usuários e Parametrização. Nas requisições, age em todas as empresas e setores, inclusive no próprio pedido.",
+        [Roles.Admin] = "Tem tudo, sempre: todas as telas e ações, Usuários e Parametrização. Nas requisições, age em todas as empresas e setores, inclusive no próprio pedido; só aprova pela Diretoria onde estiver marcado.",
         [Roles.Buyer] = "Todas as telas de Compras, Estoque, Logística, Recebimento, Cadastros e Relatórios. Empresa e setor dizem onde compra, recebe e aprova.",
         [Roles.Requester] = "Faz e acompanha requisições, aprova nos setores em que for gestor e nas empresas em que for Diretoria, acompanha entregas e consulta o estoque.",
     };

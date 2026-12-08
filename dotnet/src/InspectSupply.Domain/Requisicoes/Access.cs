@@ -41,13 +41,19 @@ public static class Access
     public static readonly IReadOnlyList<string> PurchasingStatuses =
         [Status.AguardandoCompra, Status.Comprada, Status.RecebidaParcial, Status.Concluida, Status.Cancelada];
 
-    // Administrador vale tudo (decisões de 02 e 03/12/2026): pedir, comprar, receber e Diretoria
-    // em todas as empresas; criar, ver o setor e gestor em todos os setores; aprova também o
-    // próprio pedido (AwaitsMyApproval) e vê, edita, envia e exclui as requisições dos outros,
-    // inclusive rascunhos (CanView, Lifecycle.CanEdit/CanDelete).
-    public static Membership ForAdmin(IEnumerable<Guid> businessUnitIds, IEnumerable<Guid> departmentIds) => new(
-        businessUnitIds.Distinct().Select(id => new UnitMembership(id, CanRequest: true, CanBuy: true, CanReceive: true, IsDirector: true)).ToList(),
-        departmentIds.Distinct().Select(id => new DepartmentMembership(id, CanCreate: true, CanViewSector: true, IsManager: true)).ToList());
+    // Administrador vale tudo (decisões de 02 e 03/12/2026): pedir, comprar e receber em todas as
+    // empresas; criar, ver o setor e gestor em todos os setores; aprova também o próprio pedido
+    // (AwaitsMyApproval) e vê, edita, envia e exclui as requisições dos outros, inclusive rascunhos
+    // (CanView, Lifecycle.CanEdit/CanDelete).
+    // Exceção (decisão de 08/12/2026): a Diretoria não vem do papel. O administrador só é Diretoria
+    // nas empresas em que estiver marcado (business_unit_members.is_director), como qualquer pessoa.
+    public static Membership ForAdmin(IEnumerable<Guid> businessUnitIds, IEnumerable<Guid> departmentIds, IEnumerable<Guid>? directorUnitIds = null)
+    {
+        var directors = (directorUnitIds ?? []).ToHashSet();
+        return new(
+            businessUnitIds.Distinct().Select(id => new UnitMembership(id, CanRequest: true, CanBuy: true, CanReceive: true, IsDirector: directors.Contains(id))).ToList(),
+            departmentIds.Distinct().Select(id => new DepartmentMembership(id, CanCreate: true, CanViewSector: true, IsManager: true)).ToList());
+    }
 
     public static IReadOnlyList<RequestOption> RequestOptions(Membership member, IEnumerable<UnitOption> units, IReadOnlyList<DepartmentOption> departments)
     {

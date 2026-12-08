@@ -67,7 +67,11 @@ public sealed class RequisitionQueries(NpgsqlDataSource db, SupabaseStorage stor
         {
             var allUnits = await conn.QueryAsync<Guid>("select id from public.business_units where company_id = @companyId", new { companyId }, tx);
             var allDepartments = await conn.QueryAsync<Guid>("select id from public.departments where company_id = @companyId", new { companyId }, tx);
-            return Access.ForAdmin(allUnits, allDepartments);
+            // Diretoria só onde está marcado (decisão de 08/12/2026), mesmo para o administrador.
+            var directorUnits = await conn.QueryAsync<Guid>(
+                "select business_unit_id from public.business_unit_members where company_id = @companyId and user_id = @userId and is_director",
+                new { companyId, userId }, tx);
+            return Access.ForAdmin(allUnits, allDepartments, directorUnits);
         }
         var units = await conn.QueryAsync<UnitMemberRow>(
             "select business_unit_id, can_request, can_buy, can_receive, is_director from public.business_unit_members where company_id = @companyId and user_id = @userId",
