@@ -172,7 +172,9 @@ public partial class RequisitionWindow : Window
 
     private void Warn(string message) => MessageBox.Show(this, message, "Inspect Supply", MessageBoxButton.OK, MessageBoxImage.Warning);
 
-    private async Task<bool> ApplyAsync(ActionResult result, bool closeOnSuccess = false)
+    // closeOnSuccess fecha a ficha depois da ação (a lista se atualiza ao fechar);
+    // com announce, mostra antes a mensagem de sucesso (ex.: o número da requisição enviada).
+    private async Task<bool> ApplyAsync(ActionResult result, bool closeOnSuccess = false, bool announce = false)
     {
         if (!result.Ok)
         {
@@ -180,7 +182,12 @@ public partial class RequisitionWindow : Window
             await ReloadAsync();
             return false;
         }
-        if (closeOnSuccess) { Close(); return true; }
+        if (closeOnSuccess)
+        {
+            if (announce && !string.IsNullOrEmpty(result.Message)) MessageBox.Show(this, result.Message, "Inspect Supply", MessageBoxButton.OK, MessageBoxImage.Information);
+            Close();
+            return true;
+        }
         await ReloadAsync();
         if (!string.IsNullOrEmpty(result.Message)) MessageBox.Show(this, result.Message, "Inspect Supply", MessageBoxButton.OK, MessageBoxImage.Information);
         return true;
@@ -192,7 +199,8 @@ public partial class RequisitionWindow : Window
     {
         if (MessageBox.Show(this, "Enviar a requisição? Depois de enviada, ela só volta a ser editada se for devolvida.", "Enviar requisição",
                 MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK) return;
-        await ApplyAsync(await ApiClient.Current.PostAsync($"/requisicoes/{_id}/enviar"));
+        // Enviada, a ficha fecha sozinha e a lista mostra o número novo (pedido de 08/12/2026).
+        await ApplyAsync(await ApiClient.Current.PostAsync($"/requisicoes/{_id}/enviar"), closeOnSuccess: true, announce: true);
     }
 
     private async Task DeleteAsync()
@@ -247,15 +255,16 @@ public partial class RequisitionWindow : Window
         var stage = _detail?.Stage;
         var destino = stage == Stage.Gestor ? "enviar para a aprovação da diretoria" : "liberar para Compras";
         if (MessageBox.Show(this, $"Aprovar {_detail?.Number} e {destino}?", "Aprovar", MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK) return;
-        await ApplyAsync(await ApiClient.Current.PostAsync($"/requisicoes/{_id}/aprovar", new DecisionRequest(stage)));
+        // Decidida, a ficha fecha sozinha e a fila se atualiza (pedido de 08/12/2026).
+        await ApplyAsync(await ApiClient.Current.PostAsync($"/requisicoes/{_id}/aprovar", new DecisionRequest(stage)), closeOnSuccess: true, announce: true);
     }
 
     // Devolver, recusar, cancelar, reabrir e desfazer: todos pedem um motivo. stage: a etapa
-    // vista na tela, nas decisões da aprovação.
+    // vista na tela, nas decisões da aprovação; decidida (devolvida ou recusada), a ficha fecha.
     private async Task ReasonActionAsync(string title, string prompt, string path, string? stage = null)
     {
         var dialog = new ReasonDialog(title, prompt, async reason => await ApiClient.Current.PostAsync(path, new ReasonRequest(reason, stage))) { Owner = this };
-        if (dialog.ShowDialog() == true) await ApplyAsync(dialog.Result!);
+        if (dialog.ShowDialog() == true) await ApplyAsync(dialog.Result!, closeOnSuccess: stage is not null, announce: stage is not null);
         // Fechou sem concluir (ex.: outra pessoa já decidiu): a ficha mostra a situação atual.
         else await ReloadAsync();
     }
