@@ -93,7 +93,8 @@ public partial class ItemDialog : Window
         ChosenTitle.Text = $"{product.Code} · {product.Description}";
         ChosenInfo.Text = product.ReferencePriceCents is { } price ? $"Unidade: {product.Unit} · preço de referência {Fmt.Money(price)}" : $"Unidade: {product.Unit}";
         QuantityLabel.Text = $"Quantidade ({product.Unit})";
-        if (UnitPrice.Text.Trim().Length == 0 && product.ReferencePriceCents is { } reference) UnitPrice.Text = Money.Format(reference);
+        // O valor estimado é sempre digitado por quem pede (pedido de 08/12/2026): o preço de
+        // referência do catálogo aparece só como informação, acima.
         Chosen.Visibility = Visibility.Visible;
         SearchPanel.Visibility = Visibility.Collapsed;
         ProductError.Text = "";

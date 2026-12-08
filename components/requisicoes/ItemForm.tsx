@@ -57,7 +57,7 @@ export function ItemForm({ requisitionId, item, today, onDone }: { requisitionId
     setQuery("");
     setResults(null);
     setErrors((e) => ({ ...e, product: undefined, quantity: undefined }));
-    if (!values.unitPrice && option.referencePriceCents) set("unitPrice", formatMoney(option.referencePriceCents));
+    // O valor estimado é sempre digitado por quem pede: o preço de referência não entra sozinho.
     setTimeout(() => document.getElementById("item-quantity")?.focus(), 50);
   }
 
